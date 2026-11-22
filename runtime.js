@@ -1406,7 +1406,9 @@
     }
     const body = root.querySelector("body");
     if (isRelSrc(body.dataset.logo)) body.dataset.logo = await relToDataURL(body.dataset.logo);
-    if (themeBlocks.length < 2) body.removeAttribute("data-themes");   // one theme baked in — nothing to cycle
+    // one theme baked in: nothing to cycle. A re-saved single file has no links left, but
+    // still carries its themes as blocks, and slides with data-theme need the list
+    if (themeBlocks.length < 2 && root.querySelectorAll("style[data-theme]").length < 2) body.removeAttribute("data-themes");
     if (css.length && !root.querySelector("#standalone-guard")) {
       const g = document.createElement("style");
       g.id = "standalone-guard";
@@ -2465,6 +2467,45 @@
 
   // the deck declares its own theme list: <body data-themes="midnight paper mint">
   const THEMES = (document.body.dataset.themes || "").trim().split(/\s+/).filter(Boolean);
+
+  /* ---------------------------------------------------- per-slide themes */
+  // <section data-theme="name"> paints one slide in another theme from data-themes.
+  // A theme file is written for :root, so it is re-read here scoped to those slides:
+  // :root becomes the slide, and what can't live inside @scope (fonts, keyframes) is
+  // hoisted. Built only once a slide asks; data-gen keeps it out of every save.
+  if (THEMES.length > 1) declareOption({ name: "data-theme", group: "Slide", label: "Theme", values: THEMES,
+    hint: "Paint this slide in another of the deck's themes.", onchange: () => buildSlideThemes() });
+  function scopeTheme(name, css, base) {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css.replace(/@import[^;]+;/g, ""));
+    const hoisted = [], inner = [];
+    for (const r of sheet.cssRules) {
+      if (r instanceof CSSFontFaceRule || r instanceof CSSKeyframesRule) hoisted.push(r.cssText);
+      else if (!(r instanceof CSSPageRule)) inner.push(r.cssText.replace(/:root\b/g, ":scope"));
+    }
+    const out = `${hoisted.join("\n")}\n@scope (.slide[data-theme="${name}"]) {\n${inner.join("\n")}\n}`;
+    // a linked theme's url()s are relative to themes/; this block isn't
+    return base ? out.replace(/url\("(?!data:|https?:|#)([^"]+)"\)/g, (_, u) => `url("${new URL(u, base).href}")`) : out;
+  }
+  let slideThemesBuilt = false;
+  function buildSlideThemes() {
+    if (slideThemesBuilt || THEMES.length < 2 || !$(".deck .slide[data-theme]") || !window.CSSScopeRule) return;
+    slideThemesBuilt = true;
+    const install = parts => {
+      const st = document.createElement("style");
+      st.dataset.gen = "slide-themes";
+      st.textContent = parts.filter(Boolean).join("\n");
+      // right after the themes, so a brand's custom CSS and the deck's own still win
+      ($("#theme") || $$("style[data-theme]").pop()).after(st);
+    };
+    const blocks = THEMES.map(n => $(`style[data-theme="${n}"]`));
+    if (blocks.every(Boolean)) return install(blocks.map((b, i) => scopeTheme(THEMES[i], b.textContent)));
+    Promise.all(THEMES.map(async n => {
+      const url = new URL(`themes/${n}.css`, location.href);
+      try { return scopeTheme(n, await (await fetch(url)).text(), url); }
+      catch { console.warn(`slaydy: could not load theme "${n}" for a slide — open the single-file deck, or serve the folder`); return ""; }
+    })).then(parts => { install(parts); measureAll(); });
+  }
   function cycleTheme() {
     // standalone decks carry their themes as embedded <style data-theme>
     // blocks — cycle by flipping which one's `media` matches
@@ -3518,6 +3559,7 @@
     $("#ov-only").onclick = () => exportSubset("only");
     bind();
     initStickerDrag();
+    buildSlideThemes();
     fit();
     show(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1), false, "fwd");
     booted = true;

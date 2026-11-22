@@ -332,7 +332,12 @@ along with the brief) — or `SKILL.fork.md` may settle it for the install.
 Related: `<body data-themes="a b c">` lists the themes the `T` key cycles through at
 presentation time. **Omit `data-themes` entirely on a brand-locked install** — a company deck
 should not be reskinnable to someone else's palette mid-talk. Include it only on the demo and
-personal setups where several themes are deliberately on offer.
+personal setups where several themes are deliberately on offer, or to list a brand's own surfaces.
+
+**Surfaces mixed in one deck.** With `data-themes="acme-dark acme-light"`, a slide can carry
+`data-theme="acme-light"`. Everything a theme sets on `:root` applies to that slide. A theme rule
+that targets a layout (`.slide--title .h1 { … }`) from the deck's main theme also still reaches the
+slide, so a surface that needs one should set it through a token, or state the rule in both files.
 
 ---
 

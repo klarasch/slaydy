@@ -434,6 +434,10 @@ If the install ships an extension layer (`SKILL.md` §3): `custom.css` and then 
 - `data-transition` — deck default, above.
 - `data-themes` — space-separated theme names `T` cycles through. **Omit it** on a
   brand-locked install so the deck can't be reskinned away from the brand.
+- `data-theme="name"` on a `<section>` — paints that one slide in another theme from
+  `data-themes`, for rhythm: a dark deck with a light code slide, a bright section divider.
+  `T` changes the deck's default and leaves these slides alone. Also in the Options panel. Use it
+  in a pattern (every divider, every demo), not at random, and only across surfaces of one brand.
 - `data-logo` — path to the brand mark (see `BRANDING.md`). When set, the runtime renders it
   in the footer in place of `data-deck-label`'s text. Optional — omit it to keep the text label.
 

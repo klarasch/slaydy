@@ -281,8 +281,13 @@ asks for: what to copy, what to ask first, what never to do. It overrides your d
 it before writing a slide, every time, not after the user complains.
 
 Include `<body data-themes="a b c">` **only** on demo and personal setups where several themes
-are deliberately on offer. A brand-locked install omits the attribute entirely, so the deck
-cannot be reskinned away from the brand mid-talk.
+are deliberately on offer, or a brand ships several surfaces of itself. A brand-locked install
+with one surface omits the attribute entirely, so the deck cannot be reskinned away from the brand
+mid-talk.
+
+**Mixed surfaces.** When `data-themes` lists surfaces of one brand, a slide can take another with
+`<section data-theme="acme-light">`. Use it to give the deck rhythm, on a pattern the audience can
+feel (every divider, every demo), and only when the brand's own file doesn't forbid it.
 
 An install may settle all of this in advance. A brand section at the top of this file — right
 under the title, before "Decks are HTML" — is that install's standing orders: which theme files

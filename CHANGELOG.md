@@ -19,6 +19,16 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-22
 
+### One theme per slide
+**runtime, docs, attribute, feature**
+- `<section data-theme="name">` paints one slide in another theme from `<body data-themes>`, so a
+  deck can mix surfaces for rhythm. It works in the single file, PDF, overview and presenter view,
+  has a control in the Options panel, and `T` leaves those slides alone. The lint flags a name that
+  isn't listed. Decks without the attribute are unchanged.
+
+**Forks:** check. A brand with several surfaces can use it as is. A theme rule aimed at a layout in
+the deck's main theme still reaches a mixed slide (`BRANDING.md` §5): prefer tokens.
+
 ### Formats: deck, talk, keynote
 **runtime, docs, feature**
 - The brief gains `format`. `deck` is today's behaviour and the default, and a brief without the

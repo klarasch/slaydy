@@ -53,6 +53,21 @@
   --code-punc: color-mix(in oklab, var(--fg) 52%, transparent);
 }
 
+/* A slide in its own theme (data-theme): tokens derived from another token resolve where they
+   are declared, so these have to be declared again for the slide's accent to reach them.
+   :where() keeps them at zero specificity, so a theme that sets one still wins. */
+:where(.slide[data-theme]) {
+  --code-kw: var(--accent);
+  --code-str: color-mix(in oklab, var(--accent-2) 78%, var(--fg));
+  --code-num: var(--accent-2);
+  --code-lit: var(--accent-2);
+  --code-key: color-mix(in oklab, var(--accent) 55%, var(--fg));
+  --code-fn: color-mix(in oklab, var(--fg) 82%, var(--accent-2));
+  --code-attr: color-mix(in oklab, var(--accent) 45%, var(--fg));
+  --code-com: color-mix(in oklab, var(--muted) 80%, transparent);
+  --code-punc: color-mix(in oklab, var(--fg) 52%, transparent);
+}
+
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 

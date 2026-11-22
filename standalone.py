@@ -473,6 +473,13 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
         fix(f"the deck closes with a {real[-1]} slide — close with slide--end")
     if n > 40:
         fix(f"{n} slides — cap is 40")
+    body = next((x for x in every if x.tag == "body"), None)
+    offered = (body.attrs.get("data-themes") or "").split() if body else []
+    for i, s in enumerate(slides, 1):
+        pinned = s.attrs.get("data-theme")
+        if pinned and pinned not in offered:
+            fix(f'slide {i}: data-theme="{pinned}" is not in <body data-themes> — list it there, '
+                f"or the single file won't carry it")
     for i, (a, b) in enumerate(zip(kinds, kinds[1:]), 1):
         if a == b == "bullets":
             fix(f"slides {i} and {i + 1} are both bullets — vary the layout (bento, compare, timeline)")
