@@ -292,6 +292,12 @@ light/dark, high-contrast — names them `<brand>-<surface>.css` and keeps **one
 it, so `acme-dark` finds `acme-dark.md` (what differs on that ground) and `acme.md` (the brand).
 Never name the shared file after one surface.
 
+**Motion.** A brand with motion guidelines gives them a `## Motion` section here: what motion is
+for, what is off limits, named easings and durations. The `keynote` format treats it as law. Put
+the default easing and duration in the theme as `--ease` and `--tx-dur`, so every stock
+transition follows them too. When the brand comes from a makeitbrand brand package, both are
+generated from it; don't maintain a second copy by hand.
+
 **Example — `themes/northwind.md`:**
 
 ```markdown

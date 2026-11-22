@@ -303,12 +303,26 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
     brief = next((n.attrs.get("content", "") for n in every
                   if n.tag == "meta" and n.attrs.get("name") == "slaydy-brief"), "")
     tier = (re.search(r"tier=(\w+)", brief) or [None, None])[1]
+    # format: talk and keynote bring their own structure (formats/*.md), so the
+    # deck-shaped pacing rules below apply to the deck format only
+    fmt = (re.search(r"format=(\w+)", brief) or [None, "deck"])[1]
+    is_deck = fmt not in ("talk", "keynote")
+    if fmt == "keynote":
+        tier = "bespoke"
+    elif fmt == "talk":
+        tier = tier or "polished"
     staged = tier in ("polished", "bespoke")
     if not brief:
         check('no <meta name="slaydy-brief"> in <head> — the tier and tone are lost for the next revision')
 
     for i, (s, k) in enumerate(zip(slides, kinds), 1):
         at = f"slide {i} ({k})"
+        if fmt == "keynote" and words(s) > 12:
+            check(f"{at}: {words(s)} words on screen — a keynote slide holds 12 at most; "
+                  f"move the rest to the notes")
+        if k == "blank" and not is_deck and not any(
+                n.tag == "aside" and "notes" in n.cls and n.text().strip() for n in s.walk()):
+            fix(f"{at}: no speaker notes — a {fmt} scene needs them")
         if k in ("placeholder", "blank"):
             continue
         if css and f".slide--{k}" not in css:
@@ -442,26 +456,28 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
             if k == "agenda" and any("data-reveal" in n.attrs for n in inside):
                 fix(f"{at}: data-reveal on an agenda — never")
             want = REVEALS.get(k)
-            if want and not any("data-reveal" in n.attrs for n in inside if n.tag in want or set(want) & set(n.cls)):
+            if is_deck and want and not any("data-reveal" in n.attrs for n in inside if n.tag in want or set(want) & set(n.cls)):
                 check(f"{at}: no data-reveal on its list or grid — the {tier} tier reveals them, "
                       f"unless the slide must be read at a glance")
-            if k != "bento" and any("data-animate" not in n.attrs and re.search(r"\d", n.text()) for n in nums):
+            if is_deck and k != "bento" and any("data-animate" not in n.attrs and re.search(r"\d", n.text()) for n in nums):
                 check(f'{at}: a number without data-animate="count" — the {tier} tier counts stats up')
-            if k == "section" and tier == "polished" and s.attrs.get("data-transition") != "wipe":
+            if is_deck and k == "section" and tier == "polished" and s.attrs.get("data-transition") != "wipe":
                 check(f'{at}: no data-transition="wipe" — the polished tier wipes into section dividers')
 
     # the deck as a whole
     n = len(slides)
     real = [k for k in kinds if k not in ("placeholder", "blank")]
-    if real and real[0] != "title":
+    if is_deck and real and real[0] != "title":
         fix(f"the deck opens with a {real[0]} slide — open with slide--title")
-    if real and real[-1] != "end":
+    if is_deck and real and real[-1] != "end":
         fix(f"the deck closes with a {real[-1]} slide — close with slide--end")
     if n > 40:
         fix(f"{n} slides — cap is 40")
     for i, (a, b) in enumerate(zip(kinds, kinds[1:]), 1):
         if a == b == "bullets":
             fix(f"slides {i} and {i + 1} are both bullets — vary the layout (bento, compare, timeline)")
+    if not is_deck:
+        return out
     content = [k for k in kinds if k not in ("title", "agenda", "section", "end")]
     if "agenda" in kinds and len(content) <= 8:
         check(f"an agenda for {plural(len(content), 'content slide')} — add one only above 8")

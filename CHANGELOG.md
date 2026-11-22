@@ -17,6 +17,32 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-11-22
+
+### Formats: deck, talk, keynote
+**runtime, docs, feature**
+- The brief gains `format`. `deck` is today's behaviour and the default, and a brief without the
+  field means `deck`. `talk` (technical, content first) and `keynote` (few words, bespoke scenes)
+  each have their own file in `formats/`, read only when that format is chosen, so a template
+  deck loads nothing extra.
+- The lint reads the format: `talk` and `keynote` skip the deck-shaped pacing rules (title and
+  end slides, agenda, dividers, reveal prompts), a `keynote` flags slides over 12 words, and a
+  scene on a blank slide needs speaker notes.
+- A brand's voice file may carry a `## Motion` section, and the theme may set `--ease` and
+  `--tx-dur` (`BRANDING.md` §4).
+- Headings and eyebrows are optional on every layout, in every format. When a slide has one, it
+  should be a statement rather than a label. `bullets`, `agenda`, `cards`, `compare` and
+  `timeline` now centre their content when they have no heading; slides with one don't change.
+- Fixed: a deck's own `<style data-deck>` could lose to the runtime in a single-file export
+  while working in the folder deck. It now wins in both.
+- Fixed: `--wash-opacity: 0` now removes the wash in PDFs and on section dividers, as documented.
+  Partial values still print as the opaque flattened wash.
+
+**Forks:** check. `take-update.sh` brings in `formats/`. A fork with motion guidelines can add
+the `## Motion` section; a fork whose `.skillignore` or standing orders exclude unknown folders
+should let `formats/` ship. A theme that sets `--wash-opacity: 0` but relies on its own
+`--wash-print` loses that print wash: set the opacity above 0 to keep it.
+
 ## 2026-10-30
 
 ### View-only copy

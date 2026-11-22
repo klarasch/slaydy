@@ -16,6 +16,7 @@ touches. What follows is the mechanics, and the three places a copy hides.
 ```
 runtime.js  runtime.css  runtime.min.js  runtime.min.css     replaced
 SKILL.md  LAYOUTS.md  BRANDING.md  CUSTOMIZING.md            replaced
+formats/talk.md  formats/keynote.md                          replaced
 UPDATING.md  standalone.py  build.sh                         replaced
 icons/                                                       added to, never pruned
 themes/{midnight,paper,mint}.css                             refreshed only if you kept them

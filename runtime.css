@@ -637,6 +637,10 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 .slide--section .eyebrow b { color: inherit; }   /* accent-on-accent would vanish */
 .slide--section .display { font-size: 108px; }
 .slide--section .slide__wash { opacity: .25; }
+/* --wash-opacity: 0 means no wash, on the divider too */
+@supports (opacity: round(up, .5, 1)) {
+  .slide--section .slide__wash { opacity: calc(.25 * round(up, var(--wash-opacity, 1), 1)); }
+}
 .slide--section .index {
   font: 600 15px/1 var(--font-mono);
   letter-spacing: .16em;
@@ -1744,6 +1748,18 @@ body.is-black::after { content: ""; position: fixed; inset: 0; background: #000;
 .presenter__keys kbd { font: 500 12px/1 var(--font-mono); padding: 4px 7px; border-radius: 5px; background: rgba(255, 255, 255, .08); color: rgba(246, 245, 243, .7); }
 
 /* =========================================================================
+   No heading: headings are optional, and these layouts are built to sit under
+   one. Without it the content centres at its own height instead of pinning to
+   the top or stretching into hollow panels.
+   ========================================================================= */
+:is(.slide--bullets, .slide--agenda, .slide--cards, .slide--compare, .slide--timeline):not(:has(> .stack, > h1, > h2, > .eyebrow)) {
+  justify-content: center;
+}
+:is(.slide--cards, .slide--compare, .slide--timeline):not(:has(> .stack, > h1, > h2, > .eyebrow)) > :is(.cards, .compare, .timeline) {
+  flex: 0 1 auto;
+}
+
+/* =========================================================================
    Print → PDF.  Chrome: Print, margins None, Background graphics ON.
    ========================================================================= */
 @media print {
@@ -1815,6 +1831,11 @@ body.is-black::after { content: ""; position: fixed; inset: 0; background: #000;
       radial-gradient(70% 200% at -8% 126.67%, color-mix(in srgb, var(--accent-2) 18%, var(--wash-base)), var(--wash-base) 60%) bottom / 100% 30% no-repeat);
     background-color: var(--wash-base);
     opacity: 1;
+  }
+  /* The flattened wash is opaque on purpose, so a partial --wash-opacity stays 1 here.
+     Only 0 is honoured: that token means "no wash", in print as on screen. */
+  @supports (opacity: round(up, .5, 1)) {
+    .slide__wash { opacity: round(up, var(--wash-opacity, 1), 1); }
   }
   /* .slide--section overrides its OWN background to fall back to --accent
      instead of --bg (line ~522) — the wash's base has to follow that same

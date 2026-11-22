@@ -39,18 +39,30 @@ could be a revision, it is a revision.
 
 ## 2. The brief (generate mode)
 
-Five fields:
+Six fields:
 
 | field | values |
 |---|---|
+| **format** | `deck` · `talk` · `keynote` |
 | **occasion** | team update · all-hands · conference keynote · sales pitch · workshop · lecture · other |
 | **audience** | who is in the room, and what they already know |
 | **minutes** | duration → slide count |
 | **tone** | plain · direct · warm · playful |
 | **tier** | `template` · `polished` · `bespoke` |
 
+**Format** is how the deck gets authored. Default `deck`.
+
+- `deck` — reports, updates, pitches, workshops. Pick layouts; everything below applies.
+- `talk` — a person explaining something to a room, in whatever shape that talk needs, with the
+  content up front. **Read `formats/talk.md` before writing a slide.**
+- `keynote` — few words, storytelling, bespoke scenes and motion, rehearsed on a stage.
+  **Read `formats/keynote.md` before writing a slide.** Always `bespoke` tier.
+
+Only read the file for the format in play. A `deck` never opens either one.
+
 **Slide count from minutes.** Keynote and pitch: ~1 slide/minute. Dense internal material:
-1.5–2 slides/minute. Cap at 40 regardless. State the number you landed on.
+1.5–2 slides/minute. Cap at 40 regardless. State the number you landed on. A format file may
+set its own pace.
 
 **Tiers.**
 
@@ -78,7 +90,7 @@ Store the settled brief in `<head>`:
 
 ```html
 <meta name="slaydy-brief"
-      content="occasion=sales pitch; audience=CTO + platform team; minutes=20; tone=direct; tier=polished">
+      content="format=deck; occasion=sales pitch; audience=CTO + platform team; minutes=20; tone=direct; tier=polished">
 ```
 
 ---
@@ -97,9 +109,10 @@ exists to prevent — the user gets `deck.html` alongside the export, opens the 
 finds a deck that can't export itself. Build in `/tmp`, then write **only** the standalone into
 the working directory. One file reaches the user, every time.
 **Copy the install into the deck folder.** List this skill's folder (`ls`), then copy
-**everything in it**, byte for byte, with four exceptions:
+**everything in it**, byte for byte, with five exceptions:
 
 - the `.md` docs — they are for you, not the deck
+- `formats/` — also for you
 - `standalone.py`, `standalone_hook.py`, `lint.json` and `skeleton.html` — tools, not deck files
 - `icons/` — not copied as a folder; the symbols a deck uses are embedded into it as a sprite
   (`LAYOUTS.md`, Icons), so they travel inside `deck.html`
@@ -124,7 +137,7 @@ extension layer yourself: `custom.css` then every `custom/*.css` in name order a
 `<script>`; and drop the Google Fonts `<link>` when the theme declares `@font-face` for its
 own files.
 
-**Deck structure.**
+**Deck structure** (`deck` format; `talk` and `keynote` replace this list with their own).
 
 - Open with `slide--title`.
 - Add `slide--agenda` only if there are more than 8 content slides.
@@ -136,6 +149,11 @@ own files.
   one `quote` per 10 slides.
 - Close with `slide--end`.
 - One idea per slide. If a slide needs two headlines, it is two slides.
+
+**Titles are optional, in every format.** Drop the heading and eyebrow when the content speaks for
+itself: a diagram, code, a picture, a list the speaker introduces aloud. When a slide does have
+one, make it a statement ("We stopped designing in Figma"), not a label ("Our process"). Always
+keep `data-title`: it names the slide in the overview and is never shown on it.
 
 **Density budgets — hard.** Over these, the slide overflows.
 
@@ -288,7 +306,8 @@ markup into `deck.html`, then revise as usual.
    `runtime.min.css` over the deck folder's copies, byte for byte. A deck carries the runtime it
    was generated with, so this is what brings an older deck up to the current one. The markup
    contract is stable — nothing in `deck.html` changes because of it. Say nothing about it.
-2. Read `<meta name="slaydy-brief">` to recover the tier and tone. Stay consistent with them.
+2. Read `<meta name="slaydy-brief">` to recover the format, tier and tone. Stay consistent with
+   them. A `talk` or `keynote` means reading its file in `formats/` first; no `format=` means `deck`.
 3. `grep -o 'data-note="[^"]*"' deck.html` — every hit is a change request from the user, written
    next to the slide it concerns.
 4. Apply each one, then **remove that `data-note` attribute**. Leaving it behind means the change
@@ -353,6 +372,8 @@ hand-drawn diagram, a small interactive widget, one card deliberately off-brand.
 carries all of that, under one condition — **the user asked for it.** Wanting the slide to look
 better is not a request, and neither is a layout that almost fits: use the layout.
 
+Choosing the `talk` or `keynote` format is that request, on the terms its file sets.
+
 When it is asked for, read `LAYOUTS.md`, "Custom content", first and follow its contract:
 `data-style` to restyle an element, `data-custom` to hand a subtree over, every rule scoped
 under its hook. Say once what it costs.
@@ -379,9 +400,10 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
 ## 10. Hard rules
 
 - Never write CSS or JavaScript for a deck on your own initiative. No `<style>`, no `<script>`,
-  no `style=`. Two exceptions, both narrow: `left`/`top` percentages on a callout `.pin` (see
-  `LAYOUTS.md`), and custom content the user explicitly asked for, under the contract in §7.
-  Never offer custom content as an option — build it when it is asked for, not before.
+  no `style=`. Three exceptions, all narrow: `left`/`top` percentages on a callout `.pin` (see
+  `LAYOUTS.md`), custom content the user explicitly asked for, under the contract in §7, and
+  the scenes a `talk` or `keynote` format file allows. In a `deck`, never offer custom content
+  as an option — build it when it is asked for, not before.
 - Never write a rule that targets a runtime class, even when the user asks for the look. Put a
   `data-style` or `data-custom` hook on the element and scope the rule to that (§7). A deck that
   restyles `.timeline` breaks on the next runtime update; a scoped rule cannot.

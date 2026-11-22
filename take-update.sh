@@ -55,6 +55,7 @@ say() { printf '%s\n' "$*"; }
 # present, so a fork has nothing left to patch into it.
 CORE=(runtime.js runtime.css runtime.min.js runtime.min.css
       SKILL.md LAYOUTS.md BRANDING.md CUSTOMIZING.md UPDATING.md
+      formats/talk.md formats/keynote.md
       standalone.py build.sh)
 
 # Refreshed only if the fork still carries them. A fork that deleted the stock

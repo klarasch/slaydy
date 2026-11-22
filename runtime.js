@@ -102,6 +102,17 @@
 
   /* ---------------------------------------------------------------- setup */
   function decorate() {
+    // A single file carries the runtime's CSS at the end of <body>, after the deck's own
+    // <style data-deck> in <head>, so a deck rule of equal specificity would lose there and
+    // win in the folder deck. Repeat it last; data-gen keeps the copy out of every save.
+    if (document.documentElement.hasAttribute("data-standalone") && !document.querySelector('style[data-gen="deck-css"]')) {
+      document.querySelectorAll("head style[data-deck]").forEach(s => {
+        const late = document.createElement("style");
+        late.dataset.gen = "deck-css";
+        late.textContent = s.textContent;
+        document.body.append(late);
+      });
+    }
     slides = $$(".slide", deck);
     slides.forEach((s, i) => {
       if (!$(".slide__wash", s)) {

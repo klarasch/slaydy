@@ -17,6 +17,9 @@ write two sentences, use a `<b>` tag for a division, or let the whitespace do th
 
 ---
 
+**Headings and eyebrows are optional on every layout.** Leave them out when the content speaks for
+itself, and keep `data-title` on the section (`SKILL.md` §3).
+
 ## Text primitives (usable inside any layout)
 
 | class | use | approx size |
@@ -274,8 +277,9 @@ saves as plain text inside the `<pre>`, and edit mode drops back to plain text w
 
 ### `slide--blank` — an empty slide
 A section with no content, only the footer. A surface for the user's own text boxes, pasted
-images and SVG. Don't generate it; the user adds it from the add-slide picker. Add `data-bare` to
-hide the footer too.
+images and SVG. Don't generate it, except as a scene in the `keynote` format
+(`formats/keynote.md`); the user adds it from the add-slide picker. Add `data-bare` to hide the
+footer too.
 ```html
 <section class="slide slide--blank" data-title="Blank"></section>
 ```
