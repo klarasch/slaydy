@@ -2504,7 +2504,7 @@
       const url = new URL(`themes/${n}.css`, location.href);
       try { return scopeTheme(n, await (await fetch(url)).text(), url); }
       catch { console.warn(`slaydy: could not load theme "${n}" for a slide — open the single-file deck, or serve the folder`); return ""; }
-    })).then(parts => { install(parts); measureAll(); });
+    })).then(parts => { install(parts); if (booted) measureAll(); });
   }
   function cycleTheme() {
     // standalone decks carry their themes as embedded <style data-theme>
@@ -3538,6 +3538,7 @@
   const params = new URLSearchParams(location.search);
   decorate();
   if (params.has("presenter")) {
+    buildSlideThemes();
     initPresenter();
   } else {
     if (params.has("notes")) document.body.classList.add("show-notes");
