@@ -163,7 +163,9 @@ own files.
   deck has two, a deck of 10 or under has none.
 - Vary layouts. Never two `bullets` in a row — reach for `bento`, `compare` or `timeline`
   instead of a second list. Reach for `table` when the content is genuinely a matrix — an
-  option × criterion grid — not to escape a long list. At most one `stats`, one `number` and
+  option × criterion grid — not to escape a long list. Reach for `chart` when the point is a
+  trend, a ranking or a gap between numbers: write the numbers as a table and the runtime draws
+  it. Never draw a chart by hand in SVG when `chart` covers it. At most one `stats`, one `number` and
   one `quote` per 10 slides.
 - Close with `slide--end`.
 - One idea per slide. If a slide needs two headlines, it is two slides.
@@ -187,7 +189,7 @@ a deck with `data-use` never shrinks to fit. Words unless marked; "4 × 8" is it
 | title | headline ≤ 8 | headline ≤ 8 | headline ≤ 10 |
 | section | name ≤ 4 | name ≤ 4 | name ≤ 5 |
 | statement | display ≤ 8, lead ≤ 14 | display ≤ 9, lead ≤ 14 | display ≤ 10, lead ≤ 22 |
-| any other slide headline (`.h1`) | ≤ 6 | ≤ 7 | ≤ 10 |
+| any other slide headline (`.h1`) | ≤ 6 | ≤ 8 | ≤ 10 |
 | bullets | 4 × 8 | 5 × 8 | 5 × 13 |
 | agenda | 8 × 5 | 10 × 6 | 12 × 7 |
 | cards (3) | title 3, body 10 | title 4, body 10 | title 5, body 20 |
@@ -202,6 +204,7 @@ a deck with `data-use` never shrinks to fit. Words unless marked; "4 × 8" is it
 | split | body ≤ 20 | body ≤ 34 | body ≤ 70 |
 | quote | ≤ 20 | ≤ 22 | ≤ 30 |
 | code | 10 lines × 50 ch | 12 lines × 56 ch | 14 lines × 64 ch |
+| chart | 8 rows, note ≤ 14 | 10 rows, note ≤ 24 | 12 rows, note ≤ 40 |
 | full, end | headline ≤ 7, lead ≤ 14 | headline ≤ 8, lead ≤ 14 | headline ≤ 10, lead ≤ 22 |
 
 `LAYOUTS.md`, "Density budgets", spells out every sub-element. These are ceilings, not targets.

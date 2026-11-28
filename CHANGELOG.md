@@ -19,6 +19,19 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Charts from a table, and frames for screenshots
+**runtime, docs, attribute, feature**
+- New layout `slide--chart`: a `<figure class="chart" data-chart="column|bar|line">` around a
+  plain `<table>`. The runtime draws the chart from the table and redraws it when edit mode
+  closes, so the numbers stay editable and are the only thing saved. `data-key` puts one bar or
+  series in the accent, `data-unit` labels the values, `.chart__note` holds the takeaway.
+  Budgets per use in `SKILL.md` §3; the lint knows the layout.
+- `data-frame="browser|phone"` on any `.media` frames a screenshot.
+
+**Forks:** check. A fork with its own chart scenes can keep them. A theme can restyle the chart
+through `.chart__svg .chart__bar`, `.chart__line`, `.is-key`, `.chart__grid`; a fork-owned
+layout list in an extension should add `chart` if it filters layouts.
+
 ### Big slides can change size and position
 **runtime, docs, attribute, feature**
 - `data-scale="s|l|xl"` and `data-anchor="top-left … bottom-right"` on `title`, `section`,

@@ -59,7 +59,7 @@ type sizes, only what you write. Words unless marked.
 | `section` | name | 4 | 4 | 5 |
 | `statement` | `.display` | 8 | 9 | 10 |
 | | `.lead` | 14 | 14 | 22 |
-| any other layout | `.h1` headline | 6 | 7 | 10 |
+| any other layout | `.h1` headline | 6 | 8 | 10 |
 | `bullets` | items × words | 4 × 8 | 5 × 8 | 5 × 13 |
 | | headline | 7 | 8 | 10 |
 | `agenda` | items × words | 8 × 5 | 10 × 6 | 12 × 7 |
@@ -247,6 +247,33 @@ they are not paragraphs. In edit mode Enter adds a row, Backspace clears an empt
 ```
 `<tbody data-reveal>` steps the table one row at a time.
 
+### `slide--chart` — a table the runtime draws as a chart
+You write the numbers; the runtime draws them, and redraws them when the user edits the table in
+edit mode. Kinds: `column` (a few categories or periods), `bar` (ranked categories, long names),
+`line` (a trend, one or more series). The first column is the labels; for `column` and `bar`
+the second column is the values; for `line` every further column is a series, named by its
+header. `data-key="N"` draws row N (column, bar) or series N (line) in the accent and quiets
+the rest: point it at the thing the headline is about. `data-unit="%"` is appended to plain
+numbers; a cell like `$4.2M` or `12 days` is shown as written. A `<figcaption>` is the source.
+```html
+<section class="slide slide--chart" data-title="Churn after pricing">
+  <h2 class="h1">Churn fell 4 points after the pricing change</h2>
+  <div class="chart__row">
+    <figure class="chart" data-chart="column" data-unit="%" data-key="4">
+      <table>
+        <thead><tr><th>Quarter</th><th>Churn</th></tr></thead>
+        <tbody><tr><td>Q1</td><td>8.1</td></tr><tr><td>Q2</td><td>7.9</td></tr>
+               <tr><td>Q3</td><td>6.2</td></tr><tr><td>Q4</td><td>4.1</td></tr></tbody>
+      </table>
+      <figcaption>Source: billing data, 2026</figcaption>
+    </figure>
+    <div class="chart__note"><p class="stat__num accent">−4 pts</p><p class="body">The drop came the quarter the new plans shipped.</p></div>
+  </div>
+</section>
+```
+`.chart__note` is optional: the takeaway, beside the chart. Use real numbers only; never
+invent data to fill a chart.
+
 ### `slide--timeline` — 3–5 horizontal steps on a hairline
 ```html
 <div class="stack stack--sm"><p class="eyebrow">…</p><h2 class="h1">…</h2></div>
@@ -255,6 +282,11 @@ they are not paragraphs. In edit mode Enter adds a row, Backspace clears an empt
   …
 </div>
 ```
+
+### Screenshot frames — `data-frame` on any `.media`
+`data-frame="browser"` puts a window bar above the picture; `data-frame="phone"` draws it as a
+handset. For product screenshots, on `callout`, `split`, `compare` panels and `gallery`. Pins
+on a framed callout image work as before.
 
 ### `slide--full` — full-bleed image with a bottom gradient and overlay text
 ```html

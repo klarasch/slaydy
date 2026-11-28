@@ -211,7 +211,7 @@ _LEGACY = {
     "card": (4, 25), "cell": (3, 14), "stat": (6, 12), "number": 7,
     "compare": (3, 4, 10), "table": (5, 6, 6, 3), "timeline": (3, 5, 3, 3, 8),
     "callout": (6, 12), "callout-full": (5, 10), "split": 60, "quote": (30, 12),
-    "credit": 12, "code": (14, 60),
+    "credit": 12, "code": (14, 60), "chart": (12, 30),
 }
 def _budget(**over):
     b = {k: (dict(v) if isinstance(v, dict) else v) for k, v in _LEGACY.items()}
@@ -225,18 +225,18 @@ BUDGETS = {
                   "end": 7, "callout": 5, "callout-full": 4},
         h1=6, lead=14, bullets=(4, 8), agenda=(8, 5), card=(3, 10), cell=(3, 8), stat=(5, 6), number=6,
         compare=(3, 3, 7), table=(4, 4, 3, 2), timeline=(3, 4, 2, 3, 5), callout=(5, 7),
-        **{"callout-full": (4, 7)}, split=20, quote=(20, 10), credit=10, code=(10, 50)),
+        **{"callout-full": (4, 7)}, split=20, quote=(20, 10), credit=10, code=(10, 50), chart=(8, 14)),
     "both": _budget(
         headline={"statement": 9, "bullets": 8, "callout": 6, "callout-full": 5},
-        h1=7, lead=14, bullets=(5, 8), agenda=(10, 6), card=(4, 10), cell=(3, 12), stat=(6, 7), number=7,
+        h1=8, lead=14, bullets=(5, 8), agenda=(10, 6), card=(4, 10), cell=(3, 12), stat=(6, 7), number=7,
         compare=(3, 4, 8), table=(5, 4, 3, 2), timeline=(3, 5, 3, 3, 5), callout=(5, 8),
-        **{"callout-full": (5, 8)}, split=34, quote=(22, 12), credit=12, code=(12, 56)),
+        **{"callout-full": (5, 8)}, split=34, quote=(22, 12), credit=12, code=(12, 56), chart=(10, 24)),
     "read": _budget(
         headline={"title": 10, "section": 5, "statement": 10, "bullets": 10, "split": 10, "full": 10,
                   "gallery": 10, "end": 10, "callout": 8, "callout-full": 6},
         h1=10, lead=22, bullets=(5, 13), agenda=(12, 7), card=(5, 20), cell=(4, 20), stat=(7, 16), number=7,
         compare=(4, 4, 10), table=(5, 5, 3, 3), timeline=(3, 6, 3, 4, 8), callout=(6, 8),
-        **{"callout-full": (5, 12)}, split=70, quote=(30, 14), credit=14, code=(14, 64)),
+        **{"callout-full": (5, 12)}, split=70, quote=(30, 14), credit=14, code=(14, 64), chart=(12, 40)),
 }
 USES = ("presented", "both", "read")
 REVEALS = {"bullets": ("ul", "ol"), "cards": ("cards",), "stats": ("stats",), "bento": ("bento",),
@@ -484,6 +484,21 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
                 cap(by_tag("blockquote"), q, "quotation"); cap(by_tag("figcaption"), at_w, "attribution")
             elif k == "image":
                 cap(by_cls("credit"), B["credit"], "credit")
+            elif k == "chart":
+                r_max, w = B["chart"]
+                figs = [n for n in inside if n.tag == "figure" and "chart" in n.cls]
+                if not figs:
+                    fix(f'{at}: no <figure class="chart"> holding a <table> — the chart is drawn from it')
+                for f in figs:
+                    if f.attrs.get("data-chart", "column") not in ("column", "bar", "line"):
+                        fix(f'{at}: data-chart="{f.attrs.get("data-chart")}" — the kinds are column, bar and line')
+                    n_rows = [r for r in f.walk(_ignored) if r.tag == "tr" and r.parent and r.parent.tag == "tbody"]
+                    if len(n_rows) > r_max:
+                        fix(f"{at}: {len(n_rows)} data rows, limit {r_max} — group the small ones")
+                notes = by_cls("chart__note")
+                total = sum(words(n) for n in notes)
+                if total > w:
+                    fix(f"{at}: the note beside the chart is {total} words, limit {w}")
             elif k == "gallery":
                 count([n for g in by_cls("gallery") for n in g.kids if isinstance(n, Node) and n.tag == "figure"], 2, 4, "image")
             elif k == "code":

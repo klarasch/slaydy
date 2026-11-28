@@ -1214,6 +1214,74 @@ body[data-use] .slide--table :is(th, td) { padding-block: 12px; }
 .slide--code pre .tok--attr { color: var(--code-attr); }
 .slide--code pre .tok--punc { color: var(--code-punc); }
 
+/* --- chart: a table the runtime draws (runtime.js "charts") ---
+   <figure class="chart" data-chart="column|bar|line"> with a <table> and an optional
+   <figcaption> for the source. The chart takes the room the headline leaves; a .chart__note
+   beside it carries the takeaway. One accent (data-key), everything else quiet. */
+.slide--chart { gap: 34px; }
+.slide--chart .chart__row { flex: 1; min-height: 0; display: flex; gap: 48px; }
+.chart {
+  position: relative; margin: 0; flex: 1; min-width: 0; min-height: 200px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.chart__note { flex: 0 0 30%; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; }
+.chart__note .stat__num {
+  margin: 0; font-family: var(--font-display); font-weight: var(--heading-weight, 600);
+  font-size: calc(var(--t-stat, 88px) * .72); line-height: .95; letter-spacing: calc(-.03em * var(--heading-tracking, 1));
+}
+.chart__note :is(.body, .lead) { margin: 0; }
+.chart__svg { display: block; flex: none; overflow: visible; }
+.chart__svg text { font-family: var(--font-label, var(--font-mono)); font-size: var(--t-label, 16px); fill: var(--muted); }
+.chart__svg .chart__val, .chart__svg .chart__end { font-family: var(--font-display); font-weight: 600; font-size: calc(var(--t-label, 16px) * 1.15); fill: var(--muted); }
+.chart__svg .is-key:is(.chart__val, .chart__end) { fill: var(--fg); }
+.chart__svg .chart__bar { fill: color-mix(in oklab, var(--fg) 16%, transparent); }
+.chart__svg .chart__bar.is-key { fill: var(--accent); }
+.chart__svg .chart__line { fill: none; stroke: color-mix(in oklab, var(--fg) 26%, transparent); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.chart__svg .chart__line.is-key { stroke: var(--accent); stroke-width: 4; }
+.chart__svg .chart__dot { fill: var(--accent); }
+.chart__svg .chart__grid { stroke: var(--faint); stroke-width: 1; }
+.chart__svg .chart__base { stroke: color-mix(in oklab, var(--fg) 30%, transparent); stroke-width: 1; }
+/* the table is the data: kept for edit mode and screen readers, out of sight otherwise */
+.chart table {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.chart > figcaption {
+  font: 500 var(--t-label, 13px)/1.4 var(--font-label, var(--font-mono));
+  color: var(--muted); margin-top: auto;
+}
+body.is-editing .chart .chart__svg { display: none; }
+body.is-editing .chart table {
+  position: static; width: 100%; height: auto; overflow: visible; clip-path: none; white-space: normal;
+  border-collapse: collapse; font-size: var(--t-small, 19px);
+}
+body.is-editing .chart :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--faint); text-align: left; }
+
+/* --- screenshot frames: data-frame on any .media ---
+   "browser" adds a window bar above the picture, "phone" rounds it into a handset outline.
+   Drawn with borders and a pseudo-element only, so the saved markup stays a bare figure, and
+   pins stay positioned against the whole figure as before. */
+.media[data-frame="browser"] {
+  border: 1px solid var(--faint); border-top-width: 38px;
+  border-top-color: color-mix(in oklab, var(--fg) 6%, var(--surface));
+  border-radius: var(--media-radius, 12px);
+}
+.media[data-frame="browser"]::before {
+  content: ""; position: absolute; left: 14px; top: -24px; z-index: 2; width: 46px; height: 10px;
+  --ring: color-mix(in oklab, var(--fg) 30%, transparent);
+  background:
+    radial-gradient(circle at 5px 5px,  var(--ring) 0 4px, transparent 4.5px),
+    radial-gradient(circle at 23px 5px, var(--ring) 0 4px, transparent 4.5px),
+    radial-gradient(circle at 41px 5px, var(--ring) 0 4px, transparent 4.5px);
+}
+.media[data-frame="browser"] { overflow: visible; }
+.media[data-frame="browser"] > img { border-radius: 0 0 calc(var(--media-radius, 12px) - 1px) calc(var(--media-radius, 12px) - 1px); }
+.media[data-frame="phone"] {
+  aspect-ratio: 9 / 19.5; height: 100%; width: auto; max-width: 100%; justify-self: center; align-self: center;
+  border: 10px solid color-mix(in oklab, var(--fg) 88%, var(--bg)); border-radius: 44px;
+}
+.media[data-frame="phone"] > img { object-fit: cover; }
+
 /* --- end card --- */
 .slide--end { justify-content: center; align-items: center; text-align: center; gap: 26px; }
 .slide--end .display { font-size: calc(var(--t-display, 92px) * 1.04 * var(--k, 1)); }

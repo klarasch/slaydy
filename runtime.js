@@ -163,10 +163,110 @@
       outside($$(".sticker", s)).forEach(ensureStickerHandles);
       if (s.classList.contains("slide--placeholder")) ensurePlaceholderNote(s);
       if (s.classList.contains("slide--code")) outside($$("pre", s)).forEach(highlight);
+      outside($$("figure.chart", s)).forEach(renderChart);
       outside($$(".meta", s)).forEach(ensureSeparators);
       ensureListMarkers(s);
     });
     markRevealSteps();
+  }
+
+  /* ---------------------------------------------------------------- charts */
+  // <figure class="chart" data-chart="column|bar|line"> holding a plain <table>: the table is the
+  // data and the only thing saved; the SVG is drawn from it here (data-gen, never saved) and
+  // redrawn when edit mode closes, so editing a cell edits the chart. First column: the labels.
+  // Every other column: a series (column and bar use the first). data-key="N" picks the row
+  // (column, bar) or series (line) to draw in the accent; the rest go quiet. data-unit is
+  // appended to the value labels. Sizes are slide px, so the text follows the type scale.
+  const chartNum = t => parseFloat(String(t).replace(/[^\d.\-]/g, ""));
+  function renderChart(fig) {
+    const table = $("table", fig);
+    for (const old of $$(":scope > svg.chart__svg", fig)) old.parentNode.removeChild(old);
+    if (!table) return;
+    const rows = $$("tbody tr", table).map(tr => [...tr.children].map(c => c.textContent.trim()));
+    const heads = [...($("thead tr", table)?.children || [])].map(c => c.textContent.trim());
+    if (!rows.length) return;
+    const kind = fig.dataset.chart || "column";
+    const unit = fig.dataset.unit || "";
+    const key = parseInt(fig.dataset.key, 10) || 0;
+    const cap = $(":scope > figcaption", fig);
+    const W = fig.clientWidth || 800;
+    const H = Math.max(160, fig.clientHeight - (cap ? cap.offsetHeight + 12 : 0)) || 400;
+    const lab = parseFloat(getComputedStyle(fig).getPropertyValue("--t-label")) || 16;
+    const val = Math.round(lab * 1.15);
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "chart__svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("width", W);
+    svg.setAttribute("height", H);
+    svg.setAttribute("aria-hidden", "true");
+    svg.dataset.gen = "";
+    const el = (tag, attrs, text) => {
+      const n = document.createElementNS(NS, tag);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      if (text != null) n.textContent = text;
+      svg.append(n);
+      return n;
+    };
+    // a cell that already says how to read it ("$4.2M", "12 days") is shown as written
+    const label = (v, raw) => raw && /[^\d.,\-\s]/.test(raw) ? raw
+      : (Number.isInteger(v) ? v.toLocaleString() : v.toLocaleString(undefined, { maximumFractionDigits: 1 })) + unit;
+    if (kind === "line") {
+      const series = heads.length > 1 ? heads.slice(1) : rows[0].slice(1).map((_, i) => `Series ${i + 1}`);
+      const vals = series.map((_, j) => rows.map(r => chartNum(r[j + 1])));
+      const all = vals.flat().filter(Number.isFinite);
+      // three or four round steps: 0, 200, 400, 600, never 173.3
+      const raw = (Math.max(...all) - Math.min(0, ...all)) / 3 || 1, mag = 10 ** Math.floor(Math.log10(raw));
+      const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(v => v >= raw);
+      const lo = Math.floor(Math.min(0, ...all) / step) * step, hi = Math.ceil(Math.max(...all) / step) * step || step;
+      const ticks = Math.round((hi - lo) / step);
+      const endW = Math.min(280, W * .26), padL = lab * 3.4, padB = lab * 2.2, padT = val;
+      const x = i => padL + (rows.length === 1 ? 0 : i * (W - padL - endW) / (rows.length - 1));
+      const y = v => padT + (H - padT - padB) * (1 - (v - lo) / (hi - lo));
+      for (let g = 0; g <= ticks; g++) {
+        const v = lo + step * g, yy = y(v);
+        el("line", { x1: padL, x2: W - endW, y1: yy, y2: yy, class: "chart__grid" });
+        el("text", { x: padL - lab * .6, y: yy, class: "chart__tick", "text-anchor": "end", "dominant-baseline": "middle" },
+          label(Math.round(v * 100) / 100));
+      }
+      rows.forEach((r, i) => el("text", { x: x(i), y: H - lab * .4, class: "chart__cat", "text-anchor": "middle" }, r[0]));
+      const hot = key ? key - 1 : 0;
+      const order = series.map((_, j) => j).sort((a, b) => (a === hot) - (b === hot));   // the accent on top
+      const ends = [];
+      for (const j of order) {
+        const pts = vals[j].map((v, i) => Number.isFinite(v) ? `${x(i)},${y(v)}` : null).filter(Boolean);
+        el("polyline", { points: pts.join(" "), class: "chart__line" + (j === hot ? " is-key" : "") });
+        const last = vals[j].length - 1;
+        if (j === hot) el("circle", { cx: x(last), cy: y(vals[j][last]), r: 6, class: "chart__dot is-key" });
+        ends.push({ j, y: y(vals[j][last]), text: `${series.length > 1 ? series[j] + " " : ""}${label(vals[j][last], rows[last][j + 1])}` });
+      }
+      // end labels, nudged apart so two series that finish close together don't overprint
+      ends.sort((a, b) => a.y - b.y).forEach((e, i, a) => { if (i && e.y - a[i - 1].y < val * 1.25) e.y = a[i - 1].y + val * 1.25; });
+      for (const e of ends) {
+        el("text", { x: W - endW + lab * .8, y: e.y, class: "chart__end" + (e.j === hot ? " is-key" : ""), "dominant-baseline": "middle" }, e.text);
+      }
+    } else if (kind === "bar") {
+      const vs = rows.map(r => chartNum(r[1])), hi = Math.max(0, ...vs.filter(Number.isFinite)) || 1;
+      const padL = Math.min(W * .36, Math.max(...rows.map(r => r[0].length)) * lab * .56 + lab), padR = val * 4.5;
+      const band = H / rows.length, bar = Math.min(band * .62, lab * 2.6);
+      rows.forEach((r, i) => {
+        const cy = band * i + band / 2, w = Math.max(2, (W - padL - padR) * (vs[i] || 0) / hi), on = !key || key === i + 1;
+        el("text", { x: padL - lab * .7, y: cy, class: "chart__cat", "text-anchor": "end", "dominant-baseline": "middle" }, r[0]);
+        el("rect", { x: padL, y: cy - bar / 2, width: w, height: bar, rx: Math.min(6, bar / 4), class: "chart__bar" + (on ? " is-key" : "") });
+        el("text", { x: padL + w + lab * .6, y: cy, class: "chart__val" + (on ? " is-key" : ""), "dominant-baseline": "middle" }, label(vs[i], r[1]));
+      });
+    } else {
+      const vs = rows.map(r => chartNum(r[1])), hi = Math.max(0, ...vs.filter(Number.isFinite)) || 1;
+      const padB = lab * 2.2, padT = val * 1.8, band = W / rows.length, bar = Math.min(band * .64, 160);
+      el("line", { x1: 0, x2: W, y1: H - padB, y2: H - padB, class: "chart__base" });
+      rows.forEach((r, i) => {
+        const cx = band * i + band / 2, h = Math.max(2, (H - padB - padT) * (vs[i] || 0) / hi), on = !key || key === i + 1;
+        el("rect", { x: cx - bar / 2, y: H - padB - h, width: bar, height: h, rx: Math.min(8, bar / 6), class: "chart__bar" + (on ? " is-key" : "") });
+        el("text", { x: cx, y: H - padB - h - val * .5, class: "chart__val" + (on ? " is-key" : ""), "text-anchor": "middle" }, label(vs[i], r[1]));
+        el("text", { x: cx, y: H - lab * .4, class: "chart__cat", "text-anchor": "middle" }, r[0]);
+      });
+    }
+    fig.prepend(svg);
   }
 
   /* ------------------------------------------------------- meta separators */
@@ -678,6 +778,7 @@
     document.body.classList.toggle("is-editing", editing);
     if (overviewOpen) buildOverview();   // thumbnails' drag wiring and hint depend on editing
     if (!editing) { selectSticker(null); selectPin(null); }   // nothing stays selected (or floating its bar) in view mode
+    if (!editing) $$("figure.chart", deck).forEach(renderChart);   // its table was edited in place
     renderToolbar();
     if (editing) settleCounts();
     editing ? enableEditing() : disableEditing();
