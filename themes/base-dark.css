@@ -34,8 +34,8 @@
   --ink-ground-fg: #f4f4f5;
   --ink-ground-accent: var(--accent);
   --code-com: var(--muted);
-  /* emphasis on the ultramarine fill (cover, dividers): a second colour, 5:1 on it */
-  --accent-ground-accent: #ffe14d;
+  /* emphasis on the ultramarine fill (cover, dividers): a second colour, 5.5:1 on it */
+  --accent-ground-accent: #c6ff3d;
 
   --card-border: 1px solid transparent;
   --card-radius: 20px;
