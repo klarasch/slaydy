@@ -19,6 +19,15 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Any slide can take the accent or the ink as its ground
+**runtime, docs, attribute, feature**
+- `data-ground="accent"` paints a slide in the accent with `--accent-fg` text; `data-ground="ink"`
+  inverts it. The layout and theme stay; the colours are swapped on the slide's children. Also
+  in the Options panel, as Ground.
+
+**Forks:** check. A fork that already uses `data-ground` for something of its own should rename
+it, or its slides pick up these colours.
+
 ### Magic Move, continuing sentences and timed beats
 **runtime, docs, attribute, feature**
 - `data-morph="name"` on an element in two neighbouring slides: moving between them, it travels

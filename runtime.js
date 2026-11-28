@@ -1675,6 +1675,8 @@
     { name: "data-note", label: "Change request", type: "text" },
     { name: "data-transition", group: "Slide", label: "Transition", values: ["fade", "rise", "zoom", "push", "wipe", "none"], hint: "How this slide enters. Default follows the deck." },
     { name: "data-bare", group: "Slide", label: "Bare", type: "flag", hint: "Hide the footer — logo, label, page number." },
+    { name: "data-ground", group: "Slide", label: "Ground", values: ["accent", "ink"],
+      hint: "Paint this slide in the accent colour, or invert it. For act openers and the one slide that matters." },
     { name: "data-scale", group: "Slide", label: "Size", values: ["s", "l", "xl"],
       when: s => HERO.test(s.className), hint: "Size of the big text. Default is medium; large and extra large want fewer words." },
     { name: "data-anchor", group: "Slide", label: "Position",

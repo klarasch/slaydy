@@ -504,6 +504,10 @@ If the install ships an extension layer (`SKILL.md` §3): `custom.css` and then 
 - `data-transition` — deck default, above.
 - `data-themes` — space-separated theme names `T` cycles through. **Omit it** on a
   brand-locked install so the deck can't be reskinned away from the brand.
+- `data-ground="accent|ink"` on a `<section>` — paints that slide in the accent colour (text in
+  `--accent-fg`), or inverts it (ink ground, paper text), keeping its layout. For act openers,
+  the one number that matters, a closing line. Works in any theme; also in the Options panel.
+  Use it in a pattern or for one moment, never on most slides.
 - `data-theme="name"` on a `<section>` — paints that one slide in another theme from
   `data-themes`, for rhythm: a dark deck with a light code slide, a bright section divider.
   `T` changes the deck's default and leaves these slides alone. Also in the Options panel. Use it

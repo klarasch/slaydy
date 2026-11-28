@@ -754,6 +754,31 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
   opacity: var(--section-index-opacity, .7);
 }
 
+/* --- grounds: data-ground="accent|ink" paints any slide in the accent, or inverted ---
+   An act opener, a pull quote, the one number that matters. The slide keeps its layout and its
+   theme; only the ground and the ink swap. The theme's colours are captured on the slide and
+   re-declared on its children, so a token can be redefined from its own old value. */
+.slide[data-ground] {
+  --g-fg: var(--fg); --g-bg: var(--bg); --g-accent: var(--accent); --g-accent-fg: var(--accent-fg);
+}
+.slide[data-ground="accent"] { background: var(--accent); color: var(--accent-fg); }
+.slide[data-ground="accent"] > * {
+  --fg: var(--g-accent-fg); --bg: var(--g-accent);
+  --accent: var(--g-accent-fg); --accent-fg: var(--g-accent);
+  --muted: color-mix(in oklab, var(--g-accent-fg) 88%, transparent);
+  --faint: color-mix(in oklab, var(--g-accent-fg) 24%, transparent);
+  --surface: color-mix(in oklab, var(--g-accent-fg) 12%, var(--g-accent));
+  --eyebrow-color: var(--muted);
+}
+.slide[data-ground="ink"] { background: var(--fg); color: var(--bg); }
+.slide[data-ground="ink"] > * {
+  --fg: var(--g-bg); --bg: var(--g-fg);
+  --muted: color-mix(in oklab, var(--g-bg) 66%, transparent);
+  --faint: color-mix(in oklab, var(--g-bg) 16%, transparent);
+  --surface: color-mix(in oklab, var(--g-bg) 9%, var(--g-fg));
+}
+.slide[data-ground] .slide__wash { display: none; }
+
 /* --- statement / big idea --- */
 .slide--statement { justify-content: center; align-items: flex-start; gap: 28px; }
 .slide--statement .display { font-size: calc(var(--t-display, 92px) * .935 * var(--k, 1)); max-width: 17ch; }
