@@ -53,8 +53,10 @@ fail the lint; render the divider with `data-sep` instead.
   a 2×2, a roadmap, an architecture, with a worked example) and "Composed slides with stock
   parts". No runtime change.
 - Figures may be dense and coloured when a corporate deck needs it (an architecture, a business
-  in its buckets): group first, one colour per category from the theme's tokens and tints, extra
-  hues mixed toward the theme, about five at most (`LAYOUTS.md`, "Dense figures and colour").
+  in its buckets): group first, one colour per category (`LAYOUTS.md`, "Dense figures and
+  colour"). Hues are turned from the accent in oklch at its own lightness and chroma, tints get
+  their chroma boosted so they stay colours on light and dark grounds, and boxes are fills
+  without strokes; labels take a deep shade of their hue.
 - Smaller fixes found by test decks: a pace for review meetings where the room talks (about 15
   slides for 25 minutes), `xl` on `number` holds about four characters, the contact-sheet recipe
   picks its own port, and blank-slide scene text is placed with `position: absolute`

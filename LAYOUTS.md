@@ -336,12 +336,31 @@ it legible rather than sparse:
   read as three or four groups.
 - Colour by category when the categories matter (teams, environments, product lines,
   owned/bought): one colour per family, the same family the same colour on every slide, and a
-  legend or direct labels. Start from the theme: `--accent`, `--accent-2`, tints of them
-  (`color-mix(in oklab, var(--accent) 18%, var(--bg))` for a region fill), and `--fg` mixes for
-  the neutral parts. When the families outnumber those, add hues, but mix each toward the
-  theme (`color-mix(in oklch, #1a9e77 70%, var(--fg))`) and keep to about five, so the figure
-  still looks like this deck. The user's own colours (a team's, a brand's product colours) win.
-- The accent still marks the one thing the headline is about; categories use the other colours.
+  legend or direct labels. The user's own colours (a team's, a brand's product colours) win.
+- **Make the colours glad, not grey.** Mixing a hue toward the text colour, or a thin tint into
+  the ground, turns it khaki on white and mud on dark; strokes round every box make it a form.
+  Instead, turn hues from the accent at its own lightness and chroma, so they belong to the
+  theme and stay vivid, and boost the chroma of every tint so it stays a colour on both grounds:
+
+```css
+[data-custom] {
+  --p1: var(--accent);
+  --p2: oklch(from var(--accent) l c calc(h + 75));
+  --p3: oklch(from var(--accent) calc(l + .12) c calc(h + 150));
+  --p4: oklch(from var(--accent) calc(l + .08) c calc(h - 110));
+}
+/* per family, --c is one of --p1…--p4, or var(--fg) for the neutral parts */
+[data-custom="biz"] .head  { fill: var(--c); }                      /* one solid block per family, text in --accent-fg */
+[data-custom="biz"] .item  { fill: oklch(from color-mix(in oklch, var(--c) 16%, var(--bg)) l calc(c * 2) h); }
+[data-custom="biz"] .zone  { fill: oklch(from color-mix(in oklch, var(--c) 8%, var(--bg)) l calc(c * 2) h); }
+[data-custom="biz"] text   { fill: color-mix(in oklch, var(--c, var(--fg)) 55%, var(--fg)); }  /* labels in a deep shade of their hue */
+[data-custom] rect { rx: 14px; }
+```
+
+  Fills, not outlines: soft tinted boxes with no stroke, one solid block per family, and a
+  stroke kept for the thing that is different (the request path, an external system). Four
+  hues plus neutral is plenty.
+- The accent still marks the one thing the headline is about; categories use the other hues.
 - Labels never go under the 16px floor. If it won't fit at that size, split it into an
   overview and a zoom-in on the part that matters, and reuse the overview with that part
   highlighted.
