@@ -314,7 +314,10 @@ Set `<link rel="stylesheet" href="themes/<name>.css" id="theme">`.
 default) and `base-dark`, and no brand. Use `base-dark` when the user asks for dark, or for a
 keynote on a dark stage; otherwise `base-light`, without asking. Set
 `<body data-themes="base-light base-dark">` so `T` flips it. A user who wants it in their
-colours gets that from the deck's Look panel or a brand setup (§8), not from you editing a theme.
+colours gets that from the deck's Look panel (edit mode, Look: ground, accent, heading face,
+footer, eyebrows, saved in the deck as `<style data-deck data-look>`) or a brand setup (§8),
+not from you editing a theme. Its "Download theme" file is a valid §8 input: that is how a chat
+user with no fork gets a skill in their own colours. Leave a `data-look` block alone on a revise.
 
 **Brand and surface.** A brand may ship more than one surface of itself — `acme-dark.css` and
 `acme-light.css`: same brand, different ground. `themes/default` may then name a surface
@@ -441,7 +444,8 @@ under its hook. Say once what it costs.
 
 ## 8. Setup — training a brand
 
-Inputs: a website URL, brand guidelines PDF, and/or a logo file. Any one is enough.
+Inputs: a website URL, brand guidelines PDF, a logo file, or a theme file downloaded from a
+deck's Look panel. Any one is enough.
 
 **Read `BRANDING.md` in this skill's folder, then follow its "Setup runbook" section step by
 step.** The one rule to hold before you open it: a brand lives in a fork (or, in chat, a new
