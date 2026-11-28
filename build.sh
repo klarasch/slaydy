@@ -5,7 +5,7 @@
 #     ./build.sh acme-decks   → dist/acme-decks/, dist/acme-decks-skill.zip
 #
 # The repo is the dev source, and the skill is the repo minus the dev files:
-# everything ships except the demo deck and its exports (top-level .html),
+# everything ships except the demo deck and its exports (top-level .html), examples/,
 # the repo docs (top-level .md other than the four contract docs), the
 # scripts that only make sense here (.sh), dot-files and dot-folders, dist/,
 # and whatever .skillignore lists. skeleton.html is the one .html that ships. So a fork's brand layer ships whatever it
@@ -159,7 +159,7 @@ from pathlib import Path
 
 out = Path(sys.argv[1]); root = Path(".")
 CONTRACT_DOCS = {"LAYOUTS.md", "BRANDING.md", "CUSTOMIZING.md", "UPDATING.md"}
-NEVER = {"dist", "site", "node_modules", "__pycache__", "SKILL.md", "SKILL.fork.md"}   # site/ is upstream's landing page
+NEVER = {"dist", "site", "examples", "node_modules", "__pycache__", "SKILL.md", "SKILL.fork.md"}   # site/ is upstream's landing page
 
 def dev_only(rel: Path) -> bool:
     top = rel.parts[0]

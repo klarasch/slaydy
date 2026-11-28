@@ -8,7 +8,7 @@ name: Pages
 on:
   push:
     branches: [master]
-    paths: ["site/**", "runtime.css", "runtime.js", "themes/midnight.css", "CHANGELOG.md", ".github/workflows/pages.yml"]
+    paths: ["site/**", "runtime.css", "runtime.js", "examples/themes/midnight.css", "CHANGELOG.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

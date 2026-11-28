@@ -409,7 +409,7 @@ falls back to system fonts.
 <meta name="slaydy-brief" content="format=…; use=…; occasion=…; audience=…; minutes=…; tone=…; tier=…">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="runtime.css">
 <link rel="stylesheet" href="themes/<name>.css" id="theme">
 </head>
@@ -439,7 +439,7 @@ If the install ships an extension layer (`SKILL.md` §3): `custom.css` and then 
 <body data-deck-label="Q3 Review"
       data-use="both"
       data-transition="rise"
-      data-themes="midnight paper mint"
+      data-themes="base-light base-dark"
       data-logo="images/logo.svg">
 ```
 
@@ -580,5 +580,6 @@ The runtime writes these itself. They are diagnostics, not inputs.
 
 ## Themes
 
-`<link id="theme" href="themes/midnight.css">` — whichever themes exist in `themes/`.
+`<link id="theme" href="themes/base-light.css">` — whichever themes exist in `themes/`. The stock
+pair is `base-light` and `base-dark`: one neutral look on two grounds.
 A new brand theme is a copy of one of these with the nine colour tokens changed, plus any of the optional shape and type tokens (`BRANDING.md` §1). See `BRANDING.md`.

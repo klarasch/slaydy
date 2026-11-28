@@ -14,7 +14,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/themes"
 cp site/index.html site/demo.html site/changelog.html "$OUT/"
 cp site/themes/slaydy.css "$OUT/themes/"
-cp themes/midnight.css "$OUT/themes/midnight.css"     # the stock file itself, not the @import shim
+cp examples/themes/midnight.css "$OUT/themes/midnight.css"     # the old stock file itself, not the @import shim
 cp runtime.css runtime.js CHANGELOG.md "$OUT/"
 [ -d site/images ] && cp -R site/images "$OUT/images"
 touch "$OUT/.nojekyll"

@@ -19,6 +19,25 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### One neutral base, light and dark, replaces the three stock themes
+**docs, feature**
+- `themes/base-light.css` (the default, named in `themes/default`) and `themes/base-dark.css`:
+  white or near-black ground, one cobalt accent, Geist for headings, text and labels, labels in
+  sentence case, borderless cards, no decorative wash. Built to be used as is or restyled.
+- `midnight`, `paper` and `mint` moved to `examples/themes/`, which the skill build leaves out.
+  The landing page still uses `midnight` from there.
+- The skeleton's font link adds Geist and Geist Mono.
+- `SKILL.md` §4: a stock install uses `base-light` without asking, `base-dark` for dark requests
+  and dark-stage keynotes, and offers both on `T`.
+- `slaydy.audit()` now measures contrast in sRGB (`oklab` and `color-mix` included). Three
+  runtime colours were raised to pass 4.5:1: the eyebrow on a section divider, body text in an
+  accent bento cell, and code punctuation.
+
+**Forks:** check. A fork that still has `themes/midnight.css`, `paper.css` or `mint.css` keeps
+them as its own; `take-update.sh` no longer refreshes them, and you may delete any you don't
+link. A fork whose brand theme started as a copy of `midnight` needs nothing. A fork's
+`skeleton.html` may add Geist to its font link if it uses the base themes.
+
 ### Decks say how they will be used, and the type follows
 **runtime, docs, skeleton, attribute, feature**
 - New brief field `use` (`presented`, `both`, `read`) and `<body data-use>`. Each picks a type

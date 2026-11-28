@@ -13,7 +13,7 @@ runtime.js                                      SKILL.fork.md        your skill'
 runtime.css                                     themes/<yours>.css   your brand: tokens + any CSS
 SKILL.md · LAYOUTS.md · BRANDING.md             themes/<yours>.md    your brand's voice AND its rules
 build.sh · standalone.py                        themes/default       which theme (or surface) to use
-themes/midnight|paper|mint.css (stock)          fonts/               your font files
+themes/base-light|base-dark.css (stock)         fonts/               your font files
                                                 images/              your mark, ornaments, art
                                                 custom.css           bespoke graphics (optional)
                                                 custom.js            bespoke behaviour (optional)

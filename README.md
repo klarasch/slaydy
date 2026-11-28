@@ -107,7 +107,9 @@ stays selectable and gradients stay smooth.
 
 A deck generated from a company install ships one theme and omits `data-themes`, so `T` does
 nothing — nobody reskins the company deck to someone else's palette halfway through a talk.
-The demo setup here keeps all three themes on purpose. See `BRANDING.md`.
+Upstream ships one neutral look on two grounds, `base-light` and `base-dark`, and `T` flips
+between them. The older `midnight`, `paper` and `mint` live in `examples/themes/` as references.
+See `BRANDING.md`.
 
 ## Files
 

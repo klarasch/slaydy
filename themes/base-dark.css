@@ -1,0 +1,29 @@
+/* theme: base-dark — slaydy's neutral starter on a dark ground. Same type and shape as
+   base-light; the accent is lifted so it holds contrast on near-black. */
+:root {
+  --app-bg: #050506;
+  --bg: #0c0d10;
+  --fg: #f4f4f5;
+  --muted: rgba(244, 244, 245, 0.62);
+  --faint: rgba(244, 244, 245, 0.12);
+  --surface: #17181c;
+
+  --accent: #8b9bff;
+  --accent-2: #b4a6ff;
+  --accent-fg: #0c0d10;
+
+  --wash-opacity: 0;
+
+  --font-display: "Geist", "Inter", system-ui, sans-serif;
+  --font-body: "Geist", "Inter", system-ui, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+  --font-label: var(--font-body);
+
+  --eyebrow-case: none;
+  --eyebrow-tracking: 0;
+  --eyebrow-color: var(--muted);
+
+  --card-border: 1px solid transparent;
+  --card-radius: 20px;
+  --media-radius: 16px;
+}

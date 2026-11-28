@@ -24,7 +24,8 @@ runtime change is a bug in the runtime, not a branding task.
 
 ## 1. The theme file
 
-Copy `themes/midnight.css` to `themes/<yourbrand>.css` and change nine tokens:
+Copy `themes/base-light.css` (or `base-dark.css`) to `themes/<yourbrand>.css` and change the nine
+colour tokens, then the fonts:
 
 ```css
 :root {
@@ -110,7 +111,8 @@ here. Override a single token only when the derived colour misses:
 
 Two brands with the same nine colours should still be able to look nothing alike. These tokens
 change type and shape. All are optional, and each falls back to the stock look, so set only the
-ones the brand calls for. `themes/paper.css` uses most of them and is the worked example.
+ones the brand calls for. `examples/themes/paper.css` in the slaydy repo uses most of them and
+is the worked example; `themes/base-light.css` uses the eyebrow, label and card ones.
 
 ```css
 /* headings: display, h1–h3, big numbers, and the quote layout */

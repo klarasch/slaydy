@@ -2465,7 +2465,7 @@
     toastTimer = setTimeout(() => t.classList.remove("is-shown"), duration || (action ? 8000 : 3600));
   }
 
-  // the deck declares its own theme list: <body data-themes="midnight paper mint">
+  // the deck declares its own theme list: <body data-themes="base-light base-dark">
   const THEMES = (document.body.dataset.themes || "").trim().split(/\s+/).filter(Boolean);
 
   /* ---------------------------------------------------- per-slide themes */
@@ -3132,41 +3132,52 @@
   // footer are left out. { floor } is 16 in a deck with data-use; rows under it carry tooSmall.
   function audit({ log = true } = {}) {
     const floor = document.body.hasAttribute("data-use") ? 16 : 0;
-    const lum = c => {
-      const m = c.match(/[\d.]+/g); if (!m) return null;
-      const [r, g, b] = m.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
-      return { l: .2126 * r + .7152 * g + .0722 * b, a: m[3] === undefined ? 1 : +m[3] };
+    // any CSS colour (oklab and color-mix included) to sRGB through a 1px canvas
+    const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+    const seen = new Map();
+    const rgba = c => {
+      if (!seen.has(c)) {
+        ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = "#000"; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+        seen.set(c, [r, g, b, a / 255]);
+      }
+      return seen.get(c);
     };
+    const lum = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; })
+      .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+    // the nearest opaque-enough background behind an element, up to its slide
     const ground = el => {
       for (let n = el; n; n = n.parentElement) {
-        const bg = getComputedStyle(n).backgroundColor, L = lum(bg);
-        if (L && L.a > .5) return L.l;
-        if (n.classList?.contains("slide")) return L ? L.l : null;
+        const c = rgba(getComputedStyle(n).backgroundColor);
+        if (c && c[3] > .5) return c;
+        if (n.classList?.contains("slide")) return null;
       }
       return null;
     };
     const rows = slides.map((slide, i) => {
-      let min = Infinity, minAt = "", words = 0, contrast = Infinity;
+      let min = Infinity, minAt = "", words = 0, contrast = Infinity, contrastAt = "";
       const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
       for (let t; (t = walker.nextNode());) {
         const el = t.parentElement, txt = t.textContent.trim();
         if (!txt || el.closest("aside.notes, .sticker, .slide__overflow-badge, .media-hover, .badge, [data-runtime]:not(.slide__chrome), svg, [data-custom]")) continue;
         const cs = getComputedStyle(el);
-        if (cs.display === "none") continue;
+        if (el.checkVisibility ? !el.checkVisibility() : cs.display === "none") continue;
         const px = parseFloat(cs.fontSize) * (el.currentCSSZoom || 1);
         if (px < min) { min = px; minAt = el.className || el.tagName.toLowerCase(); }
         if (!el.closest(".slide__chrome")) words += txt.split(/\s+/).length;
-        const fg = lum(cs.color), bg = ground(el);
-        if (fg && bg != null) {
-          const L = fg.a < 1 ? fg.l * fg.a + bg * (1 - fg.a) : fg.l;
-          contrast = Math.min(contrast, (Math.max(L, bg) + .05) / (Math.min(L, bg) + .05));
+        const fg = rgba(cs.color), bg = ground(el);
+        if (fg && bg) {
+          const a = fg[3];   // own colour only: a step waiting for its reveal is not low contrast
+          const L = lum(fg.slice(0, 3).map((v, j) => v * a + bg[j] * (1 - a))), G = lum(bg);
+          const c = (Math.max(L, G) + .05) / (Math.min(L, G) + .05);
+          if (c < contrast) { contrast = c; contrastAt = el.className || el.tagName.toLowerCase(); }
         }
       }
       return {
         slide: i + 1, layout: [...slide.classList].find(c => c.startsWith("slide--"))?.slice(7) || "?",
         minPx: Math.round(min * 10) / 10, minAt, words,
         overflow: slide.hasAttribute("data-overflow") || overflows(slide),
-        contrast: contrast === Infinity ? null : Math.round(contrast * 10) / 10,
+        contrast: contrast === Infinity ? null : Math.round(contrast * 10) / 10, contrastAt,
         tooSmall: min < floor,
       };
     });

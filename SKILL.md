@@ -301,6 +301,12 @@ List `themes/*.css` in this skill's folder.
 
 Set `<link rel="stylesheet" href="themes/<name>.css" id="theme">`.
 
+**The stock pair.** Upstream slaydy ships one neutral look on two grounds, `base-light` (the
+default) and `base-dark`, and no brand. Use `base-dark` when the user asks for dark, or for a
+keynote on a dark stage; otherwise `base-light`, without asking. Set
+`<body data-themes="base-light base-dark">` so `T` flips it. A user who wants it in their
+colours gets that from the deck's Look panel or a brand setup (§8), not from you editing a theme.
+
 **Brand and surface.** A brand may ship more than one surface of itself — `acme-dark.css` and
 `acme-light.css`: same brand, different ground. `themes/default` may then name a surface
 (`acme-dark`) or just the brand (`acme`). If it names the brand, or is absent, and several

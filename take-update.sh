@@ -60,7 +60,9 @@ CORE=(runtime.js runtime.css runtime.min.js runtime.min.css
 
 # Refreshed only if the fork still carries them. A fork that deleted the stock
 # themes deleted them on purpose; an update is not the place to resurrect one.
-OPTIONAL=(themes/midnight.css themes/paper.css themes/mint.css)
+# (midnight, paper and mint left upstream's themes/ on 2026-11-28 for examples/themes/;
+# a fork that still has them keeps them as its own.)
+OPTIONAL=(themes/base-light.css themes/base-dark.css)
 
 # Additive: new and changed icons come in, nothing is ever removed. Your own
 # icons sit in the same folder and are none of upstream's business.

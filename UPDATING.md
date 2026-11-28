@@ -19,7 +19,7 @@ SKILL.md  LAYOUTS.md  BRANDING.md  CUSTOMIZING.md            replaced
 formats/talk.md  formats/keynote.md                          replaced
 UPDATING.md  standalone.py  build.sh                         replaced
 icons/                                                       added to, never pruned
-themes/{midnight,paper,mint}.css                             refreshed only if you kept them
+themes/{base-light,base-dark}.css                            refreshed only if you kept them
 ```
 
 Everything else in a fork — `SKILL.fork.md`, `skeleton.html`, `.skillignore`, your theme,

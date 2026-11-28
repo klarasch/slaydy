@@ -79,7 +79,7 @@
   --code-fn: color-mix(in oklab, var(--fg) 82%, var(--accent-2));
   --code-attr: color-mix(in oklab, var(--accent) 45%, var(--fg));
   --code-com: color-mix(in oklab, var(--muted) 80%, transparent);
-  --code-punc: color-mix(in oklab, var(--fg) 52%, transparent);
+  --code-punc: color-mix(in oklab, var(--fg) 62%, transparent);
 }
 
 /* ---------- type scale: how the deck will be used ----------
@@ -131,7 +131,7 @@ body[data-use="read"], body[data-use] .slide[data-density="dense"] {
   --code-fn: color-mix(in oklab, var(--fg) 82%, var(--accent-2));
   --code-attr: color-mix(in oklab, var(--accent) 45%, var(--fg));
   --code-com: color-mix(in oklab, var(--muted) 80%, transparent);
-  --code-punc: color-mix(in oklab, var(--fg) 52%, transparent);
+  --code-punc: color-mix(in oklab, var(--fg) 62%, transparent);
 }
 
 * { box-sizing: border-box; }
@@ -730,7 +730,7 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
   background: var(--slide-bg, var(--section-bg, var(--accent)));
   color: var(--section-fg, var(--accent-fg));
 }
-.slide--section .eyebrow { color: color-mix(in oklab, var(--section-fg, var(--accent-fg)) 70%, transparent); }
+.slide--section .eyebrow { color: color-mix(in oklab, var(--section-fg, var(--accent-fg)) 84%, transparent); }
 .slide--section .eyebrow b { color: inherit; }   /* accent-on-accent would vanish */
 .slide--section .display { font-size: calc(var(--t-display, 92px) * 1.17); }
 .slide--section .slide__wash { opacity: .25; }
@@ -1002,7 +1002,7 @@ body[data-use] .slide--stats .stat__num { margin: 0; }
 .slide--bento .cell--tall { grid-row: span 2; }
 .slide--bento .cell--accent { background: var(--accent); border-color: transparent; color: var(--accent-fg); }
 .slide--bento .cell--accent .body,
-.slide--bento .cell--accent .caption { color: color-mix(in oklab, var(--accent-fg) 78%, transparent); }
+.slide--bento .cell--accent .caption { color: color-mix(in oklab, var(--accent-fg) 88%, transparent); }
 .slide--bento .cell .stat__num {
   font-family: var(--font-display);
   font-size: calc(var(--t-stat, 88px) * .615); line-height: .95; letter-spacing: calc(-.03em * var(--heading-tracking, 1)); font-weight: var(--heading-weight, 600);
