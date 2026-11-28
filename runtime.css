@@ -1306,6 +1306,16 @@ body.is-editing .chart :is(th, td) { padding: 8px 12px; border-bottom: 1px solid
 .slide[data-anchor$="right"] :is(.meta, figcaption) { justify-content: flex-end; }
 .slide--full[data-anchor] .overlay { align-items: inherit; }
 
+/* --- keynote motion (runtime.js "keynote motion") ---
+   data-continue: the earlier part of a sentence, drawn dimmed in front of this slide's words.
+   data-morph: the View Transition that carries a named element between two slides; the rest of
+   the page cross-fades. --morph-dur and --ease are tokens a theme or brand can retune. */
+.continue__prev { color: color-mix(in oklab, currentColor 30%, transparent); user-select: none; }
+::view-transition-group(*) { animation-duration: var(--morph-dur, 700ms); animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: calc(var(--morph-dur, 700ms) * .6); }
+/* text that changes size travels as a picture of itself: keep its proportions while it scales */
+::view-transition-old(*), ::view-transition-new(*) { height: 100%; object-fit: contain; }
+
 /* --- placeholder: a slide left for a later Claude pass --- */
 .slide--placeholder {
   justify-content: center; align-items: center; text-align: center;

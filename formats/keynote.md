@@ -89,6 +89,16 @@ A scene is a blank slide with art you own and text the user can still edit:
 - Choose each transition for the story, including `none`: a hard cut is often the strongest.
 - Several quiet scenes, then one big move. A deck where everything moves has no emphasis.
 
+**Stock motion for scenes.** Before reaching for CSS, use what the runtime has (`LAYOUTS.md`,
+Motion):
+
+- `data-morph="name"` on the same element in two slides makes it travel between them: a number
+  that moves to the corner and shrinks, a logo that becomes a heading, a shape that grows into
+  the next scene's ground. Use it where one thing becomes another.
+- `data-continue` lets one sentence run across several slides, each adding a few words.
+- `data-after="ms"` on a beat or a reveal list plays it on a clock, for a build that should land
+  without a click. Keep the clock on short sequences; the speaker still owns the pace.
+
 ## 6. Check
 
 Open every custom scene in a browser and step through its beats, then look at its final frame

@@ -364,6 +364,9 @@ All motion is attribute-driven. Never write CSS or keyframes.
 | `data-reveal` | any single element | that element becomes one step | bespoke |
 | `data-animate="count"` | `.stat__num` | counts up on entry; a non-numeric prefix/suffix (`$`, `%`, `×`, `+`) is preserved | polished, bespoke |
 | `data-kenburns` | `figure.media` | slow zoom while the slide is shown | bespoke |
+| `data-after="600"` | a `data-reveal` element, or the container of a list of steps | that step reveals itself 600 ms after the one before it (or after the slide arrives), no keypress; on a container, each child in turn. A keypress still advances | bespoke |
+| `data-morph="name"` | any element, on two neighbouring slides | Magic Move: going between the slides, the element travels from its old place and size to its new one while the rest cross-fades. Same name on both slides, once per slide. Falls back to the slide's transition where the browser has no View Transitions, with reduced motion, and in edit mode | bespoke |
+| `data-continue` | `<section>` | its headline continues the sentence of the slide before: the earlier words show dimmed in front, with a hard cut between the slides. Chains over several slides. Write each slide's own words only | any |
 | `data-reveal-all` | `<section>` | that slide shows its `data-reveal` content all at once — the presenter's per-slide opt-out, also in the edit-mode Options panel | any |
 | `data-list="numbers\|dots\|square\|dash\|chevron\|none"` | `<body>` (deck-wide) or one `<section>` | marker style for every list — the `bullets` layout and the `compare` columns read the same token, so setting it on `<body>` makes them match. Unset, each keeps its own default (numbers in `bullets`, a dash in `compare`). Also in the Options panel | any |
 | `data-list-text="◆"` | `<body>` or one `<section>` | any glyph as the list marker | any |

@@ -164,6 +164,7 @@
       if (s.classList.contains("slide--placeholder")) ensurePlaceholderNote(s);
       if (s.classList.contains("slide--code")) outside($$("pre", s)).forEach(highlight);
       outside($$("figure.chart", s)).forEach(renderChart);
+      renderContinue(s, i);
       outside($$(".meta", s)).forEach(ensureSeparators);
       ensureListMarkers(s);
     });
@@ -424,9 +425,93 @@
     getSteps(slide).forEach((el, i) => el.classList.toggle("is-revealed", i < step));
   }
 
+
+  /* ------------------------------------------------------------ keynote motion */
+  // data-continue on a slide: its headline goes on from the slide before. The earlier words are
+  // drawn in front of it, dimmed (data-gen, never saved, never editable), so a sentence builds
+  // across slides with a hard cut between them. A chain runs back to the first slide without
+  // the attribute.
+  const CONTINUE_TEXT = ".display, .h1, .h2, blockquote";
+  const ownText = el => {
+    const c = el.cloneNode(true);
+    c.querySelectorAll("[data-gen]").forEach(n => n.parentNode.removeChild(n));
+    return c.textContent.replace(/\s+/g, " ").trim();
+  };
+  function renderContinue(slide, i) {
+    const target = $(CONTINUE_TEXT, slide);
+    if (!target) return;
+    $$(":scope > .continue__prev", target).forEach(n => n.parentNode.removeChild(n));
+    if (!slide.hasAttribute("data-continue")) return;
+    const parts = [];
+    for (let j = i - 1; j >= 0; j--) {
+      const t = $(CONTINUE_TEXT, slides[j] || $$(".slide", deck)[j]);
+      if (t) parts.unshift(ownText(t));
+      if (!(slides[j] || $$(".slide", deck)[j])?.hasAttribute("data-continue")) break;
+    }
+    if (!parts.length) return;
+    const span = document.createElement("span");
+    span.className = "continue__prev";
+    span.dataset.gen = "";
+    span.contentEditable = "false";
+    span.textContent = parts.join(" ") + " ";
+    target.prepend(span);
+  }
+
+  // data-after="ms" on a step (or on the data-reveal container of a list of steps): that step
+  // reveals itself ms after the one before it, or after the slide arrives, with no keypress.
+  // A keypress still works and moves the clock on; going back stops it.
+  let beatTimer;
+  function scheduleBeat(slide) {
+    clearTimeout(beatTimer);
+    if (editing || overviewOpen || !slide) return;
+    const steps = getSteps(slide), nextStep = steps[step];
+    if (!nextStep) return;
+    const host = nextStep.hasAttribute("data-reveal") ? nextStep : nextStep.parentElement?.closest("[data-reveal]");
+    const ms = parseInt(nextStep.dataset.after ?? (host !== nextStep ? host?.dataset.after : undefined), 10);
+    if (!Number.isFinite(ms)) return;
+    beatTimer = setTimeout(() => {
+      if (slides[index] !== slide || step >= steps.length) return;
+      step++; applyReveal(slide); emit("step", { index, step, slide }); syncState();
+      scheduleBeat(slide);
+    }, ms);
+  }
+
+  // data-morph="name" on an element in two neighbouring slides: moving between them, the
+  // element travels from where it was to where it is (Keynote's Magic Move), on the browser's
+  // View Transitions. Everything else cross-fades. Where they are missing, with reduced motion,
+  // in edit mode and in the overview, the slide's own transition runs instead.
+  const morphName = n => "slaydy-m-" + String(n).toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+  function morphPairs(a, b) {
+    if (!a || !b || a === b || !booted || editing || overviewOpen || reducedMotion() || !document.startViewTransition) return [];
+    const there = new Map(outside($$("[data-morph]", b)).map(el => [el.dataset.morph, el]));
+    const seen = new Set();
+    return outside($$("[data-morph]", a)).flatMap(el => {
+      const name = el.dataset.morph, to = there.get(name);
+      if (!to || seen.has(name)) return [];
+      seen.add(name);
+      return [[el, to, morphName(name)]];
+    });
+  }
+  function morph(pairs, swap) {
+    pairs.forEach(([from, , name]) => from.style.viewTransitionName = name);
+    document.documentElement.classList.add("is-morphing");
+    const vt = document.startViewTransition(() => {
+      pairs.forEach(([from, to, name]) => { from.style.viewTransitionName = ""; to.style.viewTransitionName = name; });
+      swap();
+    });
+    const clean = () => {
+      pairs.forEach(([from, to]) => {
+        for (const el of [from, to]) { el.style.viewTransitionName = ""; if (!el.getAttribute("style")) el.removeAttribute("style"); }
+      });
+      document.documentElement.classList.remove("is-morphing");
+    };
+    vt.finished.then(clean, clean);
+  }
+
   /* ----------------------------------------------------------- navigation */
   function effectiveTx(slide) {
-    let tx = slide.dataset.transition || document.body.dataset.transition || "rise";
+    let tx = slide.dataset.transition || (slide.hasAttribute("data-continue") ? "none" : "")
+      || document.body.dataset.transition || "rise";
     if (tx !== "none" && reducedMotion()) tx = "fade";
     return tx;
   }
@@ -446,12 +531,14 @@
 
     if (changing) {
       const prevSlide = slides[from];
-      const tx = effectiveTx(cur);
+      const morphs = morphPairs(prevSlide, cur);
+      const tx = morphs.length ? "none" : effectiveTx(cur);
       // fit the arriving slide while it is still at rest, so it enters at its
       // final size; the call at the end of show() waits for the transition
       measureOverflow(cur);
       slides.forEach(s => { if (s !== cur && s !== prevSlide) s.classList.remove("is-active", "is-entering", "is-leaving"); });
 
+      const swap = () => {
       if (prevSlide && prevSlide !== cur) {
         clearTimeout(prevSlide._txTimer);
         if (tx !== "none") {
@@ -483,6 +570,9 @@
       step = dir === "back" ? getSteps(cur).length : 0;
       applyReveal(cur);
       animateCounts(cur);
+      scheduleBeat(cur);
+      };
+      morphs.length ? morph(morphs, swap) : swap();
       emit("slidechange", { index, slide: cur, dir });
     }
 
@@ -500,10 +590,11 @@
   function advance() {
     if (editing) return gotoNext();
     const steps = getSteps(slides[index]);
-    if (step < steps.length) { step++; applyReveal(slides[index]); emit("step", { index, step, slide: slides[index] }); syncState(); return; }
+    if (step < steps.length) { step++; applyReveal(slides[index]); emit("step", { index, step, slide: slides[index] }); syncState(); scheduleBeat(slides[index]); return; }
     gotoNext();
   }
   function retreat() {
+    clearTimeout(beatTimer);
     if (editing) return gotoPrev();
     if (step > 0) { step--; applyReveal(slides[index]); emit("step", { index, step, slide: slides[index] }); syncState(); return; }
     gotoPrev();
@@ -1853,6 +1944,7 @@
     { key: "number", label: "Big number", html: () => `<section class="slide slide--number" data-title="Big number"><p class="eyebrow">Kicker</p><p class="stat__num">0</p><p class="lead">One sentence putting the number in context.</p></section>` },
     { key: "compare", label: "Compare", html: () => `<section class="slide slide--compare" data-title="Compare"><div class="stack stack--sm"><p class="eyebrow">Kicker</p><h2 class="h1">Headline goes here</h2></div><div class="compare"><article class="col"><h3 class="h3">Before</h3><ul><li>One sentence per point.</li><li>One sentence per point.</li><li>One sentence per point.</li></ul></article><article class="col col--accent"><h3 class="h3">After</h3><ul><li>One sentence per point.</li><li>One sentence per point.</li><li>One sentence per point.</li></ul></article></div></section>` },
     { key: "table", label: "Table", html: () => `<section class="slide slide--table" data-title="Table"><div class="stack stack--sm"><p class="eyebrow">Kicker</p><h2 class="h1">Headline goes here</h2></div><table><thead><tr><th>Row label</th><th>Column</th><th>Column</th></tr></thead><tbody><tr><td>Row label</td><td>Short cell.</td><td>Short cell.</td></tr><tr><td>Row label</td><td>Short cell.</td><td>Short cell.</td></tr><tr><td>Row label</td><td>Short cell.</td><td>Short cell.</td></tr></tbody></table></section>` },
+    { key: "chart", label: "Chart", html: () => `<section class="slide slide--chart" data-title="Chart"><h2 class="h1">Headline states the finding</h2><div class="chart__row"><figure class="chart" data-chart="column" data-key="3"><table><thead><tr><th>Label</th><th>Value</th></tr></thead><tbody><tr><td>A</td><td>40</td></tr><tr><td>B</td><td>55</td></tr><tr><td>C</td><td>80</td></tr></tbody></table><figcaption>Source</figcaption></figure></div></section>` },
     { key: "timeline", label: "Timeline", html: () => `<section class="slide slide--timeline" data-title="Timeline"><div class="stack stack--sm"><p class="eyebrow">Kicker</p><h2 class="h1">Headline goes here</h2></div><div class="timeline"><div class="step"><p class="caption">Q1</p><h3 class="h3">Milestone</h3><p class="body">One line.</p></div><div class="step"><p class="caption">Q2</p><h3 class="h3">Milestone</h3><p class="body">One line.</p></div><div class="step"><p class="caption">Q3</p><h3 class="h3">Milestone</h3><p class="body">One line.</p></div><div class="step"><p class="caption">Q4</p><h3 class="h3">Milestone</h3><p class="body">One line.</p></div></div></section>` },
     { key: "full", label: "Image + text", html: () => `<section class="slide slide--full" data-title="Image + text"><figure class="media bleed"></figure><div class="overlay"><p class="eyebrow">Kicker</p><h2 class="h1">Headline goes here</h2><p class="lead">One sentence of support.</p></div></section>` },
     { key: "image", label: "Full image", html: () => `<section class="slide slide--image" data-bare data-title="Image"><figure class="media bleed"></figure><p class="credit">Caption or credit — clear this to remove it.</p></section>` },

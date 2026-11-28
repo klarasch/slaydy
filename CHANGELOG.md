@@ -19,6 +19,22 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Magic Move, continuing sentences and timed beats
+**runtime, docs, attribute, feature**
+- `data-morph="name"` on an element in two neighbouring slides: moving between them, it travels
+  from its old place and size to its new one (View Transitions), and the rest cross-fades.
+  Falls back to the slide's transition without browser support, with reduced motion, in edit
+  mode and in the overview. `--morph-dur` sets the duration.
+- `data-continue` on a slide: its headline goes on from the slide before, the earlier words
+  drawn dimmed in front (generated, never saved), with a hard cut between.
+- `data-after="ms"` on a reveal step or a list's `data-reveal` container: the step reveals itself
+  on a clock instead of a keypress.
+- The add-slide picker has a Chart template.
+- `formats/keynote.md` §4 points scenes at these before custom CSS.
+
+**Forks:** nothing. A fork that animates its own scenes keeps working; it may use the three
+attributes instead of its own code.
+
 ### Charts from a table, and frames for screenshots
 **runtime, docs, attribute, feature**
 - New layout `slide--chart`: a `<figure class="chart" data-chart="column|bar|line">` around a
