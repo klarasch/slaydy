@@ -105,10 +105,10 @@ stays selectable and gradients stay smooth.
 
 ## Brand lock
 
-A deck generated from a company install ships one theme and omits `data-themes`, so `T` does
-nothing — nobody reskins the company deck to someone else's palette halfway through a talk.
-Upstream ships one neutral look on two grounds, `base-light` and `base-dark`, and `T` flips
-between them. The older `midnight`, `paper` and `mint` live in `examples/themes/` as references.
+A deck generated from a company install ships only that brand's light and dark surfaces, so `T`
+flips the ground for the room and nobody reskins the company deck to someone else's palette
+halfway through a talk. Upstream ships one look on two grounds, `base-light` and `base-dark`
+(ultramarine fills, a signal orange on dark), and `T` flips between them. The older `midnight`, `paper` and `mint` live in `examples/themes/` as references.
 See `BRANDING.md`.
 
 ## Files

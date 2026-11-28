@@ -19,6 +19,35 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### A livelier stock look, cover compositions, and every deck in light and dark
+**runtime, docs, attribute, feature**
+- `base-light` and `base-dark` are recoloured: an electric ultramarine (`#3b2bff`) for emphasis
+  on light and every fill, and a signal orange (`#ff6a1a`) for emphasis on dark and ink grounds
+  and for cover shapes. No pastel accents. Eyebrows take the accent. The dark contrast ground is
+  a deep ultramarine. `--accent-2` is a readable code colour in each mode, and code comments
+  hold 4.5:1.
+- The stock themes read two deck tokens, `--deck-accent` and `--deck-pop`, so a deck can wear its
+  own colours in both modes from `<style data-deck>` (`SKILL.md` §4).
+- `--ink-ground-accent` names the emphasis colour on `data-ground="ink"`. Without it, the accent is
+  still pulled toward the ink as before.
+- `data-cover="field|disc|ring|mark|split"` on a title, section, statement, number or end slide
+  draws one composition behind the text: a block down the right third, a corner circle, a
+  heavy ring, the slide's `.index` set huge, or its `.media` filling the right half. The colour
+  is `--cover-shape`. CSS only, solid fills, print-safe.
+- `SKILL.md` §4 is now "Look and brand". Every deck ships a light and a dark surface and `T` flips
+  them. A stock install asks about the look (stock, show me options as three pairs, from my
+  references, my brand). Each deck picks a cover composition and gives its dividers a shared one.
+  After a deck with a non-stock look, the skill offers once to keep it as a personal fork
+  (`BRANDING.md` §8, "A personal look").
+- `BRANDING.md` §1 documents the ground tokens and how to make a dark surface that isn't a
+  lightened tint. A brand setup now writes `<name>-light.css` and `<name>-dark.css`.
+
+**Forks:** check. A fork that kept `base-light`/`base-dark` gets the new colours; set
+`--deck-accent: #2b4dff` in `custom.css` to keep the old cobalt fills. A brand-locked
+fork with one theme file may add its other surface (`BRANDING.md` §1) and list both in
+`data-themes`. A dark brand theme whose emphasis is a lightened tint may set
+`--ink-ground-accent` and a second saturated `--accent`. Nothing breaks if you do nothing.
+
 ### Grounds are theme tokens, so dark decks aren't inverted
 **runtime, docs, feature**
 - `--accent-ground` / `--accent-ground-fg` set the accent as a fill (section dividers,

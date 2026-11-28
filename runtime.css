@@ -787,10 +787,57 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
   --faint: color-mix(in oklab, var(--g-ink-ink) 16%, transparent);
   --surface: color-mix(in oklab, var(--g-ink-ink) 9%, var(--g-ink-ground));
   --eyebrow-color: var(--muted);   /* a theme's eyebrow colour was resolved against the old ground */
-  /* the accent was chosen for the old ground; pull it toward the new ink so it keeps contrast */
-  --accent: color-mix(in oklab, var(--g-accent) 62%, var(--g-ink-ink));
+  /* the accent was chosen for the old ground. A theme names one that holds on the ink ground
+     (--ink-ground-accent: a second saturated hue, never a lightened tint); without one, pull
+     the accent toward the new ink so it keeps contrast */
+  --accent: var(--ink-ground-accent, color-mix(in oklab, var(--g-accent) 62%, var(--g-ink-ink)));
 }
 .slide[data-ground] .slide__wash { display: none; }
+
+/* --- cover compositions: data-cover="field|disc|ring|mark|split" on a hero slide ---
+   A cover, divider or closing slide gets one designed element behind its text, drawn from the
+   theme's colours, so no deck opens on bare type. Solid shapes only, so print stays clean.
+     field   a solid block down the right third; the text keeps to the left
+     disc    a large circle bleeding off the top-right corner
+     ring    the same circle as a heavy outline
+     mark    the slide's .index (a year, "Q3", "02") set huge in the top-right corner
+     split   the slide's .media or <figure> fills the right half, edge to edge
+   The shape colour is --cover-shape (a theme or deck token); without it, the accent fill, and
+   the ink ground on an accent slide (the mark takes the slide's ink there, being text). The
+   shapes keep to the top-right corner and the text to the left: pair with a data-anchor on the
+   left side or the bottom row, never top-right. */
+.slide[data-cover] { --cv: var(--cover-shape, var(--accent-ground, var(--accent))); }
+.slide[data-cover][data-ground="accent"],
+.slide--section[data-cover]:not([data-ground]) { --cv: var(--cover-shape, var(--ink-ground, var(--fg))); }
+.slide[data-cover]::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+}
+.slide[data-cover="field"]::after { top: 0; right: 0; bottom: 0; width: 34%; background: var(--cv); }
+.slide[data-cover="field"] > :not(.slide__wash, .slide__chrome) { max-width: 58%; }
+.slide:is([data-cover="disc"], [data-cover="ring"])::after {
+  width: 620px; aspect-ratio: 1; border-radius: 50%; top: -250px; right: -150px;
+}
+/* centred text (the end slide, a centre anchor) leaves the top-right corner in its way:
+   the circle drops to the bottom-right instead */
+.slide:is([data-cover="disc"], [data-cover="ring"]):is(.slide--end:not([data-anchor]), [data-anchor="center"], [data-anchor="top"])::after {
+  top: auto; bottom: -400px; right: -200px;
+}
+.slide[data-cover="disc"]::after { background: var(--cv); }
+.slide[data-cover="ring"]::after { border: 60px solid var(--cv); }
+.slide:is([data-cover="disc"], [data-cover="ring"]) > :not(.slide__wash, .slide__chrome) { max-width: 66%; }
+/* on the accent fill the shape colour would sit on a colour of its own weight; the huge index
+   is content, so it takes the slide's ink there */
+.slide[data-cover="mark"]:is([data-ground="accent"], .slide--section:not([data-ground])) { --cv: var(--accent-ground-fg, var(--accent-fg)); }
+.slide[data-cover="mark"] .index {
+  position: absolute; z-index: -1; top: -.2em; right: -.05em; margin: 0;
+  font: var(--heading-weight, 600) calc(480px * var(--k, 1))/1 var(--font-display);
+  letter-spacing: -.06em; color: var(--cv); opacity: 1;
+}
+.slide[data-cover="split"] > :is(.media, figure) {
+  position: absolute; top: 0; right: 0; bottom: 0; width: 46%; margin: 0; border-radius: 0;
+}
+.slide[data-cover="split"] > :is(.media, figure) > img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.slide[data-cover="split"] > :not(.slide__wash, .slide__chrome, .media, figure) { max-width: 48%; }
 
 /* --- figure: a headline and one wide picture or diagram that takes the rest of the slide ---
    For the custom diagrams of SKILL.md §7 and anything else that is one figure: an architecture,

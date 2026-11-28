@@ -1,18 +1,22 @@
-/* theme: base-dark — slaydy's neutral starter on a dark ground. Same type and shape as
-   base-light; the accent is lifted so it holds contrast on near-black. */
+/* theme: base-dark — slaydy's stock look for a dark room. The same look as base-light: blue-
+   black ground, white ink, ultramarine fills. Ultramarine is too dark to read as text on dark,
+   so emphasis switches to the signal orange rather than a lightened, pastel blue.
+   The deck tokens --deck-accent and --deck-pop are explained in base-light.css. */
 :root {
-  --app-bg: #050506;
-  --bg: #0c0d10;
-  --fg: #f4f4f5;
-  --muted: rgba(244, 244, 245, 0.62);
-  --faint: rgba(244, 244, 245, 0.12);
-  --surface: #17181c;
+  --app-bg: #030308;
+  --bg: #0b0c16;
+  --fg: #f6f6fa;
+  --muted: rgba(246, 246, 250, 0.66);
+  --faint: rgba(246, 246, 250, 0.13);
+  --surface: #171a2c;
 
-  --accent: #8b9bff;
-  --accent-2: #b4a6ff;
-  --accent-fg: #0c0d10;
+  --accent: var(--deck-pop, #ff6a1a);
+  /* a third, bright hue for code literals and strings: ultramarine is too dark to read here */
+  --accent-2: #3ad0ff;
+  --accent-fg: #0b0c16;
 
   --wash-opacity: 0;
+  --code-com: var(--muted);   /* comments at full muted strength, so they hold 4.5:1 */
 
   --font-display: "Geist", "Inter", system-ui, sans-serif;
   --font-body: "Geist", "Inter", system-ui, sans-serif;
@@ -21,15 +25,17 @@
 
   --eyebrow-case: none;
   --eyebrow-tracking: 0;
-  --eyebrow-color: var(--muted);
+  --eyebrow-color: var(--accent);
 
   --chrome-tracking: .01em;
-  /* fills and the contrast ground: the same saturated cobalt in light and dark */
-  --accent-ground: #2b4dff;
+  /* fills: the same saturated ultramarine as in light, under white */
+  --accent-ground: var(--deck-accent, #3b2bff);
   --accent-ground-fg: #ffffff;
-  /* the contrast ground is a deep cobalt, not an inverted light slide */
-  --ink-ground: #121a4d;
-  --ink-ground-fg: #f4f4f5;
+  /* the contrast ground: a deep ultramarine, lit by the pop colour */
+  --ink-ground: color-mix(in oklab, var(--deck-accent, #3b2bff) 46%, #05060c);
+  --ink-ground-fg: #ffffff;
+  --ink-ground-accent: var(--deck-pop, #ff6a1a);
+  --cover-shape: var(--deck-pop, #ff6a1a);
 
   --card-border: 1px solid transparent;
   --card-radius: 20px;

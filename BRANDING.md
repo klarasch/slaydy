@@ -10,7 +10,8 @@ sends you back up here for the details.**
 How to adapt slaydy to a company identity. A brand is four things on disk:
 
 ```
-themes/<name>.css     nine design tokens + font overrides   ← required
+themes/<name>-light.css  design tokens + font overrides     ← required, with its pair:
+themes/<name>-dark.css   the same brand on a dark ground      ← required (SKILL.md §4)
 themes/<name>.md      voice rules for writing the deck      ← recommended
 themes/default        one line of text: <name>              ← required once >1 theme exists
 fonts/                licensed font files + @font-face      ← only if fonts aren't on Google Fonts
@@ -24,8 +25,11 @@ runtime change is a bug in the runtime, not a branding task.
 
 ## 1. The theme file
 
-Copy `themes/base-light.css` (or `base-dark.css`) to `themes/<yourbrand>.css` and change the nine
-colour tokens, then the fonts:
+Copy `themes/base-light.css` and `base-dark.css` to `themes/<yourbrand>-light.css` and
+`<yourbrand>-dark.css` and change the colour tokens in both, then the fonts. Every deck ships
+both and `T` flips them, because the deck is shown in rooms nobody has seen first. A brand that
+only ever shows itself on one ground still gets the other surface, derived as "Grounds and the
+dark surface" below says:
 
 ```css
 :root {
@@ -55,6 +59,39 @@ Three rules that save a round trip:
   visibly playful.
 
 Show the user all nine resolved values before writing the file.
+
+### Grounds and the dark surface
+
+Four more colour tokens say what the two grounds a slide can take (`data-ground`) look like, and
+what the cover shapes (`data-cover`) are drawn in. Both stock themes set all of them; copy them
+and recolour:
+
+```css
+--accent-ground:      /* the accent as a fill: dividers, accent slides, the accent bento cell.
+                         Default --accent */
+--accent-ground-fg:   /* text on it, 4.5:1. Default --accent-fg */
+--ink-ground:         /* the contrast ground: the cover, workshop slides. Default --fg */
+--ink-ground-fg:      /* text on it. Default --bg */
+--ink-ground-accent:  /* emphasis on the ink ground. Default: the accent pulled toward the ink */
+--cover-shape:        /* the field, disc, ring and mark of data-cover. Default --accent-ground */
+```
+
+**The dark surface is not the light one inverted.** A brand colour dark enough to carry white
+text (most blues, greens, purples, reds) is too dark to read as text on a near-black ground.
+Lightening it gives the washed-out lavender or baby blue that makes a dark deck look dull. Do
+this instead:
+
+- Keep the brand colour as the fill on dark: `--accent-ground` is the same in both surfaces.
+- Pick a **second saturated hue** for emphasis on dark (`--accent`, `--ink-ground-accent`): a
+  secondary brand colour if there is one, otherwise a bright, high-chroma complement (an orange
+  against a blue, a yellow against a purple). It must hold 4.5:1 against `--bg`. Compute it.
+- Give the dark `--ink-ground` colour: the brand colour mixed deep toward black
+  (`color-mix(in oklab, <brand> 45%, #05060c)`), not a grey a shade off `--bg`.
+- Check with `slaydy.audit()` in both surfaces: every row 4.5:1 or better.
+
+The stock pair reads its two colours from `--deck-accent` and `--deck-pop`, so a deck can recolour
+itself (`SKILL.md` §4). A brand theme should write its colours directly and leave those two out:
+a brand deck does not change its colours per deck.
 
 Two optional surface tokens exist for brands whose slides are not a single flat colour —
 leave them unset otherwise:
@@ -378,14 +415,14 @@ northwind
 ```
 
 With `themes/default` present, generation never asks about branding. Without it, and with
-several themes installed, ask once. For a brand with several surfaces the line may name a
-surface (`northwind-dark`: never ask) or just the brand (`northwind`: the surface is asked
-along with the brief) — or `SKILL.fork.md` may settle it for the install.
+several themes installed, ask once. The line may name a surface (`northwind-dark`: the deck
+opens on dark) or just the brand (`northwind`: it opens on light). Either way the deck carries
+both surfaces — or `SKILL.fork.md` may settle it for the install.
 
 Related: `<body data-themes="a b c">` lists the themes the `T` key cycles through at
-presentation time. **Omit `data-themes` entirely on a brand-locked install** — a company deck
-should not be reskinnable to someone else's palette mid-talk. Include it only on the demo and
-personal setups where several themes are deliberately on offer, or to list a brand's own surfaces.
+presentation time. **On a brand-locked install it lists the brand's own surfaces and nothing
+else** — a company deck flips between its light and dark, and is never reskinnable to someone
+else's palette mid-talk. Demo and personal setups may list more looks on purpose.
 
 **Surfaces mixed in one deck.** With `data-themes="acme-dark acme-light"`, a slide can carry
 `data-theme="acme-light"`. Everything a theme sets on `:root` applies to that slide. A theme rule
@@ -424,8 +461,8 @@ file. Read them before writing a theme.
 
 Inputs: a website URL, brand guidelines PDF, and/or a logo file. Any one is enough.
 
-**A look theme from a deck** (`themes/look-N.css` or a references theme, `SKILL.md` §4) is the
-cheapest input of all: the tokens are already resolved. Take its values as the user's stated
+**A look theme from a deck** (a `themes/look-*-light.css` and `-dark.css` pair, or a references
+pair, `SKILL.md` §4) is the cheapest input of all: the tokens are already resolved. Take its values as the user's stated
 choices and skip extraction; still show the tokens before writing, and ask for a logo and voice
 only if the user wants them. In chat the theme travels inside the standalone as a
 `<style data-theme>` block: read the tokens from there.
@@ -480,7 +517,9 @@ one message, then wait for the reply. Resolve the tokens like this:
   the brand's dark is the answer there. Show the number.
 - Tokens the brand did not supply are derived, and marked "derived" in what you show: `--surface`
   is `--bg` moved one small step toward `--fg`; `--app-bg` is `--bg` a shade darker; `--accent-2`
-  is a second brand colour if one exists, otherwise a lighter tint of `--accent`.
+  is a second brand colour if one exists, otherwise a saturated complement, never a pale tint.
+- The other surface is derived the same way, by "Grounds and the dark surface" in §1. Show both
+  surfaces' tokens, with the contrast of each accent against its own ground.
 - Corporate brands almost always want `--wash-opacity: 0`. The gradient wash reads as
   "startup deck".
 - Voice rules come from the brand's own material: its site copy, its guidelines, what the user
@@ -489,12 +528,14 @@ one message, then wait for the reply. Resolve the tokens like this:
 
 **Then write** into the fork (or `slaydy-brand/`, case 4). Files:
 
-- `themes/<name>.css` — the nine tokens plus font overrides. Follow §1 and §2 above.
+- `themes/<name>-light.css` and `themes/<name>-dark.css` — the tokens plus font overrides,
+  one per ground. Follow §1 and §2 above.
 - `themes/<name>.md` — voice: 5–10 concrete, checkable rules covering tone, banned words, how
   headlines are written, any mandatory slide, layouts to prefer or avoid.
 - `fonts/` + `@font-face` in the theme file, if fonts were supplied as files.
 - `images/logo.svg`, if supplied.
-- `themes/default` — one line, this brand's name.
+- `themes/default` — one line, this brand's name (the deck opens on light) or a surface
+  (`<name>-dark`, to open on dark).
 - `SKILL.fork.md` — the install's own skill identity, so it registers as the brand's deck skill
   rather than as a second generic one (`CUSTOMIZING.md`, Layer 0). `./build.sh` composes the
   shipped `SKILL.md` from it. Use this shape exactly: frontmatter, then two to five plain lines
@@ -508,17 +549,30 @@ one message, then wait for the reply. Resolve the tokens like this:
   description: Generate editable, <Brand>-branded HTML slide decks, revise existing ones … (the rest of this skill's description, unchanged)
   ---
 
-  This install is locked to the <Brand> brand. Link `themes/<name>.css` as `id="theme"` and
-  never set `data-themes`. Never ask which theme to use. Read `themes/<name>.md` before
-  writing any slide.
+  This install is locked to the <Brand> brand. Link `themes/<name>-light.css` as `id="theme"`
+  and set `data-themes="<name>-light <name>-dark"`, never another theme. Never ask which theme
+  to use. Read `themes/<name>.md` before writing any slide.
   ```
 - `skeleton.html` — **copy the code block under "Deck skeleton" in `LAYOUTS.md` character for
   character, then change only these**: the theme `href`, the font `<link>`s (the brand's, or
   none when `fonts/` and `@font-face` carry them — then drop the Google Fonts line),
-  `data-deck-label`, `data-logo`, and `data-themes` only if the install deliberately offers
-  several surfaces. Never write the skeleton from memory: a deck without the exact wrappers
+  `data-deck-label`, `data-logo`, and `data-themes` (the brand's two surfaces). Never write the skeleton from memory: a deck without the exact wrappers
   renders black. Generation copies it exactly (`SKILL.md` §3), so nothing about the wiring is
   ever re-derived.
+
+**A personal look** (`SKILL.md` §4, "Keeping a look"). The user liked a deck's look and wants it
+for every deck. It is this runbook with the smallest input and output:
+
+- The input is the deck's theme pair; skip extraction, and show the tokens only as a list of what
+  will be saved.
+- The name is the user's, or `my-look`: the fork is `<name>-decks` (`my-look-decks`), the themes
+  `themes/<name>-light.css` and `-dark.css`. Inline the `--deck-accent` and `--deck-pop`
+  values the deck set, if any, into both files.
+- Write only the two themes, `themes/default` (the name) and `SKILL.fork.md`. No voice file, no
+  logo, no layouts; the standing orders say "Link `themes/<name>-light.css`, set `data-themes`
+  to the pair, never ask about the look."
+- Then build and install as below, or the Chat install. The generic slaydy beside it competes, so
+  offer to turn it off.
 
 **Build, commit, install.** In the fork:
 
