@@ -159,7 +159,8 @@ Curating:
 - **Remove** a style: delete its folder and its row in `styles/INDEX.md`.
 - **Add** one: copy the closest folder, rename it, change the four files, add its row. Check
   it on a deck with a cover, a divider, cards, compare, a list, stats, a timeline, a number on
-  a ground and a close, in both grounds, with `slaydy.audit()` clean on each. `python3 preview.py <deck> <style> …` shows it beside others.
+  a ground and a close, in both grounds, with `slaydy.audit()` clean on each. `python3 preview.py --catalogue <style> …` renders `styles/sample.html` (every treated
+  layout) in it beside others; `styles/INDEX.md`, "Reviewing it", is the whole loop.
 - **Pin** one: write its name into `styles/default` and the skill stops asking about the look.
 - **Replace** the catalogue in a fork: delete upstream's styles you don't offer. Updates never
   add, change or remove anything in `styles/`; to take a new upstream style, copy its folder.

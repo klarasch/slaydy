@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- The style sample: one of every treated layout, for reviewing the catalogue.
+     python3 preview.py --catalogue renders it in every style, light and dark. Its grounds
+     (a number on the accent, the close on ink) show how each style paints them, whatever
+     a style's rules allow in a real deck. Edit it freely: it is test material, not a deck. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style sample</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link rel="stylesheet" href="runtime.css">
+<link rel="stylesheet" href="themes/air-light.css" id="theme">
+<link rel="stylesheet" href="styles/air.css">
+</head>
+<body data-deck-label="Field notes" data-use="both" data-transition="rise">
+<div class="stage">
+<div class="deck">
+<section class="slide slide--title" data-bare data-title="Cover">
+  <p class="eyebrow">Product review, Q4</p>
+  <h1 class="display">Shipping less, <strong>learning faster</strong></h1>
+  <div class="meta"><span>Platform team</span><span>December 2026</span></div>
+</section>
+<section class="slide slide--section" data-bare data-title="Section: Bets">
+  <p class="index">02</p>
+  <h2 class="display">The three bets</h2>
+</section>
+<section class="slide slide--cards" data-title="Cards">
+  <div class="stack stack--sm"><p class="eyebrow">What we are betting on</p><h2 class="h1">Three bets carry the quarter</h2></div>
+  <div class="cards">
+    <article class="card"><p class="num">01</p><h3 class="h3">One platform</h3><p class="body">Three stitched products become a single workflow.</p></article>
+    <article class="card"><p class="num">02</p><h3 class="h3">AI assistant</h3><p class="body">Ships in three waves, starting with search.</p></article>
+    <article class="card"><p class="num">03</p><h3 class="h3">First week</h3><p class="body">New teams reach value before day seven.</p></article>
+  </div>
+</section>
+<section class="slide slide--compare" data-title="Compare">
+  <div class="stack stack--sm"><p class="eyebrow">Doing and not doing</p><h2 class="h1">We stop two things to start one</h2></div>
+  <div class="compare">
+    <article class="col"><h3 class="h3">Today</h3><ul><li>Three products, three logins</li><li>Separate billing for each</li><li>Customers stitch the data</li></ul></article>
+    <article class="col col--accent"><h3 class="h3">End of Q4</h3><ul><li>One sign-in, one workspace</li><li>A single invoice</li><li>Data flows between tools</li></ul></article>
+  </div>
+</section>
+<section class="slide slide--statement" data-title="Statement">
+  <p class="eyebrow">The point</p>
+  <h2 class="display">Fewer things, <strong>done better</strong>.</h2>
+  <p class="lead">Every bet we drop buys a week for the ones we keep.</p>
+</section>
+<section class="slide slide--stats" data-title="Stats">
+  <div class="stack stack--sm"><p class="eyebrow">How we will know</p><h2 class="h1">Three numbers decide it</h2></div>
+  <div class="stats">
+    <div class="stat"><p class="stat__num">40%</p><p class="body">of new teams active in week one</p></div>
+    <div class="stat"><p class="stat__num">90%</p><p class="body">of accounts on one sign-in</p></div>
+    <div class="stat"><p class="stat__num">10</p><p class="body">days from trial to first workflow</p></div>
+  </div>
+</section>
+<section class="slide slide--bullets" data-title="Bullets">
+  <div class="stack stack--sm"><p class="eyebrow">Risks</p><h2 class="h1">Four risks, each with an owner</h2></div>
+  <ul><li>Migration slips past the holidays</li><li>Assistant quality is uneven on long documents</li><li>Billing merge needs finance sign-off</li><li>Support load rises during the switch</li></ul>
+</section>
+<section class="slide slide--timeline" data-title="Timeline">
+  <div class="stack stack--sm"><p class="eyebrow">Plan</p><h2 class="h1">Four steps to one platform</h2></div>
+  <div class="timeline">
+    <div class="step"><p class="caption">October</p><h3 class="h3">Sign-in</h3><p class="body">One account across tools.</p></div>
+    <div class="step"><p class="caption">November</p><h3 class="h3">Billing</h3><p class="body">A single invoice.</p></div>
+    <div class="step"><p class="caption">December</p><h3 class="h3">Data</h3><p class="body">Shared records.</p></div>
+    <div class="step"><p class="caption">January</p><h3 class="h3">Sunset</h3><p class="body">Old apps retire.</p></div>
+  </div>
+</section>
+<section class="slide slide--number" data-title="Number" data-ground="accent">
+  <p class="eyebrow">Adoption</p>
+  <p class="stat__num">62%</p>
+  <p class="lead">of customers already use two of our three products.</p>
+</section>
+<section class="slide slide--bento" data-title="Bento">
+  <div class="stack stack--sm"><p class="eyebrow">Signals</p><h2 class="h1">What the pilots told us</h2></div>
+  <div class="bento">
+    <article class="cell cell--wide"><h3 class="h3">Search is the hook</h3><p class="body">Teams came for search and stayed for workflows.</p></article>
+    <article class="cell"><p class="stat__num">3.1×</p><p class="body">faster answers</p></article>
+    <article class="cell"><h3 class="h3">Fewer tabs</h3><p class="body">One window replaces four.</p></article>
+    <article class="cell"><h3 class="h3">Admins first</h3><p class="body">They decide the rollout.</p></article>
+    <article class="cell cell--accent"><h3 class="h3">Ship it</h3><p class="body">Pilots asked to keep it.</p></article>
+  </div>
+</section>
+<section class="slide slide--table" data-title="Table">
+  <div class="stack stack--sm"><p class="eyebrow">Options</p><h2 class="h1">Plan B costs a quarter</h2></div>
+  <table data-key="2"><thead><tr><th>Option</th><th>Cost</th><th>Time</th><th>Risk</th></tr></thead>
+  <tbody><tr><td>Merge now</td><td>$1.2M</td><td>Q4</td><td>Medium</td></tr><tr><td>Merge later</td><td>$0.9M</td><td>Q1</td><td>High</td></tr><tr><td>Keep three</td><td>$2.0M</td><td>None</td><td>Low</td></tr></tbody></table>
+</section>
+<section class="slide slide--quote" data-title="Quote">
+  <blockquote class="serif">We used to spend Mondays copying data between tools.</blockquote>
+  <figcaption><span class="caption">Ops lead, pilot customer</span></figcaption>
+</section>
+<section class="slide slide--end" data-bare data-title="End" data-ground="ink">
+  <h2 class="display">Questions and <strong>pushback</strong> welcome</h2>
+  <p class="lead">Decision needed by Friday.</p>
+</section>
+</div>
+</div>
+<script src="runtime.js"></script>
+</body>
+</html>

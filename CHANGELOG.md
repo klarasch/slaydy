@@ -35,7 +35,8 @@ the named thing has something to do or to delete), **port** (every fork has to a
   carries its own signature). A style's rules are guardrails, like a brand's. `styles/default`
   pins one style. Saving a look for every deck now saves a style (`BRANDING.md` "A personal look").
 - New `preview.py`: a deck's cover and one content slide in up to five styles, light and dark,
-  as one self-contained `_preview.html` (and a PNG with `--png`).
+  as one self-contained `_preview.html` (and a PNG with `--png`). `--catalogue` renders
+  `styles/sample.html`, one of every treated layout, in every style, for curating.
 - Fonts: sans serif everywhere by default. The skeleton no longer loads Instrument Serif, and
   `runtime.css` defaults `--font-serif` to the display face. A serif appears only where a theme,
   style or brand names one.

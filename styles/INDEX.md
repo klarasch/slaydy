@@ -29,7 +29,7 @@ Cleaner and quieter first.
 | `spec` | Plex sans and mono, dashed outlines, `[01]`, compare as a diff, a block cursor | engineering, architecture, developer tools, incidents |
 | `broadsheet` | Newspaper grotesk on warm paper, column rules, a masthead double rule | research findings, reports, the quarter in review, `read` decks |
 | `poster` | Black weight, solid ink and orange blocks, giant cut numerals | launches, kick-offs, pitches, conference talks |
-| `brut` | Hard outlines and offset shadows, lime highlight, pixel-font emphasis | design talks, hackathons, workshops, indie launches |
+| `brut` | Hard outlines and offset shadows, mono labels, key words on a tilted lime sticker | design talks, hackathons, workshops, indie launches |
 
 Every style is sans serif. A serif appears only when the user asks for one, as a tweak
 (`--font-display`, `--font-serif` and the font link), never as a default.
@@ -47,5 +47,21 @@ The catalogue is yours to edit. The skill offers nothing outside it.
 - **Save a deck's look as a style:** when a user tweaks a style for a deck and wants it again,
   the tweaked copy becomes a new folder here (`SKILL.md` §4, "After the deck").
 
-`preview.py` (in the skill's folder) builds a contact sheet of any five styles from one deck's
-own cover and content slide. Use it to compare styles while curating as well.
+## Reviewing it
+
+Look at the catalogue the way decks will use it, then change it:
+
+1. **Every style on every layout.** `python3 preview.py --catalogue --png catalogue.png` renders
+   `styles/sample.html` (one of each treated layout) in every style, light and dark, into
+   `_catalogue.html` and a PNG. Name styles to see only those; `--ground light` halves the page.
+   Edit `sample.html` to try your own content.
+2. **On a real deck.** `python3 preview.py <deck>/deck.html grid soft spec --slides 1,3,5` puts
+   any slides of a deck you made into the styles you name.
+3. **Change one thing at a time** in the style's files, then run step 1 again for that style.
+   A look that only changes colour belongs in **Tweaks**; a different way of composing (cards,
+   compare, dividers) is a change to `style.css` or a new style.
+4. **Check the rules.** In a deck, open it, run `slaydy.audit()`, press `T`, run it again: no
+   overflow and nothing under 4.5:1 on either ground.
+
+The **Rules** and **Tweaks** sections are where you decide how far a deck may drift: what a
+user can ask for inside a style (another accent, another sans), and what it never does.

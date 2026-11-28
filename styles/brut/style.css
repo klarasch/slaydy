@@ -1,7 +1,8 @@
 /* style: brut — composition. Scoped to <body data-look="brut">; colours from the token pair.
    Neo-brutalist: hard 2px outlines, offset shadows with no blur, a lime highlight, mono labels.
-   The signature: words that matter in a headline are set in a pixel face on a lime backdrop.
-   --hi / --hi-fg (the backdrop and the ink on it) and --font-pixel live in the token files. */
+   The signature: words that matter in a headline are a sticker, a tilted lime label with an ink
+   outline and a hard shadow, as if slapped onto the slide. --hi / --hi-fg (the label and the ink
+   on it) live in the token files. */
 
 [data-look="brut"] :is(.slide, .slide > *) { --line: 2px solid var(--fg); --drop: 6px 6px 0 var(--fg); }
 
@@ -10,25 +11,30 @@
   font-weight: 700; color: var(--fg);
 }
 
-/* the signature: pixel words on lime */
+/* the signature: the sticker. inline-block keeps the label whole, so the phrase stays short */
 [data-look="brut"] :is(.display, .h1, .h2) :is(strong, .accent) {
-  font-family: var(--font-pixel); font-weight: 500; letter-spacing: -.02em;
-  background: var(--hi); color: var(--hi-fg); padding: 0 .14em; border-radius: .08em;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  display: inline-block; transform: rotate(-2.5deg); margin: .12em .06em 0;
+  padding: .02em .2em .06em; border: .045em solid var(--fg); border-radius: .14em;
+  background: var(--hi); color: var(--hi-fg); box-shadow: .07em .07em 0 var(--fg);
+  font-weight: inherit;
 }
+/* stickers lean left and right in turn, slide by slide */
+[data-look="brut"] .slide:nth-child(even) :is(.display, .h1, .h2) :is(strong, .accent) { transform: rotate(2deg); }
 
 [data-look="brut"] .slide--title .meta { border-top: var(--line); font-weight: 700; color: var(--fg); letter-spacing: 0; }
 
-/* section dividers: lime ground, ink type, the number in the pixel face */
+/* section dividers: lime ground, ink type, the number on a tilted ink tag */
 [data-look="brut"] .slide--section:not([data-ground]) { background: var(--hi); color: var(--hi-fg); }
 [data-look="brut"] .slide--section:not([data-ground]) > * {
   --fg: var(--hi-fg); --bg: var(--hi); --accent: var(--hi-fg);
   --muted: color-mix(in oklab, var(--hi-fg) 80%, transparent);
 }
 [data-look="brut"] .slide--section .index {
-  font: 600 calc(var(--t-display, 92px) * 1.4)/1 var(--font-pixel); letter-spacing: 0; opacity: 1; color: inherit;
+  width: fit-content; padding: .12em .4em .16em; transform: rotate(-4deg); border-radius: .16em;
+  background: var(--hi-fg); color: var(--hi); opacity: 1;
+  font: 700 calc(var(--t-display, 92px) * .8)/1 var(--font-mono); letter-spacing: -.04em;
 }
-[data-look="brut"] .slide--section .display :is(strong, .accent) { background: var(--hi-fg); color: var(--hi); }
+[data-look="brut"] .slide--section .display :is(strong, .accent) { background: var(--bg); color: var(--fg); }
 
 /* cards: outlined boxes with a hard shadow */
 [data-look="brut"] .slide--cards .cards { gap: 26px; }
@@ -54,11 +60,11 @@
   content: ""; width: 16px; height: 16px; border: var(--line); background: var(--hi); margin-top: 10px; border-radius: 3px;
 }
 
-/* stats: outlined boxes, the figures in the pixel face */
+/* stats: outlined boxes, the figures in bold mono */
 [data-look="brut"] .slide--stats .stats { gap: 26px; }
 [data-look="brut"] .slide--stats .stat,
 [data-look="brut"] .slide--stats .stat:first-child { border: var(--line); border-radius: var(--card-radius); box-shadow: var(--drop); background: var(--surface); padding: 28px; }
-[data-look="brut"] :is(.slide--stats, .slide--number, .slide--bento) .stat__num { font-family: var(--font-pixel); font-weight: 600; letter-spacing: -.03em; }
+[data-look="brut"] :is(.slide--stats, .slide--number, .slide--bento) .stat__num { font-family: var(--font-mono); font-weight: 700; letter-spacing: -.06em; }
 
 /* timeline: an ink line, square markers on lime */
 [data-look="brut"] .slide--timeline .timeline::before { height: 2px; background: var(--fg); }
