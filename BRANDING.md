@@ -106,6 +106,57 @@ here. Override a single token only when the derived colour misses:
 --code-punc: /* brackets and operators  — default: --fg at ~52% */
 ```
 
+### Shape and type tokens — when colour is not enough
+
+Two brands with the same nine colours should still be able to look nothing alike. These tokens
+change type and shape. All are optional, and each falls back to the stock look, so set only the
+ones the brand calls for. `themes/paper.css` uses most of them and is the worked example.
+
+```css
+/* headings: display, h1–h3, big numbers, and the quote layout */
+--heading-weight:      400;      /* stock 600. A face with one weight needs its own, or the
+                                    browser fakes a bold */
+--heading-tracking:    0.3;      /* multiplier on the stock negative tracking; a serif wants less */
+--heading-size-adjust: 0.5;      /* font-size-adjust. A small-x-height face (most serifs) sets
+                                    small next to Inter Tight; ~.5 brings it back to size */
+--heading-em-style:    italic;   /* .accent and <strong> inside a heading */
+--quote-style:         italic;   /* the quote layout's blockquote */
+
+/* small text */
+--eyebrow-font:     italic 400 24px/1 var(--font-serif);   /* a full `font` shorthand */
+--eyebrow-case:     none;        /* stock uppercase */
+--eyebrow-tracking: 0;           /* stock .16em */
+--eyebrow-color:    var(--accent);
+--font-label:       "Inter", sans-serif;   /* footer, captions, meta, chips, card numbers,
+                                              list markers, table heads. Stock: --font-mono */
+
+/* cards, compare panels, bento cells */
+--card-bg:          transparent;             /* stock --surface */
+--card-border:      0 solid transparent;     /* stock 1px solid --faint */
+--card-border-top:  1px solid var(--fg);     /* a rule on top instead of a box */
+--card-radius:      0;                       /* stock 16px */
+--card-pad:         22px 0 0;                /* stock 30px, cards and compare */
+--card-accent-bg:   transparent;             /* compare's accent panel, stock a 9% accent tint */
+--cell-bg / --cell-border / --cell-border-top / --cell-radius
+                                             /* bento only; each falls back to its --card-* twin */
+--cell-pad:         22px 24px;               /* stock 24px 26px */
+--media-radius:     2px;                     /* image slots, stock 12px */
+
+/* section dividers */
+--section-bg:              var(--fg);        /* stock --accent; text takes --section-fg */
+--section-index-font:      italic 400 150px/.8 var(--font-serif);
+--section-index-color:     var(--accent);
+--section-index-opacity:   1;
+--section-index-tracking:  -0.02em;
+
+/* texture */
+--grain:        0.22;      /* film grain over the slide ground, 0–1. Screen only: never printed */
+--grain-blend:  multiply;  /* stock overlay. multiply on light grounds, screen or overlay on dark */
+```
+
+Prefer these to selector overrides. A theme's selector rule also reaches slides that carry
+another theme with `data-theme` (§5), but a token is re-read inside each slide's own theme.
+
 ---
 
 ## 1b. PDF export: seams, not weight

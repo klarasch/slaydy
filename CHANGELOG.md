@@ -17,6 +17,21 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-11-28
+
+### Themes can change type and shape, not just colour
+**runtime, docs, feature**
+- New optional tokens let a theme set heading weight, tracking and size (`--heading-*`), the
+  eyebrow style (`--eyebrow-*`), the font for small labels (`--font-label`), the look of
+  cards, compare panels and bento cells (`--card-*`, `--cell-*`), image corners
+  (`--media-radius`), the section divider's ground and number (`--section-bg`,
+  `--section-index-*`), the quote's style (`--quote-style`), and a screen-only film grain
+  (`--grain`, `--grain-blend`). The full list is in `BRANDING.md` §1. Each falls back to
+  today's value, so a theme that sets none of them renders exactly as before.
+**Forks:** check. Nothing breaks, and a fork's theme can adopt the tokens when it wants to. A
+theme that restyled cards, eyebrows or the section divider with selector overrides can move
+them to tokens and delete the overrides.
+
 ## 2026-11-22
 
 ### One theme per slide

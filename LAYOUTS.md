@@ -564,4 +564,4 @@ The runtime writes these itself. They are diagnostics, not inputs.
 ## Themes
 
 `<link id="theme" href="themes/midnight.css">` — whichever themes exist in `themes/`.
-A new brand theme is a copy of one of these with the nine tokens changed. See `BRANDING.md`.
+A new brand theme is a copy of one of these with the nine colour tokens changed, plus any of the optional shape and type tokens (`BRANDING.md` §1). See `BRANDING.md`.
