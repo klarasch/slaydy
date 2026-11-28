@@ -47,7 +47,7 @@ button { font: inherit; color: inherit; }
 .cell { scroll-snap-align: start; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 8px; align-content: start; min-width: 0; }
 .cell[data-vote="love"] { border-color: var(--love); box-shadow: 0 0 0 1px var(--love); }
 .cell[data-vote="no"] { opacity: .62; }
-.cell img { width: 100%; aspect-ratio: 16 / 9; display: block; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; background: var(--bg); }
+.cell img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; background: var(--bg); }
 .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .sname { font: 500 12px/1 var(--mono); color: var(--muted); text-transform: lowercase; }
 .votes { display: flex; gap: 4px; }
@@ -61,6 +61,8 @@ textarea::placeholder { color: var(--muted); }
 .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
 .scard { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; }
 .scard p { font-size: 14px; color: var(--muted); }
+.scard h2 a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .2em; }
+.scard h2 a:hover { text-decoration-color: currentColor; }
 .scard .sig { color: var(--fg); }
 .scard .sig b { font-weight: 600; }
 .words { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
@@ -89,6 +91,11 @@ dialog img { width: 100%; display: block; border-radius: 8px; }
 
   <section id="layouts" style="display:grid;gap:40px"></section>
 
+  <section class="band" id="refs-band">
+    <header><h2>Studios and brands</h2><p>Open each in a new tab. What do you love about it, and what would you never want?</p></header>
+    <div class="styles" id="refs"></div>
+  </section>
+
   <section class="band">
     <header><h2>Each style as a whole</h2><p>Keep it as a sample, change it, or drop it.</p></header>
     <div class="styles" id="styles"></div>
@@ -109,6 +116,7 @@ dialog img { width: 100%; display: block; border-radius: 8px; }
 <script>
 const STYLES = __STYLES__;
 const LAYOUTS = __LAYOUTS__;
+const REFS = __REFS__;
 const state = {};
 let db = null, saving = 0, failed = false;
 const $ = (s, r = document) => r.querySelector(s);
@@ -154,8 +162,18 @@ function build() {
       note(id, "What to keep, change or take from it"),
     ]));
   }
+  const rh = $("#refs");
+  if (!REFS.length) $("#refs-band").hidden = true;
+  for (const r of REFS) {
+    const a = el("a", { href: r.url, target: "_blank", rel: "noopener", text: r.name });
+    rh.append(el("article", { class: "scard", "data-cell": r.id }, [
+      el("h2", {}, [a]), el("p", { text: r.about }),
+      voteButtons(r.id, [["love", "Love"], ["fine", "Some of it"], ["no", "Not me"]]),
+      note(r.id, "What you love, or what to avoid"),
+    ]));
+  }
   document.querySelectorAll(".words textarea").forEach(t => t.addEventListener("input", () => queueNote(t.dataset.id, t.value)));
-  $("#total").textContent = LAYOUTS.length * STYLES.length + STYLES.length;
+  $("#total").textContent = LAYOUTS.length * STYLES.length + STYLES.length + REFS.length;
   $("#zoom").addEventListener("click", () => $("#zoom").close());
 }
 function paint(id) {
@@ -195,6 +213,8 @@ function exportText() {
   }
   const st = STYLES.map(s => [s, by("style-" + s.id)]).filter(([, x]) => x.vote || x.note);
   if (st.length) { lines.push("", "Styles:"); st.forEach(([s, x]) => lines.push("  " + s.name + ": " + ({ love: "keep", fine: "change", no: "drop" }[x.vote] || "-") + (x.note ? ". " + x.note : ""))); }
+  const rs = REFS.map(r => [r, by(r.id)]).filter(([, x]) => x.vote || x.note);
+  if (rs.length) { lines.push("", "References:"); rs.forEach(([r, x]) => lines.push("  " + r.name + ": " + ({ love: "love", fine: "some of it", no: "not me" }[x.vote] || "-") + (x.note ? ". " + x.note : ""))); }
   for (const [k, label] of [["words-always", "Always"], ["words-never", "Never"], ["words-refs", "Looks I love"]]) if (by(k).note) lines.push("", label + ": " + by(k).note);
   return lines.join("\n");
 }

@@ -1,0 +1,86 @@
+/* style: ink — composition. Scoped to <body data-look="ink">; colours from the token pair.
+   Private-bank quiet, dark first: regular-weight headlines, hairline frames instead of fills,
+   mono capitals for labels, figures in light weight, one champagne accent. The signature is the
+   crop mark: the cover and every divider carry printer's corner marks, as if proofed for print. */
+
+[data-look="ink"] .eyebrow { font-family: var(--font-mono); font-weight: 400; }
+[data-look="ink"] :is(.display, .h1) { letter-spacing: -.035em; }
+[data-look="ink"] .h3 { font-weight: 500; letter-spacing: -.01em; }
+[data-look="ink"] :is(.display, .h1, .h2) :is(strong, .accent) { font-weight: inherit; }
+
+/* the signature: crop marks in the four corners, drawn as eight one-pixel strokes */
+[data-look="ink"] :is(.slide--title, .slide--section, .slide--end)::after {
+  content: ""; position: absolute; inset: 36px; pointer-events: none; z-index: 0;
+  --m: color-mix(in oklab, currentColor 55%, transparent);
+  background:
+    linear-gradient(var(--m), var(--m)) left top / 28px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) left top / 1px 28px no-repeat,
+    linear-gradient(var(--m), var(--m)) right top / 28px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) right top / 1px 28px no-repeat,
+    linear-gradient(var(--m), var(--m)) left bottom / 28px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) left bottom / 1px 28px no-repeat,
+    linear-gradient(var(--m), var(--m)) right bottom / 28px 1px no-repeat,
+    linear-gradient(var(--m), var(--m)) right bottom / 1px 28px no-repeat;
+}
+[data-look="ink"] .slide--title .meta { border-top: 1px solid var(--faint); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
+
+/* section dividers: the ink ground, centred, a mono index over a regular-weight name */
+[data-look="ink"] .slide--section:not([data-ground]) {
+  background: var(--ink-ground); color: var(--ink-ground-fg); align-items: center; text-align: center;
+}
+[data-look="ink"] .slide--section:not([data-ground]) > * {
+  --fg: var(--ink-ground-fg); --bg: var(--ink-ground); --accent: var(--ink-ground-accent);
+  --muted: color-mix(in oklab, var(--ink-ground-fg) 70%, transparent);
+}
+[data-look="ink"] .slide--section .index {
+  font: 400 calc(var(--t-label, 13px) + 2px)/1 var(--font-mono); letter-spacing: .14em; opacity: 1; color: var(--accent);
+}
+[data-look="ink"] .slide--section .display { font-weight: 400; }
+
+/* cards: hairline frames, the number in mono at the top right */
+[data-look="ink"] .slide--cards .cards { gap: 0; }
+[data-look="ink"] .slide--cards .card {
+  background: none; border: 1px solid var(--faint); border-radius: 0; padding: 30px 30px 34px; position: relative;
+  min-height: 260px; justify-content: flex-end;
+}
+[data-look="ink"] .slide--cards .card + .card { border-left: 0; }
+[data-look="ink"] .slide--cards .card .num {
+  position: absolute; top: 24px; right: 26px; font: 400 var(--t-label, 13px)/1 var(--font-mono); letter-spacing: .1em; color: var(--muted);
+}
+
+/* compare: two hairline frames; the argued one framed and headed in the accent */
+[data-look="ink"] .slide--compare .compare { gap: 0; }
+[data-look="ink"] .slide--compare .col { background: none; border: 1px solid var(--faint); border-radius: 0; padding: 32px; }
+[data-look="ink"] .slide--compare .col--accent { border-color: var(--accent); background: none; }
+[data-look="ink"] .slide--compare .col .h3 { font: 400 var(--t-label, 13px)/1 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+[data-look="ink"] .slide--compare .col--accent .h3 { color: var(--accent); }
+[data-look="ink"] .slide--compare .col li { color: var(--fg); }
+[data-look="ink"] .slide--compare .col li::before { height: 1px; background: var(--muted); }
+
+/* lists: mono numbers, faint hairlines */
+[data-look="ink"]:not([data-list]) .slide--bullets:not([data-list]) li::before {
+  font: 400 var(--t-label, 13px)/2.1 var(--font-mono); color: var(--accent); letter-spacing: .1em;
+}
+
+/* stats and numbers: light-weight figures over mono capitals */
+[data-look="ink"] :is(.slide--stats, .slide--number, .slide--bento) .stat__num { font-weight: 300; letter-spacing: -.05em; }
+[data-look="ink"] .slide--stats .stat { border-left-color: var(--faint); }
+[data-look="ink"] .slide--stats .body { font-family: var(--font-mono); font-size: var(--t-label, 13px); text-transform: uppercase; letter-spacing: .08em; }
+
+/* timeline: a hairline with small open squares */
+[data-look="ink"] .slide--timeline .timeline::before { height: 1px; top: 6px; }
+[data-look="ink"] .slide--timeline .step::before { width: 11px; height: 11px; border-radius: 0; box-shadow: none; background: var(--bg); border: 1px solid var(--accent); }
+[data-look="ink"] .slide--timeline .step .caption { font-family: var(--font-mono); letter-spacing: .1em; text-transform: uppercase; }
+
+/* bento: hairline frames, the accent cell framed in the accent */
+[data-look="ink"] .slide--bento .bento { gap: 0; }
+[data-look="ink"] .slide--bento .cell { background: none; border: 1px solid var(--faint); border-radius: 0; margin: 0 -1px -1px 0; }
+[data-look="ink"] .slide--bento .cell--accent { border-color: var(--accent); color: var(--fg); position: relative; z-index: 1; }
+[data-look="ink"] .slide--bento .cell--accent :is(.body, .caption) { color: var(--muted); }
+[data-look="ink"] .slide--bento .cell--accent :is(.stat__num, .glyph, .h3) { color: var(--accent); }
+
+[data-look="ink"] .slide--table thead th { color: var(--muted); font-family: var(--font-mono); font-weight: 400; letter-spacing: .1em; }
+[data-look="ink"] .slide--table td { color: var(--fg); }
+[data-look="ink"] .slide--quote blockquote { font-weight: 300; letter-spacing: -.03em; }
+[data-look="ink"] .slide--code pre { border-radius: 0; box-shadow: none; }
+[data-look="ink"] .slide--code pre::before { border-radius: 0; }

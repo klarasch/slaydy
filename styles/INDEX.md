@@ -22,19 +22,18 @@ the taste's **Never** lines are the guardrails; the skill follows them like a br
 
 ## The samples
 
-Upstream's seven, cleaner and quieter first. They are material for your own taste, not a
+Upstream's six, quieter first. They are material for your own taste, not a
 menu: drop any you never want, and the board (`preview.py --board`) shows which treatments to
 keep.
 
 | style | in a line | fits |
 |---|---|---|
-| `air` | Light headlines, open columns, nothing boxed; one teal disc marks the argued side | leadership updates, strategy, research, design reviews |
+| `index` | A studio's case-study index: mono bracket labels, full-width hairline rows, one cobalt | strategy, investor updates, studio pitches, crits |
 | `grid` | Swiss: bold type, everything hangs from heavy rules, red numerals | plans, roadmaps, operating reviews, recommendations |
-| `soft` | Rounded tinted tiles, pill labels, a highlighter under key words | onboarding, all-hands, education, customer walkthroughs |
+| `ink` | Dark first: hairline frames, light figures, champagne accent, crop marks | finance, fundraising, board, premium keynotes |
 | `spec` | Plex sans and mono, dashed outlines, `[01]`, compare as a diff, a block cursor | engineering, architecture, developer tools, incidents |
-| `broadsheet` | Newspaper grotesk on warm paper, column rules, a masthead double rule | research findings, reports, the quarter in review, `read` decks |
+| `block` | Three saturated colour fields as solid tiles, heavy wordmark type | launches, consumer products, all-hands, recruiting |
 | `poster` | Black weight, solid ink and orange blocks, giant cut numerals | launches, kick-offs, pitches, conference talks |
-| `brut` | Hard outlines and offset shadows, mono labels, key words on a tilted lime sticker | design talks, hackathons, workshops, indie launches |
 
 Every style is sans serif. A serif appears only when the user asks for one, as a tweak
 (`--font-display`, `--font-serif` and the font link), never as a default.
@@ -60,7 +59,7 @@ Look at the catalogue the way decks will use it, then change it:
    `styles/sample.html` (one of each treated layout) in every style, light and dark, into
    `_catalogue.html` and a PNG. Name styles to see only those; `--ground light` halves the page.
    Edit `sample.html` to try your own content.
-2. **On a real deck.** `python3 preview.py <deck>/deck.html grid soft spec --slides 1,3,5` puts
+2. **On a real deck.** `python3 preview.py <deck>/deck.html index grid ink --slides 1,3,5` puts
    any slides of a deck you made into the styles you name.
 3. **Change one thing at a time** in the style's files, then run step 1 again for that style.
    A look that only changes colour belongs in **Tweaks**; a different way of composing (cards,

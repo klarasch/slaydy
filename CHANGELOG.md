@@ -29,7 +29,7 @@ the named thing has something to do or to delete), **port** (every fork has to a
 - `preview.py --board` renders the taste board (every sample layout in every style, Love / Fine /
   No and a note on each); `SKILL.md` §8 "Training taste" turns the marks into `TASTE.md` and
   drafted styles. Brands train styles too (`BRANDING.md` §6b).
-- New `styles/`: seven styles (`air`, `grid`, `soft`, `spec`, `broadsheet`, `poster`, `brut`),
+- New `styles/`: six sample styles (`index`, `grid`, `ink`, `spec`, `block`, `poster`),
   each a folder with `style.md` (description, fit, inspiration, fonts, signature, rules, tweaks),
   a `light.css`/`dark.css` token pair, and `style.css`: treatments scoped to
   `<body data-look="<name>">` that change composition, not only colour (cards as boxes, ruled

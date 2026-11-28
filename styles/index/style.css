@@ -1,0 +1,90 @@
+/* style: index — composition. Scoped to <body data-look="index">; colours from the token pair.
+   A studio's case-study index: white or true black, big tight headlines, small mono capitals in
+   brackets for every label, and parallel things set as full-width rows between hairlines rather
+   than boxes. One cobalt, used sparingly. The signature is the index row: [01] Title Description. */
+
+[data-look="index"] .eyebrow { font-family: var(--font-mono); font-weight: 500; display: flex; align-items: center; gap: .7em; }
+[data-look="index"] .eyebrow::before { content: ""; width: .62em; height: .62em; background: currentColor; flex: none; }
+[data-look="index"] .slide[data-ground] .eyebrow::before { background: var(--accent); }
+[data-look="index"] :is(.display, .h1) { letter-spacing: -.045em; }
+[data-look="index"] .h3 { font-weight: 500; letter-spacing: -.02em; }
+[data-look="index"] :is(.display, .h1, .h2) :is(strong, .accent) { font-weight: inherit; }
+
+/* labels: mono capitals in brackets */
+[data-look="index"] :is(.slide--cards .num, .slide--section .index)::before { content: "["; }
+[data-look="index"] :is(.slide--cards .num, .slide--section .index)::after { content: "]"; }
+
+/* cover: the meta line as an index row of mono capitals under a full-width hairline */
+[data-look="index"] .slide--title .meta {
+  border-top: 1px solid currentColor; padding-top: 18px;
+  font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--fg);
+}
+
+/* section dividers: the plain ground, the name huge at the foot, [02] in mono at the top */
+[data-look="index"] .slide--section:not([data-ground]) { background: var(--slide-bg, var(--bg)); color: var(--fg); justify-content: space-between; }
+[data-look="index"] .slide--section:not([data-ground]) > * { --accent: var(--g-sec-accent); }
+[data-look="index"] .slide--section:not([data-ground]) .eyebrow { color: var(--fg); }
+[data-look="index"] .slide--section .index {
+  font: 500 calc(var(--t-label, 13px) + 2px)/1 var(--font-mono); letter-spacing: .06em; opacity: 1; color: inherit;
+  padding-bottom: 18px; border-bottom: 1px solid currentColor; width: 100%;
+}
+[data-look="index"] .slide--section .display { font-size: calc(var(--t-display, 92px) * 1.45 * var(--k, 1)); letter-spacing: -.055em; line-height: .9; max-width: none; }
+
+/* the signature: cards as index rows. Number, title and line side by side, a hairline between rows */
+[data-look="index"] .slide--cards .cards { grid-template-columns: 1fr; gap: 0; border-bottom: 1px solid var(--fg); }
+[data-look="index"] .slide--cards .card {
+  display: grid; grid-template-columns: 8ch 1fr 1.5fr; align-items: baseline; gap: 32px;
+  background: none; border: 0; border-top: 1px solid var(--fg); border-radius: 0; padding: 22px 0;
+}
+[data-look="index"] .slide--cards .card .num { font: 500 var(--t-label, 13px)/1 var(--font-mono); letter-spacing: .04em; color: var(--fg); }
+[data-look="index"] .slide--cards .card .h3 { font-size: calc(var(--t-h3, 24px) * 1.2); }
+[data-look="index"] .slide--cards .card .body { color: var(--fg); }
+
+/* compare: two columns under hairlines, headings as mono labels; the argued side's label inverts */
+[data-look="index"] .slide--compare .compare { gap: 40px; }
+[data-look="index"] .slide--compare .col,
+[data-look="index"] .slide--compare .col--accent { background: none; border: 0; border-top: 1px solid var(--fg); border-radius: 0; padding: 20px 0 0; }
+[data-look="index"] .slide--compare .col .h3 {
+  font: 500 var(--t-label, 13px)/1 var(--font-mono); text-transform: uppercase; letter-spacing: .06em; width: fit-content;
+}
+[data-look="index"] .slide--compare .col--accent .h3 { background: var(--fg); color: var(--bg); padding: 6px 8px; margin: -6px 0 -6px; }
+[data-look="index"] .slide--compare .col li { color: var(--fg); font-size: calc(var(--t-small, 19px) * 1.1); padding: 0 0 12px; border-bottom: 1px solid var(--faint); }
+[data-look="index"] .slide--compare .col li::before { display: none; }
+
+/* lists: index rows, a mono number on the left, hairlines between */
+[data-look="index"] .slide--bullets ul { gap: 0; border-bottom: 1px solid var(--fg); }
+[data-look="index"] .slide--bullets li { border-bottom: 0; border-top: 1px solid var(--fg); padding: 18px 0 18px 9ch; }
+[data-look="index"]:not([data-list]) .slide--bullets:not([data-list]) li::before {
+  top: 18px; font: 500 var(--t-label, 13px)/2 var(--font-mono); color: var(--fg); letter-spacing: .04em;
+}
+
+/* stats: big figures over mono captions, a hairline above each */
+[data-look="index"] .slide--stats .stats { gap: 32px; }
+[data-look="index"] .slide--stats .stat,
+[data-look="index"] .slide--stats .stat:first-child { border: 0; border-top: 1px solid var(--fg); padding: 18px 0 0; }
+[data-look="index"] .slide--stats .stat__num { font-weight: 500; letter-spacing: -.06em; }
+[data-look="index"] .slide--stats .body { font-family: var(--font-mono); font-size: var(--t-label, 13px); text-transform: uppercase; letter-spacing: .04em; color: var(--fg); }
+[data-look="index"] :is(.slide--number, .slide--stats, .slide--bento) .stat__num { font-weight: 500; }
+
+/* timeline: columns hung from one hairline, dates in mono */
+[data-look="index"] .slide--timeline .timeline { padding-top: 0; gap: 28px; }
+[data-look="index"] .slide--timeline .timeline::before { display: none; }
+[data-look="index"] .slide--timeline .step { border-top: 1px solid var(--fg); padding-top: 16px; }
+[data-look="index"] .slide--timeline .step::before { display: none; }
+[data-look="index"] .slide--timeline .step .caption { color: var(--fg); text-transform: uppercase; letter-spacing: .06em; }
+
+/* bento: hairline cells, no fills; the accent cell is the one solid block */
+[data-look="index"] .slide--bento .bento { gap: 0; border-top: 1px solid var(--fg); border-left: 1px solid var(--fg); }
+[data-look="index"] .slide--bento .cell { background: none; border: 0; border-right: 1px solid var(--fg); border-bottom: 1px solid var(--fg); border-radius: 0; padding: 20px; justify-content: space-between; }
+[data-look="index"] .slide--bento .cell--accent { background: var(--fg); color: var(--bg); --muted: color-mix(in oklab, var(--bg) 78%, transparent); }
+[data-look="index"] .slide--bento .cell--accent :is(.body, .caption) { color: var(--muted); }
+
+/* table: mono heads, ink rules */
+[data-look="index"] .slide--table thead th { color: var(--fg); font-family: var(--font-mono); border-bottom: 1px solid var(--fg); }
+[data-look="index"] .slide--table td { color: var(--fg); }
+
+[data-look="index"] .slide--quote blockquote { font-weight: 500; letter-spacing: -.035em; }
+[data-look="index"] .slide--quote figcaption .caption { text-transform: uppercase; letter-spacing: .06em; }
+[data-look="index"] .slide--code pre { border-radius: 0; box-shadow: none; border-color: var(--fg); }
+[data-look="index"] .slide--code pre::before { border-radius: 0; }
+[data-look="index"] .chip { border-radius: 0; border-color: currentColor; font-family: var(--font-mono); text-transform: uppercase; }

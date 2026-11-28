@@ -83,7 +83,8 @@ def mini_deck(deck_html: str, slides: list[str], style: str, ground: str = "both
     body_open = re.search(r"<body[^>]*>", rest).group(0)
     if own_pair:
         head = re.sub(r'<link[^>]*id="theme"[^>]*>\n?', "", head)
-        head += f'<link rel="stylesheet" href="themes/{style}-light.css" id="theme">\n'
+        first = "dark" if ground == "dark" else "light"
+        head += f'<link rel="stylesheet" href="themes/{style}-{first}.css" id="theme">\n'
         themes = [f"{style}-light", f"{style}-dark"]
     else:
         themes = (re.search(r'data-themes="([^"]*)"', body_open) or [None, ""])[1].split()
@@ -92,7 +93,7 @@ def mini_deck(deck_html: str, slides: list[str], style: str, ground: str = "both
     listed = f' data-themes="{" ".join(themes)}"' if len(themes) > 1 else ""
     body = f'<body{attrs} data-look="{style}"{listed}>'
     light = [re.sub(r'\sdata-theme="[^"]*"', "", s) for s in slides]
-    if ground == "dark" and len(themes) > 1:
+    if ground == "dark" and len(themes) > 1 and not own_pair:
         light = [s.replace("<section ", f'<section data-theme="{themes[1]}" ', 1) for s in light]
     if ground != "both":
         themes = themes[:1]
@@ -226,9 +227,15 @@ def board(folder: Path, styles: list[str]) -> None:
         meta.append({"id": style, "name": name, "about": about,
                      "signature": " ".join(sig.group(1).replace("`", "").split()) if sig else ""})
         print(style, flush=True)
+    refs = []
+    rf = HERE / "styles" / "references.md"
+    if rf.is_file():
+        for m in re.finditer(r"^- \[([^\]]+)\]\((https://[^)]+)\)\s*\u2014\s*(.+)$", rf.read_text(encoding="utf-8"), re.M):
+            refs.append({"id": "ref-" + re.sub(r"[^a-z0-9]+", "-", m.group(1).lower()).strip("-"),
+                         "name": m.group(1), "url": m.group(2), "about": m.group(3).strip()})
     js = lambda v: json.dumps(v).replace("<", "\\u003c")
     page = (HERE / "styles" / "board.html").read_text(encoding="utf-8")
-    page = (page.replace("__STYLES__", js(meta)).replace("__LAYOUTS__", js(layouts))
+    page = (page.replace("__STYLES__", js(meta)).replace("__LAYOUTS__", js(layouts)).replace("__REFS__", js(refs))
                 .replace("__EXT__", ".png").replace("__TITLE__", "Taste board"))
     (folder / "index.html").write_text(page, encoding="utf-8")
     print(f"{folder / 'index.html'}  ({len(styles)} styles x {len(layouts)} layouts)")
