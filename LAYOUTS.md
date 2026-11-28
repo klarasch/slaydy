@@ -118,17 +118,21 @@ On `title`, `section`, `statement`, `quote`, `number`, `end` and `full`, two att
 
 - `data-scale="s|l|xl"` sizes the big text (the `.display`, the quotation, the hero figure):
   .75, 1.3 or 1.7 times the default. `l` wants about two-thirds of the budget's words; `xl`
-  is for a few words, a name or one figure.
+  is for a few words, a name or one figure; on `number`, a figure of about four characters
+  (`$38`, `61%`): `$48.2M` takes `l`.
 - `data-anchor` places the content: `top-left`, `top`, `top-right`, `left`, `center`,
   `right`, `bottom-left`, `bottom`, `bottom-right`. Centre and the middle row centre the text.
 
-Vary them across a talk so the big slides are not all one size in one place; leave them off
-in a `deck` unless a slide calls for it. Both are in the Options panel.
+Vary them so the big slides are not all one size in one place: across a talk, and in a `deck`
+from `polished` up (`SKILL.md` §3, "Compose, don't list"). A `template` deck leaves them off.
+Both are in the Options panel.
 
 ### `slide--quote`
 `<blockquote class="serif">` + `<figcaption>` with optional `<img class="avatar">` and `.caption`.
 
 ### `slide--bullets` — auto-numbered, hairline-separated. Max 5 items.
+The exception, not the default: at most one content slide in six (`SKILL.md` §3). A list that is
+really a sequence is a `timeline`, two sides are `compare`, three parallel things are `cards`.
 ```html
 <div class="stack stack--sm"><p class="eyebrow">…</p><h2 class="h1">…</h2></div>
 <ul><li>One sentence.</li>…</ul>
@@ -290,6 +294,147 @@ headline stack, then a `<figure>` that takes the rest of the slide, with an opti
 ```
 Budget: the headline (`.h1`), and labels inside the figure at the deck's label size or larger.
 
+### Figure patterns — what a drawn figure is for
+A figure is how a `polished` or `bespoke` deck shows a relationship a layout can't (`SKILL.md`
+§3, "Compose, don't list", and §7). The ones a business deck needs most, each one idea:
+
+| the content | draw it as |
+|---|---|
+| a process with branches, a hand-off between teams | boxes left to right, arrows between, the branch dropping below; the step the headline is about in the accent |
+| a cycle, a feedback loop | four to six nodes on a circle, arrows along it, the one that breaks the loop marked |
+| a hub: one owner, platform or customer and what depends on it | the hub as one solid accent circle with a soft halo, four to six nodes around it as icon tiles with labels on their outer side, light dotted curves between |
+| a funnel, a drop-off | stacked bars narrowing, the number on each, the biggest drop in the accent |
+| options on a range (cheap to costly, manual to automated) | one horizontal line, a tick and a label per option, the recommended one in the accent with its label larger. Only on a dimension the user's material states; without one, the options in a row with the recommended one raised |
+| a 2×2 | two axes with their poles labelled at the ends, items placed as dots with short labels, the quadrant that matters tinted |
+| a roadmap in space | three lanes (now, next, later) as columns or rows, items as pills inside them |
+| an architecture | the system's parts as boxes, grouped in tinted regions, the request path as one accented line |
+| a business in its buckets (segments, product lines, cost centres) | a block per bucket sized or labelled by its number, grouped under its parent, each family in its own colour |
+
+How to draw one:
+
+- An inline `<svg>` inside `<figure data-custom="name">`, with `viewBox="0 0 1112 420"`. The
+  figure renders 1112 wide, so one unit is one canvas pixel and a font size in the CSS is the
+  size on the slide, as long as the viewBox fits the slot's height. A taller viewBox (or a
+  two-line headline, or a `<figcaption>`, above a 420-high one) makes the figure fit by height
+  and scales every label down with it: keep to about 400 high with a caption, 360 under a
+  two-line headline.
+- Classes on the shapes, and one `<style data-deck>` in `<head>` scoping every rule under
+  `[data-custom="name"]`. Colours from tokens only (`var(--accent)`, `var(--fg)`, `var(--muted)`,
+  `var(--surface)`, `color-mix(…)`), so the figure follows a theme swap and the `T` key.
+- Text at 18px or more in a `presented` or `both` deck, 16px or more in `read`, in
+  `var(--font-body)` or `var(--font-mono)`. Labels are short nouns and numbers; a sentence goes
+  in the headline or the `<figcaption>`.
+- One accent, on the thing the headline is about. Everything else in `--fg` and its mixes, in a
+  simple figure.
+
+**Dense figures and colour.** Corporate decks often need more than a simple figure: an
+architecture with its zones and fifteen services, a business overview with every bucket and
+its number, a capability map. That's fine, and a `both` or `read` deck is where it belongs
+(in a `presented` deck, give the slide `data-density="dense"`, or build it in beats). Keep
+it legible rather than sparse:
+
+- Group before you add: zones, lanes or parent boxes, each with its name, so a dozen parts
+  read as three or four groups.
+- Colour by category when the categories matter (teams, environments, product lines,
+  owned/bought): one colour per family, the same family the same colour on every slide, and a
+  legend or direct labels. The user's own colours (a team's, a brand's product colours) win.
+- **Make the colours glad, not grey.** Mixing a hue toward the text colour, or a thin tint into
+  the ground, turns it khaki on white and mud on dark; strokes round every box make it a form.
+  Instead, turn hues from the accent at its own lightness and chroma, so they belong to the
+  theme and stay vivid, and boost the chroma of every tint so it stays a colour on both grounds:
+
+```css
+[data-custom] {
+  --p1: var(--accent);
+  --p2: oklch(from var(--accent) l c calc(h + 75));
+  --p3: oklch(from var(--accent) calc(l + .12) c calc(h + 150));
+  --p4: oklch(from var(--accent) calc(l + .08) c calc(h - 110));
+}
+/* per family, --c is one of --p1…--p4, or var(--fg) for the neutral parts */
+[data-custom="biz"] .head  { fill: var(--c); }                      /* one solid block per family, text in --accent-fg */
+[data-custom="biz"] .item  { fill: oklch(from color-mix(in oklch, var(--c) 16%, var(--bg)) l calc(c * 2) h); }
+[data-custom="biz"] .zone  { fill: oklch(from color-mix(in oklch, var(--c) 8%, var(--bg)) l calc(c * 2) h); }
+[data-custom="biz"] text   { fill: color-mix(in oklch, var(--c, var(--fg)) 55%, var(--fg)); }  /* labels in a deep shade of their hue */
+[data-custom] rect { rx: 14px; }
+```
+
+  Fills, not outlines: soft tinted boxes with no stroke, one solid block per family, and a
+  stroke kept for the thing that is different (the request path, an external system). Four
+  hues plus neutral is plenty.
+- The accent still marks the one thing the headline is about; categories use the other hues.
+- Labels never go under the 16px floor. If it won't fit at that size, split it into an
+  overview and a zoom-in on the part that matters, and reuse the overview with that part
+  highlighted.
+- Fill the slot. Draw to its shape (about 1112 × 420 under a one-line headline) and use its
+  height: boxes big enough that their labels read in the overview thumbnail. A small diagram
+  floating at the top of an empty slot reads as unfinished.
+- Leave air: nothing within 24 units of the edge, no label touching a line.
+
+```html
+<!-- in <head> -->
+<style data-deck>
+  [data-custom="scale"] .axis { stroke: color-mix(in oklab, var(--fg) 35%, transparent); stroke-width: 2; }
+  [data-custom="scale"] .tick { fill: var(--fg); }
+  [data-custom="scale"] .pick { fill: var(--accent); }
+  [data-custom="scale"] text { fill: var(--fg); font: 500 20px var(--font-body); }
+  [data-custom="scale"] .pole { fill: var(--muted); font: 500 18px var(--font-mono); text-transform: uppercase; }
+  [data-custom="scale"] .pick-label { fill: var(--accent); font-size: 28px; font-weight: 600; }
+</style>
+
+<!-- on the slide -->
+<section class="slide slide--figure" data-title="Build or buy">
+  <h2 class="h1">Buying the platform is the middle path</h2>
+  <figure data-custom="scale" aria-label="Four options from cheapest to most control">
+    <svg viewBox="0 0 1112 420">
+      <line class="axis" x1="40" y1="220" x2="1072" y2="220"/>
+      <text class="pole" x="40" y="290">Least control</text>
+      <text class="pole" x="1072" y="290" text-anchor="end">Most control</text>
+      <circle class="tick" cx="140" cy="220" r="10"/><text x="140" y="190" text-anchor="middle">Spreadsheets</text>
+      <circle class="tick" cx="400" cy="220" r="10"/><text x="400" y="190" text-anchor="middle">SaaS tool</text>
+      <circle class="pick" cx="680" cy="220" r="18"/><text class="pick-label" x="680" y="180" text-anchor="middle">Platform</text>
+      <circle class="tick" cx="960" cy="220" r="10"/><text x="960" y="190" text-anchor="middle">Build in-house</text>
+    </svg>
+    <figcaption>Options as costed in the September review.</figcaption>
+  </figure>
+</section>
+```
+
+**Icons in a figure.** A flow, a hub or a set of capabilities reads cleaner with one icon per
+node than with words alone. Put each node's icon in a soft rounded tile (a tint of its family's
+hue, `rx` about a quarter of the tile), the icon in a deep shade of the same hue, the label under
+the tile; the step the headline is about gets the solid accent tile with the icon in
+`--accent-fg`. Connect nodes with a light dotted line rather than heavy arrows. The icons come
+from the deck's sprite (`LAYOUTS.md`, Icons), drawn with `<use>` so they take the figure's CSS:
+
+```html
+<g class="t3"><rect class="tile" x="243" y="94" width="112" height="112" rx="28"/>
+  <use class="ic" href="#i-search" x="273" y="124" width="52" height="52"/>
+  <text class="ttl" x="299" y="262">Marketplace</text></g>
+```
+```css
+[data-custom="hops"] .ic { fill: none; stroke: color-mix(in oklch, var(--c) 70%, var(--fg)); stroke-width: 1.75;
+  stroke-linecap: round; stroke-linejoin: round; }
+[data-custom="hops"] .link { stroke: color-mix(in oklch, var(--fg) 22%, transparent); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+```
+
+One icon per node, all from the one set, all the same size; never an icon as decoration
+beside a label that already says it.
+
+### Composed slides with stock parts
+Before drawing anything, see whether the stock attributes already make the slide a picture.
+These need no CSS and work at every tier from `polished` up:
+
+- **A number as a scene:** `slide--number` with `data-scale="xl"`, `data-anchor="bottom-left"`
+  and `data-ground="accent"`; the `.lead` says what it means.
+- **A quote on a ground:** `slide--quote` with `data-ground="ink"` and `data-anchor="left"`,
+  `data-scale="l"` when it is short.
+- **A claim off centre:** `slide--statement` with `data-anchor="top-left"` or `bottom-right`
+  and `data-scale="l"`, so a run of statements doesn't sit in one place.
+- **A screen in context:** `slide--split` or `slide--callout` with `data-frame="browser"` or
+  `"phone"` on the `.media`.
+- **One thing becoming another** (`bespoke`): the same element with `data-morph` on two
+  neighbouring slides: a number that shrinks into the corner of the chart that explains it.
+
 ### `slide--timeline` — 3–5 horizontal steps on a hairline
 ```html
 <div class="stack stack--sm"><p class="eyebrow">…</p><h2 class="h1">…</h2></div>
@@ -426,6 +571,8 @@ degrades to today's rendering when absent):
 - `stats` `.stat` — small glyph before the label (never beside the number)
 - `bullets` `li` — a glyph as the li's first child replaces that item's marker
 - `compare` `.col` — one glyph before the column's `h3`
+
+- a drawn figure (`slide--figure`) — an icon per node, from the same sprite (below)
 
 Nowhere else — title, section, quote, agenda, timeline stay icon-free.
 
@@ -586,7 +733,8 @@ the `<p>`.
 
 ## Custom content — `data-style` and `data-custom`
 
-Only on the user's explicit request (`SKILL.md` §7); this section is the full contract.
+On the user's explicit request, for a figure that is the content, and for the scenes of a
+`bespoke` deck or a `talk`/`keynote` format (`SKILL.md` §7); this section is the full contract.
 Both attributes are namespaces the runtime will never define, which is what makes deck-authored
 CSS safe across runtime updates.
 
@@ -629,7 +777,8 @@ The deck's own CSS and JS live in `<head>`, as one `<style data-deck>` and one
   and a scoped rule has nothing of the runtime's to collide with.
 - Colours come from tokens (`var(--accent)`, `var(--fg)`, `color-mix(…)`) so the slide still
   answers a theme swap — unless the user named a colour, which is theirs to name.
-- No relative `url()` in deck CSS. Images travel as files, so use an `<img>` or inline SVG;
+- No relative `url()` in deck CSS. In an SVG, point arrowheads with the attribute
+  (`marker-end="url(#arrow)"` on the path), not a CSS `marker-end` rule. Images travel as files, so use an `<img>` or inline SVG;
   `standalone.py` refuses the deck otherwise.
 - Script work waits for `DOMContentLoaded`, touches nothing outside its own subtree, and tags
   whatever it generates `data-gen`, so saving the deck does not bake the generated copy in twice.

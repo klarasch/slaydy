@@ -257,19 +257,22 @@
     } else if (kind === "bar") {
       const vs = rows.map(r => chartNum(r[1])), hi = Math.max(0, ...vs.filter(Number.isFinite)) || 1;
       const padL = Math.min(W * .36, Math.max(...rows.map(r => r[0].length)) * lab * .56 + lab), padR = val * 4.5;
-      const band = H / rows.length, bar = Math.min(band * .62, lab * 2.6);
+      // few bars stay a group: thicker bars, gaps half a bar, the group centred
+      const bar = Math.min(H / rows.length * .62, lab * 3.2), band = Math.min(H / rows.length, bar * 1.5);
+      const top = (H - band * rows.length) / 2;
       rows.forEach((r, i) => {
-        const cy = band * i + band / 2, w = Math.max(2, (W - padL - padR) * (vs[i] || 0) / hi), on = !key || key === i + 1;
+        const cy = top + band * i + band / 2, w = Math.max(2, (W - padL - padR) * (vs[i] || 0) / hi), on = !key || key === i + 1;
         el("text", { x: padL - lab * .7, y: cy, class: "chart__cat", "text-anchor": "end", "dominant-baseline": "middle" }, r[0]);
         el("rect", { x: padL, y: cy - bar / 2, width: w, height: bar, rx: Math.min(6, bar / 4), class: "chart__bar" + (on ? " is-key" : "") });
         el("text", { x: padL + w + lab * .6, y: cy, class: "chart__val" + (on ? " is-key" : ""), "dominant-baseline": "middle" }, label(vs[i], r[1]));
       });
     } else {
       const vs = rows.map(r => chartNum(r[1])), hi = Math.max(0, ...vs.filter(Number.isFinite)) || 1;
-      const padB = lab * 2.2, padT = val * 1.8, band = W / rows.length, bar = Math.min(band * .64, 160);
-      el("line", { x1: 0, x2: W, y1: H - padB, y2: H - padB, class: "chart__base" });
+      const padB = lab * 2.2, padT = val * 1.8, bar = Math.min(W / rows.length * .64, 160), band = Math.min(W / rows.length, bar * 1.6);
+      const left = (W - band * rows.length) / 2;
+      el("line", { x1: left, x2: W - left, y1: H - padB, y2: H - padB, class: "chart__base" });
       rows.forEach((r, i) => {
-        const cx = band * i + band / 2, h = Math.max(2, (H - padB - padT) * (vs[i] || 0) / hi), on = !key || key === i + 1;
+        const cx = left + band * i + band / 2, h = Math.max(2, (H - padB - padT) * (vs[i] || 0) / hi), on = !key || key === i + 1;
         el("rect", { x: cx - bar / 2, y: H - padB - h, width: bar, height: h, rx: Math.min(8, bar / 6), class: "chart__bar" + (on ? " is-key" : "") });
         el("text", { x: cx, y: H - padB - h - val * .5, class: "chart__val" + (on ? " is-key" : ""), "text-anchor": "middle" }, label(vs[i], r[1]));
         el("text", { x: cx, y: H - lab * .4, class: "chart__cat", "text-anchor": "middle" }, r[0]);

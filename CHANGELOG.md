@@ -68,6 +68,61 @@ Nothing breaks if you do nothing.
 **Forks:** nothing. The rule is in `runtime.css`; a fork that overrides these layouts' margins can
 delete the override.
 
+### Charts with few bars stay together; icons in figures
+**runtime, docs, fix, feature**
+- A `bar` or `column` chart with few rows no longer spreads its bars over the whole height or
+  width: bars are a little thicker, the gap is at most half a bar, and the group is centred.
+- `LAYOUTS.md`: drawn figures may carry an icon per node from the deck's sprite, in soft tinted
+  tiles ("Icons in a figure"); the Icons section lists figures as a place for glyphs.
+
+**Forks:** nothing.
+
+### The lint catches a typed middle dot anywhere on a slide
+**fix**
+- `standalone.py` used to look for typed separators only in `.meta`, eyebrows, chips and
+  captions. A `·`, `•`, `∙` or `‧` now fails the lint anywhere a slide shows text: headlines,
+  body, labels inside a drawn SVG, `data-title`, `aria-label` and `alt`. Code (`pre`, `code`),
+  speaker notes and the user's stickers are exempt.
+
+**Forks:** check. A fork's own layouts or brand rules that put a typed dot on slides will now
+fail the lint; render the divider with `data-sep` instead.
+
+### Decks are planned as an outline and composed, not listed
+**docs, feature**
+- The brief round (`SKILL.md` §2) now proposes the structure first: an outline of 3–6 sections,
+  one line per slide with its point and treatment (a layout, a figure, a chart or a scene), and
+  the slide count. Then two to four decisions with defaults (use, look, tier, at most one
+  content question), asked through the host's question tool (`AskUserQuestion` in Claude Code)
+  and in prose only where there is none. Skipped on "just go"; the outline then goes in the
+  hand-off.
+- `SKILL.md` §3, "Compose, don't list": a table from what the content is (a process, a
+  comparison, a number, a quote, a roadmap) to its treatment at each tier, and rough targets:
+  bullets at most one content slide in six, no two neighbouring slides with the same
+  composition, a picture in every section. Tiers now say what each composes: `template` stock
+  layouts used varied, `polished` adds drawn figures, keyed charts, scale, anchor and grounds,
+  `bespoke` adds scenes and motion.
+- `use=both` means the main points read from the back of the room and the deck can be followed
+  alone: a headline that states the point and a short supporting line per slide, no paragraphs,
+  no separate reading view.
+- `SKILL.md` §6 adds a critique pass for `polished` and `bespoke`: a headless contact sheet of
+  the overview grid plus `slaydy.audit()`, six questions per slide, two revision rounds at most.
+- `SKILL.md` §7: figures from `polished` up without being asked; the `bespoke` tier is the
+  request for scenes. `LAYOUTS.md` adds "Figure patterns" (what to draw for a process, a scale,
+  a 2×2, a roadmap, an architecture, with a worked example) and "Composed slides with stock
+  parts". No runtime change.
+- Figures may be dense and coloured when a corporate deck needs it (an architecture, a business
+  in its buckets): group first, one colour per category (`LAYOUTS.md`, "Dense figures and
+  colour"). Hues are turned from the accent in oklch at its own lightness and chroma, tints get
+  their chroma boosted so they stay colours on light and dark grounds, and boxes are fills
+  without strokes; labels take a deep shade of their hue.
+- Smaller fixes found by test decks: a pace for review meetings where the room talks (about 15
+  slides for 25 minutes), `xl` on `number` holds about four characters, the contact-sheet recipe
+  picks its own port, and blank-slide scene text is placed with `position: absolute`
+  (`formats/keynote.md` §4).
+
+**Forks:** check. A fork whose `SKILL.fork.md` or brand `.md` tells Claude how to brief, or
+prefers bullet layouts, should re-read it against the new §2 and §3; nothing else to do.
+
 ### Grounds are theme tokens, so dark decks aren't inverted
 **runtime, docs, feature**
 - `--accent-ground` / `--accent-ground-fg` set the accent as a fill (section dividers,
