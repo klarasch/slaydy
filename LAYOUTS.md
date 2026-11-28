@@ -313,7 +313,10 @@ How to draw one:
 
 - An inline `<svg>` inside `<figure data-custom="name">`, with `viewBox="0 0 1112 420"`. The
   figure renders 1112 wide, so one unit is one canvas pixel and a font size in the CSS is the
-  size on the slide.
+  size on the slide, as long as the viewBox fits the slot's height. A taller viewBox (or a
+  two-line headline, or a `<figcaption>`, above a 420-high one) makes the figure fit by height
+  and scales every label down with it: keep to about 400 high with a caption, 360 under a
+  two-line headline.
 - Classes on the shapes, and one `<style data-deck>` in `<head>` scoping every rule under
   `[data-custom="name"]`. Colours from tokens only (`var(--accent)`, `var(--fg)`, `var(--muted)`,
   `var(--surface)`, `color-mix(…)`), so the figure follows a theme swap and the `T` key.
@@ -731,7 +734,8 @@ The deck's own CSS and JS live in `<head>`, as one `<style data-deck>` and one
   and a scoped rule has nothing of the runtime's to collide with.
 - Colours come from tokens (`var(--accent)`, `var(--fg)`, `color-mix(…)`) so the slide still
   answers a theme swap — unless the user named a colour, which is theirs to name.
-- No relative `url()` in deck CSS. Images travel as files, so use an `<img>` or inline SVG;
+- No relative `url()` in deck CSS. In an SVG, point arrowheads with the attribute
+  (`marker-end="url(#arrow)"` on the path), not a CSS `marker-end` rule. Images travel as files, so use an `<img>` or inline SVG;
   `standalone.py` refuses the deck otherwise.
 - Script work waits for `DOMContentLoaded`, touches nothing outside its own subtree, and tags
   whatever it generates `data-gen`, so saving the deck does not bake the generated copy in twice.

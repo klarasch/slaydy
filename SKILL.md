@@ -261,7 +261,7 @@ Rough targets, checked on the outline and again in the critique (§6):
   same scale and anchor is the same composition; change one of them, or the layout. A
   `data-continue` chain is one composition on purpose and counts once.
 - **No layout carries more than a quarter of the content slides, or three, whichever is more**
-  (in a `talk` or `keynote`, `statement` may). Five timelines in sixteen slides is a template
+  (in a `talk` or `keynote`, `statement` may). Each drawn figure counts as its own layout. Five timelines in sixteen slides is a template
   with one layout.
 - **Every section has at least one slide that is a picture** (a chart, a figure, a `number`,
   a `quote`, a timeline, an image) rather than words under a headline.
@@ -572,9 +572,10 @@ cat > _sheet.html <<'EOF'
 }, 800)</script>
 EOF
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"   # Linux: google-chrome or chromium
-"$CHROME" --headless --hide-scrollbars --window-size=1600,$H --virtual-time-budget=6000 \
+PROFILE=$(mktemp -d)   # its own profile, so a Chrome that is already open can't hang it
+"$CHROME" --user-data-dir="$PROFILE" --headless --hide-scrollbars --window-size=1600,$H --virtual-time-budget=6000 \
   --screenshot=$OUT http://localhost:$PORT/_sheet.html 2>/dev/null
-"$CHROME" --headless --virtual-time-budget=6000 --dump-dom http://localhost:$PORT/_sheet.html 2>/dev/null \
+"$CHROME" --user-data-dir="$PROFILE" --headless --virtual-time-budget=6000 --dump-dom http://localhost:$PORT/_sheet.html 2>/dev/null \
   | grep -o '<pre id="audit">.*</pre>'
 rm _sheet.html; kill $SRV
 ```
