@@ -15,6 +15,7 @@ Usage:  python3 standalone.py path/to/deck.html [out.html]
         python3 standalone.py --lint path/to/deck.html
         python3 standalone.py --no-lint path/to/deck.html [out.html]
         python3 standalone.py --explode path/to/standalone.html [out.html]
+        python3 standalone.py --artifact path/to/deck.html [out.html]
 
 Build writes one file next to the deck, named after the deck's <title> (or
 to out.html): slide markup stays at the top of the file, hand-editable; the
@@ -30,6 +31,13 @@ written either way. --lint does only that, and exits 1 when anything needs
 fixing. --no-lint builds without it. A fork tells the lint about its own
 markup in a lint.json beside this script (see lint_config below).
 
+--artifact builds the deck as above, then reshapes it for publishing as a Claude
+artifact (SKILL.md §10): the host wraps a page in its own <html>/<head>/<body>, so
+the deck's head items move into <body> between <!--slaydy-head--> markers and its
+<html>/<body> attributes ride in <script id="slaydy-shell">, which the runtime
+applies at boot. The runtime's Save button republishes the page in this same
+shape; --explode reads it back (the shell is undone first).
+
 Explode is the inverse, for revising a deck when only the standalone file
 exists: inlined images come out as files in images/ (byte-identical files
 already there are reused, so a round trip restores original names), the
@@ -37,7 +45,7 @@ bundled stylesheet and runtime come out as bundle.css / bundle.js, and the
 result (deck-work.html by default) is a small, grep-able markup file that
 build accepts straight back. Base64 never passes through a revision.
 """
-import base64, hashlib, importlib.util, json, math, mimetypes, re, sys
+import base64, hashlib, html as html_lib, importlib.util, json, math, mimetypes, re, sys
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote_to_bytes
@@ -797,7 +805,59 @@ def store_asset(imgdir: Path, uri: str) -> str:
     return f"images/{name}"
 
 
+SHELL_RE = re.compile(r'<script type="application/json" id="slaydy-shell">([\s\S]*?)</script>\n?')
+HEAD_OPEN, HEAD_CLOSE = "<!--slaydy-head-->", "<!--/slaydy-head-->"
+
+
+def _attrs(s: str) -> dict:
+    return {m.group(1): html_lib.unescape(m.group(2) or m.group(3) or "")
+            for m in re.finditer(r'([\w:-]+)(?:="([^"]*)"|=\'([^\']*)\')?', s)}
+
+
+def to_artifact(html: str) -> str:
+    """A standalone deck → the content of an artifact page (no <html>/<head>/<body>)."""
+    m = re.search(r"<html([^>]*)>\s*<head>([\s\S]*?)</head>\s*<body([^>]*)>([\s\S]*)</body>\s*</html>", html)
+    if not m:
+        sys.exit("--artifact: can't find <html><head><body> in the built deck")
+    hattrs, head, battrs, body = m.groups()
+    title = re.search(r"<title>([\s\S]*?)</title>", head)
+    head = re.sub(r"<title>[\s\S]*?</title>\s*", "", head)
+    head = re.sub(r'<meta\s+charset=[^>]*>\s*', "", head)
+    head = re.sub(r'<meta\s+name="viewport"[^>]*>\s*', "", head)
+    keep = {k: v for k, v in _attrs(hattrs).items() if k in ("lang", "data-standalone", "data-view-only")}
+    shell = json.dumps({"html": keep, "body": _attrs(battrs)}, ensure_ascii=False).replace("<", "\\u003c")
+    return (f"<title>{title.group(1) if title else 'Deck'}</title>\n"
+            f'<script type="application/json" id="slaydy-shell">{shell}</script>\n'
+            f"{HEAD_OPEN}\n{head.strip()}\n{HEAD_CLOSE}\n{body.strip()}\n")
+
+
+def from_artifact(html: str) -> str:
+    """The inverse: an artifact page (as published, or as read back from the host) → a standalone."""
+    content = html                                  # a bare content file works too
+    if html.lstrip()[:9].lower() == "<!doctype":     # the host's skeleton: head ends at the FIRST <body>
+        content = re.sub(r"^[\s\S]*?<body[^>]*>", "", html, count=1)
+        content = re.sub(r"</body>\s*</html>\s*$", "", content)
+    sm = SHELL_RE.search(content)
+    if not sm:
+        sys.exit("no slaydy-shell found — is this an artifact page built with --artifact?")
+    shell = json.loads(sm.group(1))
+    content = SHELL_RE.sub("", content, count=1)
+    tm = re.search(r"<title>([\s\S]*?)</title>\s*", content)
+    title = tm.group(0).strip() if tm else "<title>Deck</title>"
+    content = content.replace(tm.group(0), "", 1) if tm else content
+    hm = re.search(re.escape(HEAD_OPEN) + r"([\s\S]*?)" + re.escape(HEAD_CLOSE) + r"\s*", content)
+    head = hm.group(1).strip() if hm else ""
+    content = content.replace(hm.group(0), "", 1) if hm else content
+    fmt = lambda d: "".join(f' {k}="{html_lib.escape(v)}"' if v != "" else f" {k}" for k, v in d.items())
+    return ("<!doctype html>\n<html" + fmt(shell.get("html", {})) + ">\n<head>\n<meta charset=\"utf-8\">\n"
+            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f"{title}\n{head}\n</head>\n<body{fmt({k: v for k, v in shell.get('body', {}).items() if k != 'class' or v})}>\n"
+            f"{content.strip()}\n</body>\n</html>\n")
+
+
 def explode(src: Path, html: str, out: Path) -> None:
+    if 'id="slaydy-shell"' in html:
+        html = from_artifact(html)
     folder = src.parent
     # the appended bundle: one <style> ending in the visibility marker, then
     # any embedded theme blocks (<style data-theme>, added when the deck
@@ -845,7 +905,7 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     no_lint = "--no-lint" in args
     args = [a for a in args if a != "--no-lint"]
-    mode = args[0][2:] if args and args[0] in ("--explode", "--lint") else "build"
+    mode = args[0][2:] if args and args[0] in ("--explode", "--lint", "--artifact") else "build"
     if mode != "build":
         args = args[1:]
     if not args or len(args) > 2 or any(a.startswith("-") for a in args):
@@ -862,10 +922,14 @@ if __name__ == "__main__":
     if mode == "explode":
         explode(src, html, Path(args[1]) if len(args) > 1 else src.with_name("deck-work.html"))
     else:
-        out = Path(args[1]) if len(args) > 1 else src.with_name(deck_title(html) + ".html")
+        art = mode == "artifact"
+        out = Path(args[1]) if len(args) > 1 else src.with_name(deck_title(html) + (" (artifact)" if art else "") + ".html")
         if out.resolve() == src.resolve():
             sys.exit("output would overwrite the input — pass a different out.html")
         build(src, out)
+        if art:
+            out.write_text(to_artifact(out.read_text(encoding="utf-8")), encoding="utf-8")
+            print(f"{out}  → artifact page: publish it with capabilities {{artifact: {{}}, downloads: true}}")
         try:                                   # advice only: a lint bug must never fail a build
             no_lint or run_lint(html, src)
         except Exception as e:
