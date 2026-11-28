@@ -102,8 +102,7 @@ is upstream's generic one and registers as "slaydy".
 
 ## Layer 1 — brand tokens (covers most needs)
 
-`themes/<yours>-light.css` and `-dark.css` restyle every layout at once through nine variables
-plus `@font-face`, once per ground; every deck carries both and `T` flips them.
+`themes/<yours>.css` restyles every layout at once through nine variables plus `@font-face`.
 Colors, typefaces, corner radius, the gradient wash (`--wash-opacity: 0` for corporate).
 See `BRANDING.md`. This is the right tool for "make it look like us".
 
@@ -259,8 +258,6 @@ came to implement an asset-baking hook locally after upstream had already shippe
 | `themes/<brand>.md` | the brand's voice and behaviour rules, read before every slide | markdown, Layer 1 |
 | `themes/default` | which theme, or which surface, to use without asking | one line |
 | `custom.css` `custom.js` `custom/` | CSS after the theme, JS after the runtime, assets alongside | files, Layer 3 |
-| `--accent-ground` `--ink-ground` `--ink-ground-accent` `--cover-shape` | the two grounds of `data-ground`, emphasis on the ink one, the colour of the `data-cover` shapes | CSS tokens, `BRANDING.md` §1 |
-| `--deck-accent` `--deck-pop` | a deck's own two colours, read by the stock themes in both modes; set in `<style data-deck>` on `:root` | CSS tokens, `SKILL.md` §4 |
 | `--slide-bg` `--section-fg` | a slide's ground; the divider's text colour when its fill isn't the accent | CSS tokens |
 | `--wash-base` `--wash-opacity` | what the gradient wash flattens against in print; `0` turns it off | CSS tokens |
 | `--deck-pad` | windowed inset around the deck, `1` for edge-to-edge | CSS token |

@@ -311,114 +311,47 @@ changes; never name or describe the file that makes it possible.
 
 ---
 
-## 4. Look and brand
+## 4. Brand selection
 
 List `themes/*.css` in this skill's folder.
 
-- **Exactly one pair** (`x-light.css` and `x-dark.css`, or one file and nothing else) → use it,
-  say nothing about it.
+- **Exactly one** → use it, say nothing about it.
 - **Several** → use the name in `themes/default` (a one-line text file) if it exists. Otherwise
   the choice is the user's: **ask, in the same message as the brief questions — never pick
   silently**, even when everything else was inferable.
 
 Set `<link rel="stylesheet" href="themes/<name>.css" id="theme">`.
 
-**Light and dark, always.** A deck is shown in rooms you have not seen, so every deck ships its
-look on both grounds and `T` flips them: `<body data-themes="<look>-light <look>-dark">`, both
-files copied. The link names the one it opens on: dark for a keynote on a dark stage or when
-the user asks for dark, light otherwise, without asking. A brand that ships only one surface is
-the one exception; say once in the hand-off that it has no dark (or light) version.
+**The stock pair.** Upstream slaydy ships one neutral look on two grounds, `base-light` (the
+default) and `base-dark`, and no brand. Use `base-dark` when the user asks for dark, or for a
+keynote on a dark stage; otherwise `base-light`, without asking. Set
+`<body data-themes="base-light base-dark">` so `T` flips it. In the stock look the cover takes
+`data-ground="ink"` (near-black on light, deep cobalt on dark) and section dividers take the
+accent: the deck opens with contrast and its acts read at a glance.
 
-### The look, on a stock install
+**Look, on a stock install only.** With no brand installed, the look is one more brief question,
+asked in the same message, default "stock":
 
-With no brand installed (only `base-light` and `base-dark` in `themes/`), the look is one of the
-brief's decisions, asked in the same message, default **stock**. Every answer ends as a light
-and dark pair:
+- **stock** — the pair above.
+- **show me options** — write three looks as theme files in the deck folder
+  (`themes/look-1.css` … `look-3.css`), each a copy of `base-light.css` or `base-dark.css` with
+  only the tokens changed: accent, ground, heading face (fonts the skeleton loads), and the
+  optional shape and type tokens (`BRANDING.md` §1). Make them genuinely different (a quiet
+  one, a bold one, an editorial one), list them in `data-themes`, link the first, and say in
+  the hand-off that `T` flips between them. On the next pass, keep the one they chose and drop
+  the others.
+- **my references** — a site, a screenshot, a PDF: take the tokens from it as `BRANDING.md` §8
+  extracts them, into `themes/<name>.css` in the deck folder only.
 
-- **stock** — `base-light` and `base-dark`: Geist, an electric ultramarine for emphasis and
-  fills, a signal orange that takes over emphasis on dark grounds and draws the cover shapes.
-- **show me options** — write three looks into the deck folder, each a pair of token-only
-  copies of `base-light.css` and `base-dark.css`: `themes/look-1-light.css`,
-  `themes/look-1-dark.css`, … `look-3-dark.css`. Change the accent and pop colours, the grounds,
-  the heading face (fonts the skeleton loads) and the shape and type tokens (`BRANDING.md` §1),
-  and make the three genuinely different (a quiet one, a loud one, an editorial one). List all
-  six in `data-themes`, in pairs, link `look-1-light`, and say in the hand-off that `T` steps
-  through them, each look in light then dark. On the next pass, when the user names one, keep
-  its pair, rename it to `themes/look-light.css` and `look-dark.css`, delete the other four and
-  set `data-themes` to the pair.
-- **from my references** — a URL, screenshots, a brand PDF or an example deck: take the tokens
-  from it as `BRANDING.md` §8 extracts them, into `themes/<name>-light.css` and
-  `<name>-dark.css` in the deck folder only. A reference that only shows one ground still gets
-  both; derive the other as §1 of `BRANDING.md` says.
-- **my brand** — the user already has a fork or a brand skill. On a machine, copy the pair from
-  the fork's `themes/` (ask for the path once, in the brief) and read its `.md` voice file as
-  below. In chat, the brand is a separate skill: say so and stop; that skill makes the deck.
-
-These theme files are the one CSS you write unasked, and they hold tokens only. Check every pair
-with `slaydy.audit()` in both themes (load, run it, press `T`, run it again): no text row under
-4.5:1, on the plain ground, the accent fill and the ink ground alike. Emphasis on a dark ground
-is a second saturated hue, never a lightened tint of the light accent: a washed-out lavender
-or baby blue is the failure this rule exists for.
-
-### Every deck gets a designed opening
-
-Whatever the look, the cover, the dividers and the close are where a deck shows it was made for
-this occasion. Decide them per deck, from the content, and vary them between decks.
-
-- **The cover** takes a ground and a composition. `data-ground="ink"` or `"accent"`, or none,
-  and `data-cover` on the `slide--title`:
-
-  | `data-cover` | draws | pick it when |
-  |---|---|---|
-  | `field` | a solid block down the right third | the title is long, the tone sober (a board pack, a review) |
-  | `disc` | a large circle off the top-right corner | the tone is warm or confident; the default when nothing else fits |
-  | `ring` | the same circle as a heavy outline | lighter than the disc: a lecture, a workshop |
-  | `mark` | the slide's `<p class="index">` set huge, top right | the deck has a number or a short word to own: `Q3`, `2027`, `v2`, `01` |
-  | `split` | the slide's `.media` or `<figure>` fills the right half | there is a real picture of the subject (never a stock filler) |
-
-  `mark` needs `<p class="index">Q3</p>` as the slide's first child; `split` needs a
-  `<figure class="media">` (an empty slot is fine, the user fills it). The text stays at the
-  bottom left; leave `data-anchor` off, or keep it on the left or the bottom row.
-- **Dividers** keep the accent fill. Give them all one composition, so they read as a set:
-  `data-cover="mark"` sets each section number huge, `disc` or `field` adds the shape. Or put
-  them on `data-ground="ink"` with the same composition as the cover. Never a different one on
-  each divider.
-- **The close** (`slide--end`) may echo the cover's composition. Shapes move to the bottom-right
-  corner on its centred text by themselves.
-- **A deck accent.** In the stock look and in look themes copied from it, the colour comes from
-  two tokens a deck may set for itself, so it can wear its subject's colour (a client's, a
-  season's, a product's) in both modes at once:
-
-  ```html
-  <style data-deck>
-    :root { --deck-accent: #0b7a53; --deck-pop: #ffb000; }
-  </style>
-  ```
-
-  `--deck-accent` is emphasis on light and every fill in both modes: it must hold 4.5:1 against
-  white. `--deck-pop` is emphasis on dark and ink grounds and the cover shapes: it must hold
-  4.5:1 against `#0b0c16`. Two saturated colours, never a pastel. Run the audit in both themes
-  after setting them. A brand theme does not read these tokens; on a brand install, leave the
-  colour to the brand.
-
-None of this needs CSS beyond those two tokens. The compositions are attributes; a cover that
-wants something they do not draw is custom content under §7, not a reason to restyle a layout.
-
-### Keeping a look
-
-After the hand-off of a deck made on a stock install with a look that is not stock (an option
-the user picked, or one from their references), **offer once**, in one line: "Want this look
-for every deck? I can save it as your own slaydy." Never ask twice, never on a brand install.
-
-On a yes, it is a brand setup (§8) with the deck's theme pair as its only input: a personal fork
-holding just `themes/<name>-light.css`, `<name>-dark.css` and `themes/default`, made as
-`BRANDING.md` "A personal look" describes. On a machine that is a fork folder beside this one;
-in chat it is a skill zip the user uploads. No voice file, logo or layouts unless they ask.
+These theme files are the one CSS you write unasked, and they hold tokens only. When the user
+likes a look, offer to make it theirs for every deck: that is a brand setup (§8), with the
+theme file as its input.
 
 **Brand and surface.** A brand may ship more than one surface of itself — `acme-dark.css` and
-`acme-light.css`: same brand, different ground. `themes/default` may name a surface
-(`acme-dark`), which is the one the deck opens on, or just the brand (`acme`), which opens on
-light. Either way both surfaces go in `data-themes`.
+`acme-light.css`: same brand, different ground. `themes/default` may then name a surface
+(`acme-dark`) or just the brand (`acme`). If it names the brand, or is absent, and several
+`acme-*.css` exist, the surface is a brief question like the others — ask it in the same
+message, never pick silently — unless the standing orders at the top of this file decide it.
 
 **The brand's own rules.** Read `themes/<name>.md` for the chosen stylesheet **and**
 `themes/<prefix>.md` for every hyphen-prefix of its name (`acme-dark` → `acme-dark.md` and
@@ -427,11 +360,12 @@ headlines are written, mandatory slides, layouts to prefer or avoid — and any 
 asks for: what to copy, what to ask first, what never to do. It overrides your defaults. Read
 it before writing a slide, every time, not after the user complains.
 
-`data-themes` lists the surfaces of the deck's own look and nothing else. A brand-locked install
-never lists another brand's or the stock theme, so the deck cannot be reskinned away from the
-brand mid-talk. A demo or personal setup may list more looks on purpose.
+Include `<body data-themes="a b c">` **only** on demo and personal setups where several themes
+are deliberately on offer, or a brand ships several surfaces of itself. A brand-locked install
+with one surface omits the attribute entirely, so the deck cannot be reskinned away from the brand
+mid-talk.
 
-**Mixed surfaces.** When `data-themes` lists surfaces of one look, a slide can take another with
+**Mixed surfaces.** When `data-themes` lists surfaces of one brand, a slide can take another with
 `<section data-theme="acme-light">`. Use it to give the deck rhythm, on a pattern the audience can
 feel (every divider, every demo), and only when the brand's own file doesn't forbid it.
 
@@ -566,7 +500,7 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
   no `style=`. The exceptions, all narrow: `left`/`top` percentages on a callout `.pin` (see
   `LAYOUTS.md`), custom content the user explicitly asked for, under the contract in §7, and
   the scenes a `talk` or `keynote` format file allows, diagrams that are the content (§7), and
-  the look themes and the two deck colour tokens of §4.
+  the look themes of §4.
 - Never write a rule that targets a runtime class, even when the user asks for the look. Put a
   `data-style` or `data-custom` hook on the element and scope the rule to that (§7):
   `[data-style="orbit"] .display` is fine, a bare `.display` is not. A deck that

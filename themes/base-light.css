@@ -1,50 +1,34 @@
-/* theme: base-light — slaydy's stock look on a light ground. White ground, blue-black ink,
-   an electric ultramarine for emphasis and fills, a signal orange for shapes and ink grounds.
-   Geist throughout. base-dark is the same look for a dark room; a deck ships both and T flips.
-
-   Two deck tokens carry the colour, and both stock themes read them, so a deck can recolour
-   itself in both modes at once from <style data-deck> (SKILL.md §4):
-     --deck-accent  a saturated colour that holds 4.5:1 against white. Emphasis on light,
-                    every fill (dividers, accent slides, the accent cell) in both modes.
-     --deck-pop     a saturated colour that holds 4.5:1 against near-black. Emphasis on dark
-                    and on ink grounds, and the cover shapes. Never a lightened --deck-accent. */
+/* theme: base-light — slaydy's neutral starter. White ground, near-black ink, one cobalt accent,
+   Geist throughout. Meant to be used as is, or restyled: change the accent and the type first. */
 :root {
-  --app-bg: #e6e6ec;
+  --app-bg: #e8e8eb;
   --bg: #ffffff;
-  --fg: #0b0c16;
-  --muted: rgba(11, 12, 22, 0.64);
-  --faint: rgba(11, 12, 22, 0.12);
-  --surface: #f2f2f6;
+  --fg: #0e0f12;
+  --muted: rgba(14, 15, 18, 0.62);
+  --faint: rgba(14, 15, 18, 0.12);
+  --surface: #f3f3f5;
 
-  --accent: var(--deck-accent, #3b2bff);
-  /* the pop deepened until it reads as text: code literals and strings */
-  --accent-2: color-mix(in oklab, var(--deck-pop, #ff6a1a) 72%, #000);
+  --accent: #2b4dff;
+  --accent-2: #7a5cff;
   --accent-fg: #ffffff;
 
   --wash-opacity: 0;
-  --code-com: var(--muted);   /* comments at full muted strength, so they hold 4.5:1 */
-  --deck-shadow: 0 30px 80px -40px rgba(11, 12, 22, 0.35);
+  --deck-shadow: 0 30px 80px -40px rgba(14, 15, 18, 0.35);
 
   --font-display: "Geist", "Inter", system-ui, sans-serif;
   --font-body: "Geist", "Inter", system-ui, sans-serif;
   --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
   --font-label: var(--font-body);
 
-  /* labels in sentence case, not tracked mono capitals, in the accent */
+  /* labels in sentence case, not tracked mono capitals */
   --eyebrow-case: none;
   --eyebrow-tracking: 0;
-  --eyebrow-color: var(--accent);
+  --eyebrow-color: var(--muted);
 
   --chrome-tracking: .01em;
-  /* fills: the accent itself, under white */
-  --accent-ground: var(--deck-accent, #3b2bff);
+  /* fills and the contrast ground: the same saturated cobalt in light and dark */
+  --accent-ground: #2b4dff;
   --accent-ground-fg: #ffffff;
-  /* the contrast ground: blue-black, with the pop colour for emphasis on it */
-  --ink-ground: color-mix(in oklab, var(--deck-accent, #3b2bff) 14%, #05060c);
-  --ink-ground-fg: #ffffff;
-  --ink-ground-accent: var(--deck-pop, #ff6a1a);
-  /* cover and divider shapes (data-cover) */
-  --cover-shape: var(--deck-pop, #ff6a1a);
 
   --card-border: 1px solid transparent;
   --card-radius: 20px;
