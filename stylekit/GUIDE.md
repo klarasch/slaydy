@@ -71,20 +71,29 @@ deck's font link.
 
 ## Extra touches
 
-A touch is one idea beyond the style, made for this deck and used on a pattern the audience can
-feel (the cover and every divider, or every key figure), never on every slide. Suggest one or two
-when the content invites it, in the brief's look question, or take the one the user imagines;
-"none" is always fine and often best. Build it from what slaydy has first (layouts, grounds,
-`data-scale`, `slide--full`, transitions); when it needs more, it is custom content under a
-`data-style` hook (`LAYOUTS.md`, "Custom content"), colours from tokens. A starter list:
+A touch is one visual idea beyond the style, made for this deck: a background, a way of
+accenting, a shape, a rhythm. It is not a content treatment (a photo, a screenshot, a chart is
+content, and the layouts carry it). Use it on a pattern the audience can feel (the cover and every
+divider, or every key figure), never on every slide. Suggest one when the content invites it, in
+the look question's "Made for this deck" line, or take the one the user imagines; "none" is
+always fine and often best.
 
-- **Bespoke illustration:** one drawn motif from the topic (a route, a shape, a product outline),
-  in the style's line and colour, reused on the cover and dividers. Never clip-art, never generic.
-- **Photo-led dividers,** when the user has real pictures: each divider a full-bleed photograph.
-- **The key figure as a scene:** the one number that matters at poster size, on a ground.
-- **A recurring motif** that changes across the dividers: a progress mark, an act number growing.
-- **Annotated screenshots:** the product with numbered callouts, as the deck's visual thread.
-- **A typographic cover:** the title set as a composition across the whole slide.
+Build it as custom content under a `data-style` hook (`LAYOUTS.md`, "Custom content"), colours
+from tokens so `T` still flips it, and opaque in print: a translucent or gradient background
+seams in PDF viewers (`BRANDING.md` §1b), so give it a flat print fallback. A starter list:
+
+- **Bespoke illustration:** one drawn motif from the topic (a route, an orbit, a product's
+  outline) in the style's line and colour, on the cover and the dividers. Never clip-art.
+- **A background idea:** a single oversized letter, numeral or shape cropped by the slide edge;
+  a fine grid or ruled paper on the dividers; a field split diagonally.
+- **An accent style:** how emphasis looks across the deck, beyond the style's own: words outlined
+  instead of filled, a hand-drawn underline or circle, a marker stroke, a box around a figure.
+- **A recurring shape that moves:** one circle, bar or bracket that sits in a new place on each
+  divider, so the deck has a visible thread.
+- **A colour progression:** each section its own field colour from one family, so the room
+  knows where it is.
+- **A typographic gesture:** the cover's title set as a composition, figures in outline type,
+  one word enormous and cropped.
 - **One kinetic moment,** at `bespoke` only: a morph or a word-by-word build on the claim that
   matters.
 
