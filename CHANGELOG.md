@@ -17,6 +17,44 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-11-28 (serve branch)
+
+### `serve.py`: run a deck from localhost, Save writes `deck.html`
+**runtime, docs, feature**
+- New `serve.py` serves a deck folder on 127.0.0.1 and flags the page. With the flag the runtime's
+  Save (⌘S, D, the toolbar button, now a save icon) rewrites `deck.html` in place and uploads
+  pasted images to `images/`. The page reloads when `deck.html` changes on disk and keeps the
+  slide and edit mode; a save made after `deck.html` changed elsewhere is refused (409) and
+  downloaded as a copy instead. Without the flag nothing changes.
+- First save normalises `deck.html`'s formatting (attribute quoting, closing tags); later saves diff
+  cleanly. A serialized deck no longer carries an empty `class=""` on `<body>`.
+- Export has "Download copy" when serving from `serve.py` or in an artifact, so a saved deck can
+  be downloaded straight from the page without asking Claude to rebuild.
+- In an artifact, unsaved edits autosave: 20 seconds after the last edit, on leaving edit mode,
+  and when the page is hidden; at most once a minute, since each publish is a version and
+  reloads the page. `serve.py` saves stay explicit.
+- `SKILL.md` §3: hand-off by surface (Claude Code, artifact, plain file), messaging in Claude Code,
+  and a step-by-step for versioning with git.
+
+**Forks:** check — `serve.py` is upstream-owned (`take-update.sh` now refreshes it). A fork whose
+`SKILL.md` hand-off text predates this gets the new text with the update; nothing to port.
+
+## 2026-11-28 (artifact branch)
+
+### Save a deck into a Claude artifact (experimental)
+**runtime, docs, feature**
+- Opened as a Claude artifact, the runtime's Save (⌘S, D, the toolbar button) publishes the deck as
+  the next version of the artifact through the host's `artifact` capability, then restores the
+  slide and edit mode after the reload. Download copy goes through the `downloads` capability there.
+  Outside an artifact nothing changes.
+- `standalone.py --artifact` builds the page in the shape a host accepts: head items move into
+  `<body>` between `<!--slaydy-head-->` markers, `<html>`/`<body>` attributes into
+  `<script id="slaydy-shell">`, which the runtime applies at boot. `--explode` reads that shape back.
+- `SKILL.md` §3 (publish) and §5 (revise from the artifact's latest version).
+
+**Forks:** check — a fork that overrides `renderToolbar` or the Save handlers should look at
+`saveDeck()`; otherwise nothing.
+
 ## 2026-11-28
 
 ### The brief's look decisions: made for this deck, and a signature touch

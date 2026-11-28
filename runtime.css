@@ -1474,6 +1474,7 @@ html:fullscreen body.is-idle { cursor: none; }
 .tb-btn:hover { background: rgba(255, 255, 255, .08); color: #fff; }
 .tb-btn.is-on { background: rgba(255, 255, 255, .1); color: #fff; }
 .tb-btn.is-disabled { opacity: .35; pointer-events: none; }
+.tb-btn.is-unavailable { opacity: .45; }   /* looks off but still takes hover (tooltip) and click (toast) */
 .tb-btn.primary { background: var(--accent); color: var(--accent-fg); }
 .tb-btn.primary .icon { stroke: var(--accent-fg); }
 /* unsaved changes: a dot on Download copy, never a colour change. --tb-unsaved recolours it */

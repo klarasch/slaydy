@@ -26,6 +26,21 @@
   const W = 1280, H = 720;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* -------------------------------------------------- artifact page shell */
+  // A deck published as a Claude artifact can't set <html> or <body> attributes
+  // (the host wraps the page in its own skeleton), so standalone.py --artifact
+  // moves them into <script type="application/json" id="slaydy-shell"> and this
+  // puts them back before anything reads them. Without the element: no-op.
+  const shellEl = document.getElementById("slaydy-shell");
+  if (shellEl) {
+    try {
+      const sh = JSON.parse(shellEl.textContent);
+      for (const [k, v] of Object.entries(sh.html || {})) document.documentElement.setAttribute(k, v);
+      for (const [k, v] of Object.entries(sh.body || {})) document.body.setAttribute(k, v);
+    } catch (err) { console.warn("[slaydy] unreadable artifact shell", err); }
+  }
+
   /* ------------------------------------------------------- custom content
      A deck may carry content the runtime does not own: an inline SVG
      diagram, an interactive widget, a slide deliberately off-brand because
@@ -106,7 +121,7 @@
     // <style data-deck> in <head>, so a deck rule of equal specificity would lose there and
     // win in the folder deck. Repeat it last; data-gen keeps the copy out of every save.
     if (document.documentElement.hasAttribute("data-standalone") && !document.querySelector('style[data-gen="deck-css"]')) {
-      document.querySelectorAll("head style[data-deck]").forEach(s => {
+      document.querySelectorAll("style[data-deck]").forEach(s => {      // in <body> too, for an artifact page
         const late = document.createElement("style");
         late.dataset.gen = "deck-css";
         late.textContent = s.textContent;
@@ -892,9 +907,13 @@
     if (!editing) { closePopover(); closePicker(); }
     if (editing) {
       toast(`Edit mode — click any text to change it. ${KEY.cmd}V pastes an image onto the slide.`);
+    } else if (dirty && inArtifact() && savesInPlace()) {
+      // leaving edit mode is the one safe moment to publish: a publish reloads the view, and
+      // nobody is typing. Never per keystroke (every publish is a version, and the reload eats input).
+      saveDeck();
     } else if (dirty) {
       // the edits only exist in this tab. Replaces the plain "Edit mode off" toast — never both.
-      toast("Your edits live only in this tab. Download a copy to keep them.", { key: "D", duration: 9000 });
+      toast(savesInPlace() ? "You have unsaved edits. Save to keep them." : "Your edits live only in this tab. Download a copy to keep them.", { key: "D", duration: 9000 });
     } else {
       toast("Edit mode off");
     }
@@ -1823,7 +1842,7 @@
     root.removeAttribute("style");
     root.classList.remove("is-loaded");                   // boot-time cover state, re-derived on open
     if (!root.classList.length) root.removeAttribute("class");
-    root.querySelector("body").className = "";
+    root.querySelector("body").removeAttribute("class");
     return "<!doctype html>\n" + root.outerHTML + "\n";
   }
 
@@ -1842,10 +1861,15 @@
     view = view || viewOnly;                          // a copy of a view-only copy stays view-only
     try {
       const blob = new Blob([await serialize({ inline: true, drop, view })], { type: "text/html" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = deckFileName(suffix + (view ? " (view only)" : ""));
-      a.click();
+      const fname = deckFileName(suffix + (view ? " (view only)" : ""));
+      if (downloadsCap) {                             // an artifact's sandbox blocks plain downloads
+        await downloadsCap.save({ filename: fname, data: blob });
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = fname;
+        a.click();
+      }
       if (view) return toast(done || "View-only copy downloaded.");   // notes aren't in it: not a save
       if (!drop) { dirty = false; updateSaveUI(); }   // the changes are now in a file
       if (done) return toast(done);
@@ -1870,14 +1894,159 @@
     deckVersion++;
     dirty = true;
     updateSaveUI();
+    scheduleAutosave();
   }
 
   const SAVE_TIP = "Download the deck as one self-contained .html";
+  const ART_TIP = "Save your edits as the next version of this artifact";
   function updateSaveUI() {
     const b = $("#btn-single");
     if (!b) return;
     b.classList.toggle("has-unsaved", dirty);
+    if (savesInPlace()) {
+      b.dataset.tip = dirty ? "Unsaved changes — save to keep them" : saveTip();
+      const lbl = $("span", b); if (lbl) lbl.textContent = "Save";
+      return;
+    }
     b.dataset.tip = dirty ? "Unsaved changes — download a copy to keep them" : SAVE_TIP;
+  }
+
+  /* ------------------------------------------------------ artifact saving */
+  // Opened as a Claude artifact (the page declares capabilities {artifact, downloads}),
+  // Save publishes the deck as the next version of the artifact: Claude reads it from
+  // there for the next review round. The viewer reloads to the new version, so the
+  // place (slide, edit mode) is stashed first. Without the capability nothing changes.
+  let artifactCap = null, downloadsCap = null, artifactReadOnly = false;
+  // "in the host" is the host's own object, not the shell: a downloaded copy keeps the shell
+  // but runs as an ordinary file, where presenter view and downloads work
+  const inArtifact = () => !!(shellEl && window.claude?.use);
+  // Save writes in place — to the artifact, or to deck.html through serve.py — instead of downloading
+  const savesInPlace = () => !!window.slaydyServer || (inArtifact() && !artifactReadOnly);
+  const saveTip = () => window.slaydyServer ? "Save to deck.html" : ART_TIP;
+  const RESUME_KEY = "slaydy-resume";
+  if (shellEl && window.claude?.use) {
+    window.claude.use("artifact").then(a => { artifactCap = a; renderToolbar(); updateSaveUI(); }).catch(() => {});
+    window.claude.use("downloads").then(d => { downloadsCap = d; }).catch(() => {});
+  }
+
+  // the page as the artifact host wants it: a full document in the host's own skeleton,
+  // with this page's head items riding in <body> (shell + head markers come from
+  // standalone.py --artifact and survive saves as ordinary nodes). Built from the same
+  // save pass as every export, so edit-mode state never reaches the file.
+  async function serializeArtifact() {
+    const doc = new DOMParser().parseFromString(await serialize({ inline: true }), "text/html");
+    const body = doc.body;
+    const title = body.querySelector("title")?.textContent || document.title || "Deck";
+    body.querySelectorAll("title, #slaydy-shell").forEach(n => n.remove());
+    const keep = ["lang", "data-standalone", "data-view-only"];
+    const shell = { html: {}, body: {} };
+    keep.forEach(a => { if (doc.documentElement.hasAttribute(a)) shell.html[a] = doc.documentElement.getAttribute(a); });
+    [...body.attributes].forEach(a => { if (a.name !== "class" || a.value) shell.body[a.name] = a.value; });
+    const json = JSON.stringify(shell).replace(/</g, "\\u003c");
+    // the host's own reset, read back from the live page so the skeleton matches byte for byte
+    const reset = [...document.head.querySelectorAll("style")].map(n => n.textContent).find(t => /\[hidden\]/.test(t)) ||
+      ":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}" +
+      "body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
+    const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    return `<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>${reset}</style></head><body>` +
+      `<title>${esc(title)}</title>\n<script type="application/json" id="slaydy-shell">${json}</script>\n${body.innerHTML.trim()}\n</body></html>`;
+  }
+
+  /* ---------------------------------------------- saving through serve.py */
+  // serve.py flags the deck page (window.slaydyServer) and owns two write endpoints: Save
+  // rewrites deck.html with the clean slide markup (images as files in images/), and the
+  // page reloads itself when deck.html changes underneath it. A save carries the mtime the
+  // page last saw, so it can't overwrite an edit made on disk meanwhile (Claude, git).
+  let diskMtime = window.slaydyMtime || null, diskWarned = false;
+  const savedAssets = new Set();
+  async function saveToServer() {
+    const hdr = { "X-Slaydy": "1" };
+    try {
+      for (const [rel, blob] of pending) {
+        if (savedAssets.has(rel)) continue;
+        const r = await fetch("/__slaydy/asset?path=" + encodeURIComponent(rel), { method: "POST", headers: hdr, body: blob });
+        if (!r.ok) throw new Error("couldn't write " + rel);
+        savedAssets.add(rel);
+      }
+      const r = await fetch("/__slaydy/save", {
+        method: "POST", body: await serialize({ inline: false }),
+        headers: { ...hdr, "Content-Type": "text/html", ...(diskMtime ? { "X-Slaydy-Base": diskMtime } : {}) },
+      });
+      if (r.status === 409) {
+        await downloadStandalone({ done: "deck.html changed on disk since you opened it, so nothing was overwritten. Your edits are in the copy just downloaded, and the page now reloads to the new version." });
+        return;
+      }
+      if (!r.ok) throw new Error(await r.text());
+      diskMtime = (await r.text()).trim(); diskWarned = false;
+      dirty = false; updateSaveUI();
+      toast("Saved to deck.html.");
+    } catch (err) {
+      console.warn("[slaydy] save failed", err);
+      toast("Couldn't save. Is serve.py still running? Download a copy to keep your edits.");
+    }
+  }
+  if (window.slaydyServer) setInterval(async () => {
+    try {
+      const m = (await (await fetch("/__slaydy/mtime", { cache: "no-store" })).text()).trim();
+      if (!diskMtime) { diskMtime = m; return; }
+      if (m === diskMtime) return;
+      if (dirty) {
+        if (!diskWarned) toast("deck.html changed on disk. Saving would overwrite it, so reload to take it, or download a copy of your edits.", { duration: 9000 });
+        diskWarned = true;
+        return;
+      }
+      try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({ index, editing, msg: "Reloaded: deck.html changed on disk." })); } catch {}
+      location.reload();
+    } catch { /* server stopped: leave the page as it is */ }
+  }, 1500);
+
+  // Autosave, artifact only: after the user pauses (a publish reloads the view, so never while
+  // they are mid-edit), at most once a minute (each publish is a version), and straight away when
+  // the page is hidden, which is when someone leaves the chat. Server saves stay explicit.
+  const AUTOSAVE_IDLE = 20000, AUTOSAVE_GAP = 60000;
+  let autoTimer = 0, lastSaveAt = 0;
+  function scheduleAutosave() {
+    if (!shellEl || !window.claude?.use) return;
+    clearTimeout(autoTimer);
+    const wait = Math.max(AUTOSAVE_IDLE, lastSaveAt + AUTOSAVE_GAP - Date.now());
+    autoTimer = setTimeout(() => { if (dirty && inArtifact() && savesInPlace()) saveDeck(true); }, wait);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && dirty && shellEl && inArtifact() && savesInPlace()) saveDeck(true);
+  });
+
+  async function saveDeck(auto) {
+    if (window.slaydyServer) return saveToServer();
+    if (!artifactCap || artifactReadOnly) return downloadStandalone();
+    try {
+      const html = await serializeArtifact();
+      try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({ index, editing, msg: auto ? "Autosaved." : "Saved. This is the new version." })); } catch {}
+      lastSaveAt = Date.now();
+      if (!auto) toast("Saving…");
+      await artifactCap.publish(html);                // success reloads this view to the new version
+      dirty = false; updateSaveUI();
+    } catch (err) {
+      try { sessionStorage.removeItem(RESUME_KEY); } catch {}
+      const code = err?.code;
+      console.warn("[slaydy] artifact save failed", err);
+      if (code === "conflict") return toast("Someone saved a newer version first — reloading to it. Your unsaved edits here are replaced.");
+      if (code === "not_writer" || code === "not_granted" || code === "not_declared" || code === "consent_required" || code === "capability_disabled") {
+        artifactReadOnly = true; renderToolbar(); updateSaveUI();
+        return toast("This artifact is read-only for you, so saving is off. Download a copy to keep your edits.");
+      }
+      if (code === "too_large") return toast("The deck is too large to save as an artifact. Download a copy instead.");
+      if (code === "rate_limited") return toast("Saving too often — wait a moment and try again.");
+      toast("Couldn't save. Try again, or download a copy.");
+    }
+  }
+  // back where the reload interrupted
+  function resumeAfterSave() {
+    let r = null;
+    try { r = JSON.parse(sessionStorage.getItem(RESUME_KEY) || "null"); sessionStorage.removeItem(RESUME_KEY); } catch {}
+    if (!r) return;
+    show(Math.min(Math.max(0, r.index | 0), slides.length - 1), false, "fwd");
+    if (r.editing && !editing) toggleEdit(true);
+    if (r.msg) toast(r.msg);
   }
 
   /* ------------------------------------------------------------ undo / redo */
@@ -2582,9 +2751,9 @@
       ${btn({ id: "btn-next", icon: "next", cls: "icon-only", key: "→", tip: "Next slide" })}
       <span class="tb-sep"></span>
       ${showTheme ? btn({ id: "btn-theme", icon: "theme", label: "Theme", key: "T", tip: "Switch light/dark theme" }) : ""}
-      ${btn({ id: "btn-presenter", icon: "present", label: "Presenter", key: "S", tip: "Open presenter view with speaker notes" })}
+      ${btn({ id: "btn-presenter", icon: "present", label: "Presenter", key: "S", cls: inArtifact() ? "is-unavailable" : "", tip: inArtifact() ? PRESENTER_ART_TIP : "Open presenter view with speaker notes" })}
       ${btn({ id: "btn-print", icon: "pdf", label: "Export", key: "P", tip: viewOnly ? "Export — PDF, or this slide as a PNG" : "Export — PDF, PNG, or a view-only copy" })}
-      ${viewOnly ? "" : btn({ id: "btn-single", icon: "download", label: "Download copy", key: "D", tip: SAVE_TIP })}
+      ${viewOnly ? "" : btn({ id: "btn-single", icon: savesInPlace() ? "save" : "download", label: savesInPlace() ? "Save" : "Download copy", key: "D", tip: savesInPlace() ? saveTip() : SAVE_TIP })}
       <span class="tb-sep"></span>
       ${viewOnly ? `<span class="tb-tag">View only</span>` : btn({ id: "btn-edit", icon: "edit", label: "Edit", key: "E", tip: "Switch to edit mode" })}
       ${btn({ id: "btn-help", icon: "help", cls: "icon-only", key: "?", tip: "Keyboard shortcuts" })}
@@ -2604,7 +2773,7 @@
       ${btn({ id: "btn-notes", icon: "notes", label: "Speaker notes", tip: "Add notes for presenter view and printed PDFs" })}
       <span class="tb-sep"></span>
       ${btn({ id: "btn-undo", icon: "undo", cls: "icon-only", key: KEY.cmd + "Z", tip: "Undo" })}
-      ${btn({ id: "btn-single", icon: "download", label: "Download copy", key: "D", tip: SAVE_TIP })}
+      ${btn({ id: "btn-single", icon: savesInPlace() ? "save" : "download", label: savesInPlace() ? "Save" : "Download copy", key: "D", tip: savesInPlace() ? saveTip() : SAVE_TIP })}
       <span class="tb-sep"></span>
       ${btn({ id: "btn-done", icon: "check", label: "Done", cls: "primary", tip: "Exit edit mode" })}
     `;
@@ -2613,7 +2782,7 @@
     $("#btn-prev").onclick = prev;
     $("#btn-next").onclick = next;
     $("#btn-ov").onclick = () => toggleOverview();
-    $("#btn-single")?.addEventListener("click", () => downloadStandalone());
+    $("#btn-single")?.addEventListener("click", () => saveDeck());
     if (!editing) {
       $("#btn-theme")?.addEventListener("click", cycleTheme);
       $("#btn-presenter").onclick = openPresenter;
@@ -3070,6 +3239,7 @@
         <button class="menu-item" data-act="pdf"><svg class="icon"><use href="#i-pdf"/></svg>PDF<kbd>P</kbd></button>
         <button class="menu-item" data-act="copy"><svg class="icon"><use href="#i-dup"/></svg>Copy slide as PNG<kbd>C</kbd></button>
         <button class="menu-item" data-act="png"><svg class="icon"><use href="#i-image"/></svg>Download slide as PNG</button>
+        ${(inArtifact() || window.slaydyServer) && !viewOnly ? `<button class="menu-item" data-act="file"><svg class="icon"><use href="#i-download"/></svg>Download copy</button>` : ""}
         ${viewOnly ? "" : `<button class="menu-item" data-act="view"><svg class="icon"><use href="#i-download"/></svg>View-only copy</button>`}
       </div>`;
     positionPopover($("#export-pop"), anchor);
@@ -3080,6 +3250,7 @@
       if (act === "pdf") exportPDF(anchor);
       else if (act === "copy") copySlidePNG();
       else if (act === "view") downloadStandalone({ view: true });
+      else if (act === "file") downloadStandalone();
       else downloadSlidePNG();
     };
   }
@@ -3408,7 +3579,10 @@
   }
 
   /* ----------------------------------------------------------------- presenter */
+  // an artifact's frame can't open the second window presenter view lives in
+  const PRESENTER_ART_TIP = "Presenter view needs a downloaded copy: Export, Download copy, then open the file";
   function openPresenter() {
+    if (inArtifact()) return toast(PRESENTER_ART_TIP + ".");
     const sep = location.search ? "&" : "?";
     const url = location.pathname + location.search + sep + "presenter" + location.hash;
     const win = window.open(url, "slaydy-presenter", "width=1100,height=700");
@@ -3655,7 +3829,7 @@
       // same as D: the browser's own "Save page as" would write the page without the deck's save pass
       if (meta && !e.altKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        if (!e.repeat) downloadStandalone();
+        if (!e.repeat) saveDeck();
         return;
       }
       if (meta && !typing && e.key.toLowerCase() === "d" && editing) {
@@ -3692,7 +3866,7 @@
         case "t": cycleTheme(); break;
         case "p": e.preventDefault(); exportPDF($("#btn-print")); break;
         case "c": if (!meta && !e.altKey) copySlidePNG(); break;
-        case "d": if (!meta) downloadStandalone(); break;
+        case "d": if (!meta) saveDeck(); break;
         case "s": openPresenter(); break;
         case "f": document.fullscreenElement ? document.exitFullscreen()
           : document.documentElement.requestFullscreen(); break;
@@ -3848,6 +4022,7 @@
     fit();
     show(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1), false, "fwd");
     booted = true;
+    if (shellEl || window.slaydyServer) setTimeout(resumeAfterSave);
     document.body.classList.add("is-ready");
     degrainImages();
     // after every extension script has run (they load after runtime.js), so a

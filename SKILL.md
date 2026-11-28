@@ -35,6 +35,16 @@ layout problem with inline styles or a `<style>` block.
 Check for an existing `deck.html` before assuming generate. If one exists and the user's request
 could be a revision, it is a revision.
 
+**On a chat surface, check for the `Artifact` tool now, before anything else.** Chat means no
+folder outlives the session (§3 hand-off). If the `Artifact` tool is among your tools there,
+every deck you make or revise is published as an artifact (§3 "Publish as an artifact"), and
+that link is the deliverable, not a file. Do it on the first build without being asked,
+including for a prototype or first draft the user hasn't asked to see yet. A plain `.html`
+published as an artifact has no Save and no versions: it must be the `--artifact` build, with
+capabilities. In Claude Code, or anywhere the user's folder persists, keep the folder flow and
+publish an artifact only when asked. Without the tool, nothing here changes: the standalone
+file is the deliverable.
+
 ---
 
 ## 2. The brief (generate mode)
@@ -393,17 +403,88 @@ runtime at the end — that the user can send as is.
 broken on a named slide: fix it in `deck.html` and run the script again, until it prints no
 `fix` lines. Read each `check` line and act on it unless the slide has a reason not to. Never
 hand over a deck with `fix` lines open.
-**This is the deliverable, on every surface** — the only file you hand the user. The folder
+**This is the deliverable on every surface except one: in chat, where the `Artifact` tool exists, the published artifact is (§3 "Publish as an artifact"), and this file only feeds it.** Elsewhere it is the only file you hand the user. The folder
 deck (`deck.html` + assets) is your workspace: it keeps revisions cheap (no base64 in context),
 diffs small, and picks up runtime fixes — but the user never needs to open it, and opened via
 `file://` it can't even export itself. Don't present it as an alternative. **Never inline
 assets yourself** — the script exists so base64 never enters your context. If `python3` is
 genuinely unavailable, say so and point at the deck's **Download copy** toolbar button instead.
 
-**Hand off in four lines, no more.** The last line is the deck's tl;dr, not a bare key list —
-in 2–4 sentences, adapted to your own phrasing: it opens in any browser and stays editable;
-press E (or click Edit) to change any text, ? shows every shortcut, P makes a PDF; edits live
-only in that browser tab until they press D or ⌘S ("Download copy"), which downloads an updated copy.
+### Hand-off — pick by surface
+
+Three surfaces, three hand-offs. Use exactly one, in the user's language, adapted to your own
+phrasing but keeping every fact. Four lines at most; never name `deck.html`, `/tmp`, the runtime
+or any other internal path except where a template below does.
+
+**A. Claude Code, or anywhere the user's folder persists: run the deck from a local server.**
+Build the standalone as above (it is what they send), then start the server in the background,
+never the foreground: `python3 <this skill's folder>/serve.py <deck folder> --port 8000` (if the
+port is taken, use the next free one). Then:
+
+```
+Deck: http://localhost:8000 — 18 slides, running from ./q3-platform-review/. Open it in Chrome.
+Press E to edit any text; Save (⌘S) writes straight to the folder, and the page reloads when I change something.
+To send it: Export, then Download copy gives you one file that opens anywhere, with your saved edits in it. No need to ask me to rebuild.
+To change something, tell me here (name the slide by number or title), or leave it with Request change, press Save, and tell me you left notes.
+```
+
+What the server does, so you can answer questions: Save rewrites `deck.html` in place (pasted
+images land in `images/`); the page reloads itself when `deck.html` changes, keeping the slide and
+edit mode; a Save after `deck.html` changed elsewhere is refused and downloaded as a copy instead.
+No download, no `--explode` round trip.
+
+**Messaging.** When they say they left notes, read them from the file:
+`grep -n 'data-note' <deck folder>/deck.html`, apply each, remove its `data-note`, and say what you
+did slide by slide. Never ask them to download or paste anything. Slides carry `data-title` and sit
+in order, so "slide 4" is the fourth `.slide`; confirm by title when unsure.
+
+**Versioning with git.** Offer it when they ask for versions, history or "undo", and at the
+first hand-off if the folder is already a repo. The folder deck diffs cleanly (no base64). Never
+commit or tag unasked; propose each step and do it on their yes.
+
+1. Not a repo yet: `git init` in the deck folder, add a `.gitignore` containing `*.html` and
+   `!deck.html` (the built standalone is a build, not source), then commit everything as
+   `deck: first draft`.
+2. Before their first Save, commit anything outstanding. The first Save normalises the file's
+   formatting once, so that change must not be mixed into real edits.
+3. Each round: when they say they left notes, or you finish a change, commit with a message built
+   from the requests, e.g. `deck: round 2, shorten intro, new chart on slide 6`.
+4. A deck that goes out: `git tag <audience>-<date>` (e.g. `board-2026-12-03`), then rebuild the
+   standalone so the file sent matches the tag.
+5. Going back or comparing: `git log --oneline -- deck.html` lists rounds; `git diff <tag> deck.html`
+   shows what changed since a delivery; restore one with `git checkout <tag> -- deck.html images/`
+   (the running page reloads itself). A variant for another audience is a branch.
+6. Say once, in a line, that the downloaded `.html` is not versioned by git: only the folder is.
+
+**B. Chat with an `Artifact` tool (Claude chat, desktop): publish as an artifact, on the first
+build.** EXPERIMENTAL on this branch. This is what lets the user edit in the browser and have you
+read the result, with no download and re-upload.
+
+1. Build the artifact page: `python3 standalone.py --artifact deck.html "<Title> (artifact).html"`.
+   It is the standalone reshaped for the host (no `<html>/<head>/<body>`; those ride in the
+   file). Never write or edit that shape by hand.
+2. Publish that exact file, never the plain standalone, with the `Artifact` tool:
+   `capabilities: {"artifact": {}, "downloads": true}` (without them Save and Download do
+   nothing), a short `title`, and `icon: "slides"`. Load the `artifact-capabilities` skill first
+   if you have it.
+3. Every later change, yours or theirs, is a republish to the same `url`, which is what makes
+   versions. Revising: §5. Edits save by themselves: 20 seconds after they stop editing, when they leave edit mode (Done),
+   when the page is hidden (they left the chat), and on Save. Never per keystroke, and at most
+   once a minute, because each publish reloads the page and is its own version. The artifact's
+   history is the host's, not the user's file: anything they must keep (a deck that goes out, a
+   milestone) they download (Export, Download copy), so say that when they mention
+   sending or presenting it.
+
+```
+Deck: <artifact link> — 18 slides. Open it and press E to edit any text.
+To change something, tell me here (name the slide by number or title), or leave it with Request change, press Save, and tell me you left notes.
+Your edits save by themselves when you pause or leave, and each save is a version. To keep a version of your own, Export, then Download copy.
+Presenter view and PDF also need a downloaded copy.
+```
+
+**C. Chat without the `Artifact` tool, or no server: the file is the whole hand-off.** Skip the
+Source line when no folder outlives the session (the workspace is in `/tmp`; don't mention it, or
+how a later revision works; say only that they can come back and ask for changes).
 
 ```
 Deck: ./q3-platform-review/Q3 Platform Review.html — 18 slides, one file. Open it (Chrome), send it as is.
@@ -416,12 +497,6 @@ every shortcut, P makes a PDF. Edits live in that tab until you press D ("Downlo
 would have been proposed: sections, one line per slide with its point and treatment. It is
 the user's one view of the structure you chose, and the quickest thing for them to correct.
 Nothing else goes under it.
-
-When no folder outlives the session (chat), skip the Source line — the workspace is in `/tmp`
-and the standalone is the file revisions start from. Don't mention `/tmp`, `deck.html`, the
-runtime, or any internal path — not even to explain how a later revision would work. If it's
-worth telling the user anything about revisions, say only that they can come back and ask for
-changes; never name or describe the file that makes it possible.
 
 ---
 
@@ -530,6 +605,15 @@ wins over this section and over the copy list in §3.
 ## 5. Revise
 
 The user's `deck.html` is the source of truth. **Never regenerate it.** Edit in place.
+
+**Revising a deck that lives as an artifact.** The artifact's latest version is the source of
+truth, because the user saves edits into it. Read it with the `Artifact` tool (`action: "read"`
+with `path`, which saves the page to a local file; a plain read returns only part of it),
+run `python3 standalone.py --explode <that file>` (§3) to get `deck-work.html` and its assets,
+apply the steps below, rebuild with `--artifact`, and republish with the artifact's `url` so it
+becomes the next version. Always read the live version first: the user may have saved since.
+If the publish is refused as a conflict, read again and redo the edits on the newer one.
+`capabilities` carry forward on a republish, so omit them.
 
 One exception: if a standalone export beside it (any `.html` carrying `data-standalone`) is
 **newer** than `deck.html`, the user edited the deck in the browser and saved — the standalone
