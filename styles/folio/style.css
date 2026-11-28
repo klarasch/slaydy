@@ -1,0 +1,72 @@
+/* style: folio — composition. Scoped to <body data-look="folio">; colours from the token pair.
+   A contemporary magazine: a display serif at its optical display size, normal width, set big
+   with real italics for emphasis; Inter for everything small; white pages, faint hairlines, one
+   magenta used as a field. The signature is the italic turn: the words that matter in a headline
+   switch to the serif's italic, never to a colour. */
+
+[data-look="folio"] .eyebrow { font-weight: 600; }
+[data-look="folio"] :is(.display, .h1, .h2, .h3, .stat__num, blockquote) { font-variation-settings: "opsz" 72; }
+[data-look="folio"] :is(.display, .h1) { letter-spacing: -.03em; line-height: .98; }
+[data-look="folio"] .h3 { font-family: var(--font-body); font-weight: 600; letter-spacing: -.01em; }
+/* the signature: emphasis is the italic, in the slide's own ink */
+[data-look="folio"] :is(.display, .h1, .h2) :is(strong, .accent) { font-style: italic; color: inherit; font-weight: 400; }
+
+/* section dividers: the magenta field, an italic number over the name */
+[data-look="folio"] .slide--section .index {
+  font: italic 400 calc(var(--t-display, 92px) * .6)/1 var(--font-display); letter-spacing: -.02em; opacity: 1; color: inherit;
+}
+[data-look="folio"] .slide--section .display { font-size: calc(var(--t-display, 92px) * 1.35 * var(--k, 1)); }
+
+/* cards: three columns opened by a faint hairline, the number in serif italic */
+[data-look="folio"] .slide--cards .cards { gap: 40px; }
+[data-look="folio"] .slide--cards .card { background: none; border: 0; border-top: 1px solid var(--faint); border-radius: 0; padding: 22px 0 0; gap: 12px; }
+[data-look="folio"] .slide--cards .card .num { font: italic 400 calc(var(--t-h2, 40px) * 1.1)/1 var(--font-display); letter-spacing: -.02em; color: var(--accent); }
+
+/* compare: two columns of text under faint hairlines; the argued side's heading in magenta italic */
+[data-look="folio"] .slide--compare .compare { gap: 48px; }
+[data-look="folio"] .slide--compare .col,
+[data-look="folio"] .slide--compare .col--accent { background: none; border: 0; border-top: 1px solid var(--faint); border-radius: 0; padding: 20px 0 0; }
+[data-look="folio"] .slide--compare .col .h3 { font: 400 calc(var(--t-h3, 24px) * 1.35)/1.1 var(--font-display); letter-spacing: -.02em; }
+[data-look="folio"] .slide--compare .col--accent .h3 { font-style: italic; color: var(--accent); }
+[data-look="folio"] .slide--compare .col li { color: var(--fg); }
+
+/* lists: serif italic numbers set right in their column, faint hairlines */
+[data-look="folio"] .slide--bullets li { padding-left: 64px; }
+[data-look="folio"]:not([data-list]) .slide--bullets:not([data-list]) li::before {
+  content: counter(li); width: 36px; text-align: right;
+  font: italic 400 calc(var(--t-item, 25px) * 1.15)/1.25 var(--font-display); color: var(--accent); letter-spacing: 0;
+}
+
+/* stats and numbers: big serif figures, light weight, faint dividers */
+[data-look="folio"] :is(.slide--stats, .slide--number, .slide--bento) .stat__num { font-weight: 300; letter-spacing: -.035em; }
+[data-look="folio"] .slide--stats .stat { border-left-color: var(--faint); }
+
+/* timeline: a hairline with small ink dots */
+[data-look="folio"] .slide--timeline .timeline::before { height: 1px; top: 5px; background: color-mix(in oklab, var(--fg) 30%, transparent); }
+[data-look="folio"] .slide--timeline .step::before { width: 11px; height: 11px; box-shadow: none; background: var(--fg); }
+
+/* bento: open cells under faint hairlines; the accent cell the magenta field */
+[data-look="folio"] .slide--bento .bento { gap: 24px 32px; }
+[data-look="folio"] .slide--bento .cell:not(.cell--media):not(.cell--accent) { background: none; border: 0; border-top: 1px solid var(--faint); border-radius: 0; padding: 18px 0 0; justify-content: flex-start; }
+[data-look="folio"] .slide--bento .cell--accent { border-radius: 0; }
+
+[data-look="folio"] .slide--table thead th { color: var(--fg); font-family: var(--font-body); }
+[data-look="folio"] .slide--quote blockquote { font-weight: 400; letter-spacing: -.02em; line-height: 1.08; }
+[data-look="folio"] .slide--code pre { border-radius: 0; box-shadow: none; }
+[data-look="folio"] .slide--code pre::before { border-radius: 0; }
+
+/* the cover: always on the magenta field, the title bigger than any other slide's */
+[data-look="folio"] .slide--title:not([data-ground]) { background: var(--accent-ground); color: var(--accent-ground-fg); }
+[data-look="folio"] .slide--title:not([data-ground]) > * {
+  --fg: var(--accent-ground-fg); --bg: var(--accent-ground); --accent: var(--accent-ground-accent);
+  --muted: color-mix(in oklab, var(--accent-ground-fg) 86%, transparent);
+  --faint: color-mix(in oklab, var(--accent-ground-fg) 22%, transparent);
+  --surface: color-mix(in oklab, var(--accent-ground-fg) 10%, var(--accent-ground));
+  --eyebrow-color: var(--muted);
+}
+[data-look="folio"] .slide--title .display { font-size: calc(var(--t-display, 92px) * 1.4 * var(--k, 1)); font-weight: 500; max-width: 14ch; }
+[data-look="folio"] .slide--title .meta { border-top: 0; padding-top: 0; font-family: var(--font-body); letter-spacing: 0; }
+
+/* a key milestone: data-key on a .step. The marker scaled up in place, in the accent */
+[data-look="folio"] .slide--timeline .step[data-key]::before { transform: scale(1.75); background: var(--accent); box-shadow: 0 0 0 3px var(--bg); }
+[data-look="folio"] .slide--timeline .step[data-key] :is(.caption, .h3) { color: var(--accent); }

@@ -108,7 +108,7 @@ stays selectable and gradients stay smooth.
 A deck generated from a company install ships one theme and omits `data-themes`, so `T` does
 nothing — nobody reskins the company deck to someone else's palette halfway through a talk.
 Without a brand, a deck's look comes from `styles/`: a taste profile it learns from your marks
-(`styles/TASTE.md`, trained with `preview.py --board`), seven sample styles to build from (`clear`, the house default), and
+(`styles/TASTE.md`, trained with `preview.py --board`), eight sample styles to build from (`clear`, the house default), and
 styles it drafts per deck inside that taste. Every style is a light and dark pair that `T` flips,
 with its own treatments of cards, comparisons, lists and dividers (`styles/INDEX.md`). Under it sits one neutral fallback pair, `base-light` and `base-dark`. The older `midnight`, `paper` and `mint` live in `examples/themes/` as references.
 See `BRANDING.md`.

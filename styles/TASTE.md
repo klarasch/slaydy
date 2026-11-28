@@ -47,8 +47,10 @@ Upstream ships the maintainer's house taste. A fork trains its own and rewrites 
 
 ## Type
 
-- Plain, modern grotesks. Headlines semibold to bold, tight; text regular. Mono only for small
-  labels.
+- Plain, modern grotesks by default. Headlines semibold to bold, tight; text regular. Mono only
+  for small labels.
+- A serif only in a style made for it (as in folio): contemporary, normal width, at its display
+  size, with real italics. Never a condensed or narrow display serif.
 
 ## Colour
 

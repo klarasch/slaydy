@@ -611,7 +611,8 @@ cover rule").
    the hand-off what you made and that it can be kept (§4, "After the deck").
 
 **Fonts.** Plain, modern sans serifs unless the taste profile or the user asks otherwise. A serif
-only when asked for, and never a condensed or hairline display face; the change is
+only when asked for or in a style made for one (`folio`): contemporary, normal width, at its
+display size. Never a condensed or hairline display face; the change is
 `--font-display` (and `--font-serif`, which quotes use) in both token files, plus the font in the
 deck's font link.
 

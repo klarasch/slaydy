@@ -32,7 +32,7 @@ the named thing has something to do or to delete), **port** (every fork has to a
 - `preview.py --board` renders the taste board (every sample layout in every style, Love / Fine /
   No and a note on each); `SKILL.md` §8 "Training taste" turns the marks into `TASTE.md` and
   drafted styles. Brands train styles too (`BRANDING.md` §6b).
-- New `styles/`: seven sample styles (`clear`, the default, then `index`, `grid`, `ink`, `spec`, `block`, `poster`),
+- New `styles/`: eight sample styles (`clear`, the default, then `index`, `grid`, `ink`, `spec`, `block`, `folio`, `poster`),
   each a folder with `style.md` (description, fit, inspiration, fonts, signature, rules, tweaks),
   a `light.css`/`dark.css` token pair, and `style.css`: treatments scoped to
   `<body data-look="<name>">` that change composition, not only colour (cards as boxes, ruled
@@ -48,7 +48,7 @@ the named thing has something to do or to delete), **port** (every fork has to a
 - New `preview.py`: a deck's cover and one content slide in up to five styles, light and dark,
   as one self-contained `_preview.html` (and a PNG with `--png`). `--catalogue` renders
   `styles/sample.html`, one of every treated layout, in every style, for curating.
-- Fonts: sans serif everywhere by default. The skeleton no longer loads Instrument Serif, and
+- Fonts: sans serif everywhere by default; `folio` is the one serif sample, a contemporary display serif at normal width. The skeleton no longer loads Instrument Serif, and
   `runtime.css` defaults `--font-serif` to the display face. A serif appears only where a theme,
   style or brand names one.
 

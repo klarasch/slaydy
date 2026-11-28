@@ -22,7 +22,7 @@ the taste's **Never** lines are the guardrails; the skill follows them like a br
 
 ## The samples
 
-Upstream's seven, quieter first. `clear` is the default the house taste names for most decks. They are material for your own taste, not a
+Upstream's eight, quieter first. `clear` is the default the house taste names for most decks. They are material for your own taste, not a
 menu: drop any you never want, and the board (`preview.py --board`) shows which treatments to
 keep.
 
@@ -34,10 +34,11 @@ keep.
 | `ink` | Dark first: hairline frames, light figures, electric blue accent, crop marks | finance, fundraising, board, premium keynotes |
 | `spec` | Plex sans and mono, dashed outlines, `[01]`, compare as a diff, a block cursor | engineering, architecture, developer tools, incidents |
 | `block` | Three saturated colour fields as solid tiles, heavy wordmark type | launches, consumer products, all-hands, recruiting |
+| `folio` | A contemporary magazine: a display serif set big, italic emphasis, a magenta field | brand, culture, creative and storytelling decks |
 | `poster` | Black weight, solid ink and orange blocks, giant cut numerals | launches, kick-offs, pitches, conference talks |
 
-Every style is sans serif. A serif appears only when the user asks for one, as a tweak
-(`--font-display`, `--font-serif` and the font link), never as a default.
+Every style but `folio` is sans serif. Serifs belong to a style made for one: contemporary,
+normal width, set at their display size. Never a condensed display serif.
 
 ## Curating it
 
