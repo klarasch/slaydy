@@ -43,7 +43,7 @@
 [data-look="clear"] :is(.slide--stats, .slide--number, .slide--bento) .stat__num { font-weight: 600; letter-spacing: -.05em; }
 
 /* timeline: a hairline with small solid dots, no glow */
-[data-look="clear"] .slide--timeline .timeline::before { height: 1px; top: 5px; }
+[data-look="clear"] .slide--timeline .timeline::before { height: 1px; top: 5px; background: color-mix(in oklab, var(--fg) 28%, transparent); }
 [data-look="clear"] .slide--timeline .step::before { width: 11px; height: 11px; box-shadow: none; }
 [data-look="clear"] .slide--timeline .step .caption { color: var(--muted); }
 

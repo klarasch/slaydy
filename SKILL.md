@@ -529,7 +529,9 @@ Three things in `styles/` decide how a deck looks, in this order of authority:
 - **`styles/TASTE.md`, the taste profile.** What this user always wants, never wants, and likes
   for each layout, learned from their marks and words (§8, "Training taste"). Read it before
   the look question, every time. Every look you offer or make stays inside it: its **Never**
-  lines are hard rules, like a brand's, and they beat a sample's own rules. Upstream's holds the house taste; a fork's
+  lines are hard rules, like a brand's, and they beat a sample's own rules. Its **By layout**
+  lines say what to build a drafted style from; a sample used as it is keeps its own treatments
+  unless one breaks a **Never** line. Upstream's holds the house taste; a fork's
   holds its own.
 - **The sample styles**, one folder each, listed in `styles/INDEX.md`. Each is a worked example
   of the style contract (`CUSTOMIZING.md`, "Styles"): tokens for both grounds, treatments, rules.
