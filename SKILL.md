@@ -529,8 +529,8 @@ Three things in `styles/` decide how a deck looks, in this order of authority:
 - **`styles/TASTE.md`, the taste profile.** What this user always wants, never wants, and likes
   for each layout, learned from their marks and words (§8, "Training taste"). Read it before
   the look question, every time. Every look you offer or make stays inside it: its **Never**
-  lines are hard rules, like a brand's, and they beat a sample's own rules. Empty, it says
-  nothing, and the samples stand in for it.
+  lines are hard rules, like a brand's, and they beat a sample's own rules. Upstream's holds the house taste; a fork's
+  holds its own.
 - **The sample styles**, one folder each, listed in `styles/INDEX.md`. Each is a worked example
   of the style contract (`CUSTOMIZING.md`, "Styles"): tokens for both grounds, treatments, rules.
   They are material, not a menu: use one as it is, take its treatments into a new style, or
@@ -544,16 +544,22 @@ Three things in `styles/` decide how a deck looks, in this order of authority:
 Read `styles/TASTE.md`, `styles/INDEX.md`, and the `style.md` of every sample that could fit.
 Ask **"How should the deck look?"** through the question tool, with these options in this order:
 
+- **The taste's default**, when `TASTE.md` names one ("`clear` is the default look for most
+  decks"), by name, with one line of how it would look for *this* deck. "(Recommended)" unless
+  the room or the content clearly calls for something else (a launch, a kids' product).
 - **Made for this deck** — a style drafted from the taste profile and this content (below).
-  "(Recommended)" when the profile has entries. The description is one line of what you would
-  make, naming a real slide from the outline: "Ruled columns and big red numerals as you like
-  them, the three bets as an index, a plain white cover".
-- **The closest sample**, by name, with one line of how it would look for *this* deck.
-  "(Recommended)" when the profile is empty, and then a second sample may take this slot's
-  place of "Made for this deck".
+  "(Recommended)" when the taste names no default, or the content calls for more than the
+  default gives. The description is one line of what you would make, naming a real slide from
+  the outline: "Block's yellow field for the cover and dividers, the three bets as index rows".
+- **The closest sample**, by name, when it differs from both: one line of how it would look for
+  *this* deck. With an empty `TASTE.md` it leads instead, "(Recommended)".
 - **Show me 5 previews** — "This deck's cover and one slide in five looks, side by side."
-- **Describe a style you like** — "In your own words, or a site, deck or brand you like." The
-  answer comes in the tool's free-text field or the next message.
+- **Describe a style you like** — the tool's own free-text answer ("Other") carries it; say in
+  the question that they can describe a look, or name a site, deck or brand they like. Where a
+  tool has no free-text answer, make it the fourth option and drop the closest sample.
+
+Four options at most: the taste's default (or the closest sample), "Made for this deck", a
+second sample only when it is a real alternative for this room, and "Show me 5 previews".
 
 **Show me 5 previews.** The one case where the brief takes a second exchange, because the user
 asked to see before choosing.

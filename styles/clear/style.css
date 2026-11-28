@@ -1,0 +1,54 @@
+/* style: clear — composition. Scoped to <body data-look="clear">; colours from the token pair.
+   The house default: a product company's deck done properly. Inter set semibold and tight, white
+   or near-black grounds, hairline-bordered panels with soft corners, quiet greys, one indigo.
+   The signature is the label chip: eyebrows and divider numbers sit in a hairline pill. */
+
+/* the signature: labels as hairline pills */
+[data-look="clear"] :is(.eyebrow, .slide--section .index) {
+  display: inline-block; width: fit-content; padding: .42em .85em; border: 1px solid var(--faint); border-radius: 999px;
+  font: 500 var(--t-label, 13px)/1 var(--font-body); letter-spacing: 0; text-transform: none; color: var(--muted); opacity: 1;
+}
+[data-look="clear"] :is(.display, .h1) { letter-spacing: -.045em; }
+[data-look="clear"] .h3 { font-weight: 600; letter-spacing: -.02em; }
+[data-look="clear"] :is(.display, .h1, .h2) :is(strong, .accent) { font-weight: inherit; }
+
+/* cover: big, plain, nothing ruled */
+[data-look="clear"] .slide--title .display { font-size: calc(var(--t-display, 92px) * 1.15 * var(--k, 1)); }
+[data-look="clear"] .slide--title .meta { border-top: 0; padding-top: 0; font-family: var(--font-body); letter-spacing: 0; }
+
+/* section dividers: the plain ground, the chip over a big semibold name */
+[data-look="clear"] .slide--section:not([data-ground]) { background: var(--slide-bg, var(--bg)); color: var(--fg); }
+[data-look="clear"] .slide--section:not([data-ground]) > * { --accent: var(--g-sec-accent); }
+[data-look="clear"] .slide--section .display { font-size: calc(var(--t-display, 92px) * 1.3 * var(--k, 1)); letter-spacing: -.05em; }
+
+/* cards, compare, bento: hairline panels on the surface grey, soft corners */
+[data-look="clear"] :is(.slide--cards .card, .slide--compare .col, .slide--bento .cell:not(.cell--accent):not(.cell--media)) {
+  background: var(--surface); border: 1px solid var(--faint); border-radius: var(--card-radius);
+}
+[data-look="clear"] .slide--cards .card { padding: 28px; gap: 10px; }
+[data-look="clear"] .slide--cards .card .num { font: 500 var(--t-label, 13px)/1 var(--font-mono); letter-spacing: 0; color: var(--muted); }
+[data-look="clear"] .slide--compare .col--accent { background: var(--bg); border-color: var(--accent); }
+[data-look="clear"] .slide--compare .col--accent .h3 { color: var(--accent); }
+[data-look="clear"] .slide--compare .col--accent li { color: var(--fg); }
+[data-look="clear"] .slide--compare .col li::before { height: 1px; background: var(--muted); }
+[data-look="clear"] .slide--bento .cell--accent { border-radius: var(--card-radius); }
+
+/* lists: faint hairlines, mono numbers set right in their column */
+[data-look="clear"] .slide--bullets li { padding-left: 64px; }
+[data-look="clear"]:not([data-list]) .slide--bullets:not([data-list]) li::before {
+  width: 40px; text-align: right; font: 500 var(--t-label, 13px)/2.1 var(--font-mono); color: var(--muted); letter-spacing: 0;
+}
+
+/* stats: semibold figures, faint dividers */
+[data-look="clear"] .slide--stats .stat { border-left-color: var(--faint); }
+[data-look="clear"] :is(.slide--stats, .slide--number, .slide--bento) .stat__num { font-weight: 600; letter-spacing: -.05em; }
+
+/* timeline: a hairline with small solid dots, no glow */
+[data-look="clear"] .slide--timeline .timeline::before { height: 1px; top: 5px; }
+[data-look="clear"] .slide--timeline .step::before { width: 11px; height: 11px; box-shadow: none; }
+[data-look="clear"] .slide--timeline .step .caption { color: var(--muted); }
+
+[data-look="clear"] .slide--table thead th { color: var(--muted); text-transform: none; letter-spacing: 0; font-family: var(--font-body); font-weight: 500; }
+[data-look="clear"] .slide--quote blockquote { font-weight: 500; letter-spacing: -.035em; }
+[data-look="clear"] .slide--code pre { box-shadow: none; border-radius: var(--card-radius); }
+[data-look="clear"] .slide--code pre::before { border-radius: var(--card-radius) var(--card-radius) 0 0; }

@@ -195,7 +195,7 @@ What this install designs to: **Always**, **Never**, a line per layout naming th
 build from, type, colour and references. The skill reads it before every look decision; its
 **Never** lines beat any style's rules. It is written from the taste board
 (`preview.py --board`, `SKILL.md` §8) and from what the user says about decks, and it is yours to
-edit by hand. Upstream ships it empty.
+edit by hand. Upstream ships the maintainer's house taste; a fork rewrites it.
 
 ### Reviewing and curating
 

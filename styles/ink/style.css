@@ -1,5 +1,5 @@
 /* style: ink — composition. Scoped to <body data-look="ink">; colours from the token pair.
-   Private-bank quiet, dark first: regular-weight headlines, hairline frames instead of fills,
+   Private-bank quiet, light first: medium-weight headlines, hairline frames instead of fills,
    mono capitals for labels, figures in light weight, one champagne accent. The signature is the
    crop mark: the cover and every divider carry printer's corner marks, as if proofed for print. */
 
@@ -22,7 +22,7 @@
     linear-gradient(var(--m), var(--m)) right bottom / 28px 1px no-repeat,
     linear-gradient(var(--m), var(--m)) right bottom / 1px 28px no-repeat;
 }
-[data-look="ink"] .slide--title .meta { border-top: 1px solid var(--faint); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
+[data-look="ink"] .slide--title .meta { border-top: 0; padding-top: 0; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
 
 /* section dividers: the ink ground, centred, a mono index over a regular-weight name */
 [data-look="ink"] .slide--section:not([data-ground]) {
@@ -35,7 +35,7 @@
 [data-look="ink"] .slide--section .index {
   font: 400 calc(var(--t-label, 13px) + 2px)/1 var(--font-mono); letter-spacing: .14em; opacity: 1; color: var(--accent);
 }
-[data-look="ink"] .slide--section .display { font-weight: 400; }
+[data-look="ink"] .slide--section .display { font-weight: 500; }
 
 /* cards: hairline frames, the number in mono at the top right */
 [data-look="ink"] .slide--cards .cards { gap: 0; }

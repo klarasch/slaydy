@@ -16,8 +16,7 @@ other. Section dividers are the terminal.
 
 ## Treatments
 
-- **Cover:** plain ground, the title ending in the block cursor, the meta line in mono under a
-  dashed rule.
+- **Cover:** plain ground, the title ending in the block cursor, the meta line in mono, no rule.
 - **Section dividers:** the ink ground (a terminal), a `// 02` index in the accent, and the
   cursor.
 - **Cards:** dashed outlines, the number as `[01]` in mono.

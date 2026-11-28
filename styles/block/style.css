@@ -41,9 +41,9 @@
 [data-look="block"] .slide--compare .col li { color: var(--fg); font-weight: 500; }
 
 /* lists: big display numbers in the accent, no rules */
-[data-look="block"] .slide--bullets li { border: 0; padding: 0 0 0 76px; font-weight: 500; }
+[data-look="block"] .slide--bullets li { border: 0; padding: 0 0 0 92px; font-weight: 500; }
 [data-look="block"]:not([data-list]) .slide--bullets:not([data-list]) li::before {
-  font: 800 calc(var(--t-item, 25px) * 1.25)/1.1 var(--font-display); letter-spacing: -.03em;
+  width: 64px; text-align: right; font: 800 calc(var(--t-item, 25px) * 1.25)/1.1 var(--font-display); letter-spacing: -.03em;
 }
 
 /* stats: one field per figure */
@@ -52,11 +52,9 @@
 [data-look="block"] .slide--stats .stat:first-child { border: 0; padding: 28px; min-height: 240px; justify-content: space-between; }
 [data-look="block"] :is(.slide--stats, .slide--number, .slide--bento) .stat__num { font-weight: 800; letter-spacing: -.05em; }
 
-/* timeline: a thick bar in the three fields, a segment per step */
-[data-look="block"] .slide--timeline .timeline { padding-top: 40px; gap: 0; }
-[data-look="block"] .slide--timeline .timeline::before { display: none; }
-[data-look="block"] .slide--timeline .step { padding-right: 24px; }
-[data-look="block"] .slide--timeline .step::before { top: -40px; left: 0; width: 100%; height: 16px; border-radius: 0; box-shadow: none; background: var(--block-1); }
+/* timeline: a faint hairline, each step a solid square in one of the three fields */
+[data-look="block"] .slide--timeline .timeline::before { height: 1px; top: 8px; background: var(--faint); }
+[data-look="block"] .slide--timeline .step::before { top: -40px; width: 18px; height: 18px; border-radius: 0; box-shadow: none; background: var(--block-1); }
 [data-look="block"] .slide--timeline .step:nth-child(3n+2)::before { background: var(--block-2); }
 [data-look="block"] .slide--timeline .step:nth-child(3n)::before { background: var(--block-3); }
 [data-look="block"] .slide--timeline .step .caption { color: var(--fg); font-weight: 600; }
@@ -73,7 +71,7 @@
 /* the ink ground is a colour field here (cobalt in dark): its secondary text stays near full ink */
 [data-look="block"] .slide[data-ground] > * { --muted: color-mix(in oklab, currentColor 88%, transparent); }
 
-[data-look="block"] .slide--table thead th { color: var(--fg); font-family: var(--font-body); font-weight: 700; border-bottom: 3px solid var(--fg); }
+[data-look="block"] .slide--table thead th { color: var(--fg); font-family: var(--font-body); font-weight: 700; border-bottom: 1px solid var(--fg); }
 [data-look="block"] .slide--table td { color: var(--fg); }
 [data-look="block"] .slide--quote blockquote { font-family: var(--font-display); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; }
 [data-look="block"] .slide--code pre { border-radius: 0; box-shadow: none; border: 0; }

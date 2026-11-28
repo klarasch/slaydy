@@ -12,20 +12,19 @@ between hairlines, not boxes. One cobalt, used rarely. It reads as edited, confi
 - **Fonts:** Instrument Sans for headlines and text, Geist Mono for every label.
   `<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">`
 - **Signature:** the index row. Cards, lists and timelines are rows that run the slide's full
-  width, `[01]` in mono, then the title, then the line, between ink hairlines.
+  width, `[01]` in mono, then the title, then the line, between faint hairlines.
 
 ## Treatments
 
-- **Cover:** the plain ground, a huge tight title, the meta line as mono capitals under a
-  full-width hairline.
+- **Cover:** the plain ground, a huge tight title, the meta line in mono capitals, no rule.
 - **Section dividers:** the plain ground, `[02]` in mono over a hairline at the top, the name
   enormous at the foot.
-- **Cards:** index rows: number, title and line side by side, hairlines between.
-- **Compare:** two columns under ink hairlines, headings as mono labels; the argued side's label
+- **Cards:** index rows: number, title and line side by side, faint hairlines between.
+- **Compare:** two columns under faint hairlines, headings as mono labels; the argued side's label
   inverts to a solid ink tag.
 - **Lists:** index rows with a mono number.
 - **Stats:** big figures in medium weight, mono captions, a hairline over each.
-- **Timeline, bento, table:** ink hairlines, mono labels, no fills; the bento's accent cell is the
+- **Timeline, bento, table:** faint hairlines, mono labels, no fills; the bento's accent cell is the
   one solid block.
 - **Eyebrows:** mono capitals after a small solid square.
 

@@ -50,15 +50,15 @@
   font: 900 calc(var(--t-item, 25px) * 1.4)/1 var(--font-display); letter-spacing: -.04em;
 }
 
-/* stats: huge figures over a thick accent bar */
+/* stats: huge figures over an orange hairline */
 [data-look="poster"] .slide--stats .stats { gap: 28px; }
 [data-look="poster"] .slide--stats .stat,
-[data-look="poster"] .slide--stats .stat:first-child { border: 0; border-top: 12px solid var(--accent-ground); padding: 22px 0 0; }
+[data-look="poster"] .slide--stats .stat:first-child { border: 0; border-top: 1px solid var(--accent-ground); padding: 22px 0 0; }
 [data-look="poster"] .slide--stats .stat__num { font-weight: 900; }
 [data-look="poster"] .slide--stats .body { color: var(--fg); font-weight: 500; }
 
-/* timeline: a thick bar with square blocks */
-[data-look="poster"] .slide--timeline .timeline::before { height: 8px; top: 4px; background: var(--fg); left: 0; right: 0; }
+/* timeline: a hairline with square blocks */
+[data-look="poster"] .slide--timeline .timeline::before { height: 1px; top: 8px; background: var(--fg); left: 0; right: 0; }
 [data-look="poster"] .slide--timeline .step::before { width: 16px; height: 16px; border-radius: 0; box-shadow: none; background: var(--accent-ground); top: -38px; }
 [data-look="poster"] .slide--timeline .step .caption { font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--fg); }
 
@@ -67,9 +67,9 @@
 [data-look="poster"] .slide--bento .cell { border: 0; border-radius: 0; }
 [data-look="poster"] .slide--bento .cell .stat__num { font-weight: 900; }
 
-[data-look="poster"] .slide--table thead th { color: var(--fg); font-family: var(--font-body); font-weight: 800; border-bottom: 4px solid var(--fg); }
+[data-look="poster"] .slide--table thead th { color: var(--fg); font-family: var(--font-body); font-weight: 800; border-bottom: 1px solid var(--fg); }
 [data-look="poster"] .slide--table td { color: var(--fg); }
-[data-look="poster"] .slide--quote blockquote { font-family: var(--font-display); font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+[data-look="poster"] .slide--quote blockquote { font-family: var(--font-display); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; }
 [data-look="poster"] .slide--code pre { border-radius: 0; box-shadow: none; border: 0; }
 [data-look="poster"] .slide--code pre::before { border-radius: 0; }
 [data-look="poster"] .slide--number .stat__num { font-weight: 900; }

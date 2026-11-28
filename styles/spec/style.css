@@ -12,7 +12,7 @@
   content: ""; display: inline-block; width: .42em; height: .74em; margin-left: .12em;
   vertical-align: -.04em; background: var(--accent);
 }
-[data-look="spec"] .slide--title .meta { border-top: 1px dashed var(--faint); font-family: var(--font-mono); letter-spacing: 0; }
+[data-look="spec"] .slide--title .meta { border-top: 0; padding-top: 0; font-family: var(--font-mono); letter-spacing: 0; }
 
 /* section dividers: the terminal. Ink ground, a // index in the accent */
 [data-look="spec"] .slide--section:not([data-ground]) { background: var(--ink-ground); color: var(--ink-ground-fg); }

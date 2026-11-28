@@ -21,7 +21,7 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ### A curated style catalogue replaces the look onboarding
 **runtime, docs, skeleton, attribute, feature**
-- Styles are samples, not a menu: `styles/TASTE.md` (shipped empty) is the taste every look
+- Styles are samples, not a menu: `styles/TASTE.md` (the house taste upstream) is the taste every look
   stays inside, and §4's look question leads with a style drafted for the deck from it. Drafted
   styles follow the same contract as the samples and live in the deck folder until kept.
 - New attribute `data-variant` on a `<section>`: a style's own composition of a stock layout,
@@ -29,7 +29,7 @@ the named thing has something to do or to delete), **port** (every fork has to a
 - `preview.py --board` renders the taste board (every sample layout in every style, Love / Fine /
   No and a note on each); `SKILL.md` §8 "Training taste" turns the marks into `TASTE.md` and
   drafted styles. Brands train styles too (`BRANDING.md` §6b).
-- New `styles/`: six sample styles (`index`, `grid`, `ink`, `spec`, `block`, `poster`),
+- New `styles/`: seven sample styles (`clear`, the default, then `index`, `grid`, `ink`, `spec`, `block`, `poster`),
   each a folder with `style.md` (description, fit, inspiration, fonts, signature, rules, tweaks),
   a `light.css`/`dark.css` token pair, and `style.css`: treatments scoped to
   `<body data-look="<name>">` that change composition, not only colour (cards as boxes, ruled

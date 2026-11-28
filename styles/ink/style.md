@@ -1,6 +1,6 @@
 # Ink
 
-Private-bank quiet, dark first. Regular-weight headlines, hairline frames instead of fills,
+Private-bank quiet. Medium-weight headlines, hairline frames instead of fills,
 figures in light weight, mono capitals for labels, and one champagne accent. Nothing shouts; the
 spacing does the work. It reads as expensive and certain.
 
@@ -16,7 +16,7 @@ spacing does the work. It reads as expensive and certain.
 
 ## Treatments
 
-- **Cover:** crop marks, a regular-weight title, the meta line in mono capitals.
+- **Cover:** crop marks, a medium-weight title, the meta line in mono capitals, no rule.
 - **Section dividers:** the ink ground, centred: a mono index in champagne over the name.
 - **Cards:** hairline frames side by side, the number in mono at the top right.
 - **Compare:** two hairline frames; the argued one framed and headed in champagne.
@@ -27,7 +27,8 @@ spacing does the work. It reads as expensive and certain.
 ## Rules
 
 Allowed:
-- Open on the dark ground. `data-ground="ink"` on dividers (the style does it) and the close.
+- Open on the light ground; the dark pair is for a dark stage. Dividers take the ink ground (the
+  style does it), and so may the close.
 - `data-scale` `l` on statements and numbers; `data-anchor` centred or left.
 
 Never:

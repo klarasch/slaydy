@@ -1,0 +1,40 @@
+# Clear
+
+The house default: a product company's deck done properly. Inter set semibold and tight on white
+or near-black, hairline-bordered panels with soft corners, quiet greys and one indigo. Nothing
+decorates; the type and the spacing carry it. It reads as precise, current and easy to trust.
+
+- **Fits:** most decks. Product and engineering reviews, strategy, all-hands, customer and investor
+  decks, workshops; any room, unless the content asks for a louder look.
+- **Not for:** a launch that has to shout, or a brand-led consumer story (`block`, `poster`).
+- **Like:** Linear and Vercel: their product pages, changelogs and launch decks.
+- **Fonts:** Inter for everything, Geist Mono for small numbers.
+  `<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">`
+- **Signature:** the label chip. Eyebrows and the divider number sit in a hairline pill.
+
+## Treatments
+
+- **Cover:** plain ground, the title at 1.15× display, semibold and tight, no rule anywhere.
+- **Section dividers:** the plain ground, the number in a chip over a big semibold name.
+- **Cards:** hairline panels on a light grey, soft corners, a small mono number.
+- **Compare:** two hairline panels; the argued side outlined and headed in indigo.
+- **Lists:** faint hairlines, mono numbers set right in their column.
+- **Stats:** semibold figures, faint dividers.
+- **Timeline:** a hairline with small solid dots.
+
+## Rules
+
+Allowed:
+- `data-ground="ink"` on the cover, the close and one hero slide: near-black in light decks,
+  near-white in dark ones.
+- `data-ground="accent"` (indigo) on at most one slide.
+- `data-scale` `l` and `xl` on statements and numbers.
+
+Never:
+- heavy lines or fills behind text other than the panels and one ground.
+- more than one accent moment per slide.
+
+## Tweaks that stay inside it
+
+- Accent: one colour that holds 4.5:1 on white and on near-black (indigo, blue, green).
+- Font: Geist, or another neo-grotesk with an optical display size.

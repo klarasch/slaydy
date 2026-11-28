@@ -21,8 +21,8 @@ to action.
 - **Cards:** solid ink blocks with a large orange number.
 - **Compare:** two halves with no gap: the plain side grey, the argued side solid orange.
 - **Lists:** big orange numerals, no rules.
-- **Stats:** huge figures over a thick orange bar.
-- **Timeline:** a thick ink bar with square orange markers.
+- **Stats:** huge figures over an orange hairline.
+- **Timeline:** an ink hairline with square orange markers.
 - **Emphasis:** `<strong>` in a headline becomes a solid block in the slide's ink with the
   words in its ground.
 

@@ -22,12 +22,13 @@ the taste's **Never** lines are the guardrails; the skill follows them like a br
 
 ## The samples
 
-Upstream's six, quieter first. They are material for your own taste, not a
+Upstream's seven, quieter first. `clear` is the default the house taste names for most decks. They are material for your own taste, not a
 menu: drop any you never want, and the board (`preview.py --board`) shows which treatments to
 keep.
 
 | style | in a line | fits |
 |---|---|---|
+| `clear` | The house default, Linear-grade: Inter semibold, hairline panels, quiet greys, one indigo | most decks |
 | `index` | A studio's case-study index: mono bracket labels, full-width hairline rows, one cobalt | strategy, investor updates, studio pitches, crits |
 | `grid` | Swiss: bold type, everything hangs from heavy rules, red numerals | plans, roadmaps, operating reviews, recommendations |
 | `ink` | Dark first: hairline frames, light figures, champagne accent, crop marks | finance, fundraising, board, premium keynotes |

@@ -1,11 +1,11 @@
 /* style: ink, dark. Tokens only; the composition is in style.css. */
 :root {
   --app-bg: #030405;
-  --bg: #0b0d10;
+  --bg: #121519;
   --fg: #ecebe6;
   --muted: rgba(236, 235, 230, 0.6);
   --faint: rgba(236, 235, 230, 0.14);
-  --surface: #14171b;
+  --surface: #1b1f24;
   --accent: #d6c08a;
   --accent-2: #8fb3c7;
   --accent-fg: #0b0d10;
@@ -22,7 +22,7 @@
   --ink-ground: #ecebe6;
   --ink-ground-fg: #0b0d10;
   --ink-ground-accent: #6b5320;
-  --heading-weight: 400;
+  --heading-weight: 500;
   --heading-tracking: 1.15;
   --eyebrow-case: uppercase;
   --eyebrow-tracking: .1em;

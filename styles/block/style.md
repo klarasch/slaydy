@@ -21,9 +21,9 @@ gutters, lots of colour and no decoration. It reads as a brand people want to we
 - **Section dividers:** the yellow field, a heavy number, the name at 1.5× display.
 - **Cards:** three solid tiles, yellow, cobalt and coral, the number at headline size.
 - **Compare:** two halves with no gap: the plain side light grey, the argued side yellow.
-- **Lists:** big display numbers in the accent, no rules.
+- **Lists:** big display numbers in the accent, set right in their column, no rules.
 - **Stats:** one coloured field per figure.
-- **Timeline:** a thick bar in the three colours, a segment per step.
+- **Timeline:** a faint hairline, each step a solid square in one of the three colours.
 - **Bento:** grey cells, the accent cell cobalt.
 
 ## Rules
