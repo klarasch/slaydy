@@ -543,6 +543,9 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
                 elif undeclared:
                     check(f"{at}: {', '.join(undeclared)} set inline on <{n.tag}> — leave it if this install's layout reads it "
                           f"(and name it under \"inline_properties\" in lint.json); remove it if you made it up")
+            if "eyebrow" in n.cls and " ".join(n.text(_ignored).split()).lower().strip(".:") in (
+                    "section", "agenda", "chapter", "part", "slide", "title", "kicker", "eyebrow", "intro", "introduction"):
+                fix(f'{at}: the eyebrow "{" ".join(n.text(_ignored).split())}" only names the slide type — drop it or say something')
             if {"meta", "eyebrow", "chip", "caption"} & set(n.cls) and SEPARATOR.search(n.text(_ignored).strip()):
                 fix(f'{at}: a typed separator in "{" ".join(n.text(_ignored).split())[:40]}" — '
                     f"use bare <span>s in .meta, or reword (SKILL.md §10)")

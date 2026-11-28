@@ -19,6 +19,21 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Grounds are theme tokens, so dark decks aren't inverted
+**runtime, docs, feature**
+- `--accent-ground` / `--accent-ground-fg` set the accent as a fill (section dividers,
+  `data-ground="accent"`, the accent bento cell); `--ink-ground` / `--ink-ground-fg` set the
+  contrast ground of `data-ground="ink"`. Defaults are the old behaviour (accent; inverted).
+- `base-dark` fills with the same saturated cobalt as `base-light`, and its contrast ground is a
+  deep cobalt instead of an inverted light slide. Its lifted accent stays for text on dark.
+- `--chrome-tracking` sets the footer's letter-spacing; the base themes tighten it to .01em.
+- In the stock look the cover takes `data-ground="ink"` (`SKILL.md` §4).
+- Section dividers lose the stock "Section" eyebrow; the lint flags an eyebrow that only names
+  the slide type.
+
+**Forks:** check. A dark brand theme can set `--accent-ground` and `--ink-ground` to keep its
+fills saturated; a theme that set nothing renders as before.
+
 ### Long sessions may have more than 40 slides
 **docs, fix**
 - The 40-slide cap is for an hour or less; a longer session (a lecture, a workshop) may run to

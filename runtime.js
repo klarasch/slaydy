@@ -1945,7 +1945,7 @@
   const LAYOUTS = [
     { key: "blank", label: "Blank", html: () => `<section class="slide slide--blank" data-title="Blank"></section>` },
     { key: "title", label: "Title", html: () => `<section class="slide slide--title" data-bare data-title="Title"><p class="eyebrow">Kicker</p><h1 class="display">Headline goes here</h1><div class="meta"><span>Author</span><span>Date</span></div></section>` },
-    { key: "section", label: "Section", html: () => `<section class="slide slide--section" data-bare data-title="Section"><p class="index">01</p><p class="eyebrow">Section</p><h2 class="display">Name</h2></section>` },
+    { key: "section", label: "Section", html: () => `<section class="slide slide--section" data-bare data-title="Section"><p class="index">01</p><h2 class="display">Name</h2></section>` },
     { key: "statement", label: "Statement", html: () => `<section class="slide slide--statement" data-title="Statement"><p class="eyebrow">Kicker</p><h2 class="display">Headline goes here</h2><p class="lead">One sentence of support.</p></section>` },
     { key: "quote", label: "Quote", html: () => `<section class="slide slide--quote" data-title="Quote"><blockquote class="serif">Quotation goes here.</blockquote><figcaption><span class="caption">Attribution</span></figcaption></section>` },
     { key: "bullets", label: "Bullets", html: () => `<section class="slide slide--bullets" data-title="Bullets"><div class="stack stack--sm"><p class="eyebrow">Kicker</p><h2 class="h1">Headline goes here</h2></div><ul><li>One sentence per bullet.</li><li>One sentence per bullet.</li><li>One sentence per bullet.</li></ul></section>` },

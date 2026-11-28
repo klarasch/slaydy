@@ -100,9 +100,11 @@ A deck without `data-use` was written for the older, smaller type and keeps its 
 ```
 
 ### `slide--section` — divider, fills with the accent colour
+The number and the name are the divider. An eyebrow only if it says something the name doesn't
+(never the word "Section").
 ```html
 <section class="slide slide--section" data-bare data-title="Section: X">
-  <p class="index">02</p><p class="eyebrow">Section</p>
+  <p class="index">02</p>
   <h2 class="display">Name</h2>
 </section>
 ```

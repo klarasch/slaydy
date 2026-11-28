@@ -325,7 +325,9 @@ Set `<link rel="stylesheet" href="themes/<name>.css" id="theme">`.
 **The stock pair.** Upstream slaydy ships one neutral look on two grounds, `base-light` (the
 default) and `base-dark`, and no brand. Use `base-dark` when the user asks for dark, or for a
 keynote on a dark stage; otherwise `base-light`, without asking. Set
-`<body data-themes="base-light base-dark">` so `T` flips it.
+`<body data-themes="base-light base-dark">` so `T` flips it. In the stock look the cover takes
+`data-ground="ink"` (near-black on light, deep cobalt on dark) and section dividers take the
+accent: the deck opens with contrast and its acts read at a glance.
 
 **Look, on a stock install only.** With no brand installed, the look is one more brief question,
 asked in the same message, default "stock":

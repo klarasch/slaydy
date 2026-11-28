@@ -399,7 +399,7 @@ body:not(.is-editing):not(.is-overview) .slide.is-active figure[data-kenburns] i
   align-items: center;
   justify-content: space-between;
   font: 500 var(--t-chrome, 12px)/1 var(--font-label, var(--font-mono));
-  letter-spacing: .06em;
+  letter-spacing: var(--chrome-tracking, .06em);
   color: var(--muted);
   pointer-events: none;
 }
@@ -441,7 +441,7 @@ body[data-eyebrows="none"] .slide .eyebrow { display: none; }
   color: var(--accent);
 }
 .slide--bento .cell .glyph { width: 22px; height: 22px; }
-.slide--bento .cell--accent .glyph { color: var(--accent-fg); }
+.slide--bento .cell--accent .glyph { color: var(--accent-ground-fg, var(--accent-fg)); }
 .slide--stats .stat .glyph { width: 24px; height: 24px; }
 .slide--compare .col .glyph { width: 22px; height: 22px; }
 /* bullets: a glyph in the marker column replaces that item's counter/dot */
@@ -736,10 +736,10 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 .slide--section {
   justify-content: center;
   gap: 22px;
-  background: var(--slide-bg, var(--section-bg, var(--accent)));
-  color: var(--section-fg, var(--accent-fg));
+  background: var(--slide-bg, var(--section-bg, var(--accent-ground, var(--accent))));
+  color: var(--section-fg, var(--accent-ground-fg, var(--accent-fg)));
 }
-.slide--section .eyebrow { color: color-mix(in oklab, var(--section-fg, var(--accent-fg)) 84%, transparent); }
+.slide--section .eyebrow { color: color-mix(in oklab, var(--section-fg, var(--accent-ground-fg, var(--accent-fg))) 84%, transparent); }
 .slide--section .eyebrow b { color: inherit; }   /* accent-on-accent would vanish */
 .slide--section .display { font-size: calc(var(--t-display, 92px) * 1.17 * var(--k, 1)); }
 .slide--section .slide__wash { opacity: .25; }
@@ -754,31 +754,41 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
   opacity: var(--section-index-opacity, .7);
 }
 
-/* --- grounds: data-ground="accent|ink" paints any slide in the accent, or inverted ---
-   An act opener, a pull quote, the one number that matters. The slide keeps its layout and its
-   theme; only the ground and the ink swap. The theme's colours are captured on the slide and
-   re-declared on its children, so a token can be redefined from its own old value. */
+/* --- grounds: data-ground="accent|ink" paints any slide in the accent, or the contrast ground ---
+   An act opener, the cover, the one number that matters. The slide keeps its layout and theme;
+   only the ground and its ink change. Two theme tokens say what the grounds are, so a dark
+   theme is not just inverted:
+     --accent-ground / --accent-ground-fg   the accent as a fill (section dividers, accent
+                                            slides, the accent bento cell). Default --accent /
+                                            --accent-fg; a dark theme whose --accent is lifted
+                                            for text on dark sets the saturated brand colour here.
+     --ink-ground / --ink-ground-fg         the contrast ground. Default: inverted (--fg / --bg).
+                                            A dark theme sets its own, e.g. a deep tinted ground.
+   The colours are captured on the slide and re-declared on its children, so a token can be
+   redefined from its own old value. */
 .slide[data-ground] {
-  --g-fg: var(--fg); --g-bg: var(--bg); --g-accent: var(--accent); --g-accent-fg: var(--accent-fg);
+  --g-fg: var(--fg); --g-bg: var(--bg); --g-accent: var(--accent);
+  --g-acc-ground: var(--accent-ground, var(--accent)); --g-acc-ink: var(--accent-ground-fg, var(--accent-fg));
+  --g-ink-ground: var(--ink-ground, var(--fg)); --g-ink-ink: var(--ink-ground-fg, var(--bg));
 }
-.slide[data-ground="accent"] { background: var(--accent); color: var(--accent-fg); }
+.slide[data-ground="accent"] { background: var(--g-acc-ground); color: var(--g-acc-ink); }
 .slide[data-ground="accent"] > * {
-  --fg: var(--g-accent-fg); --bg: var(--g-accent);
-  --accent: var(--g-accent-fg); --accent-fg: var(--g-accent);
-  --muted: color-mix(in oklab, var(--g-accent-fg) 88%, transparent);
-  --faint: color-mix(in oklab, var(--g-accent-fg) 24%, transparent);
-  --surface: color-mix(in oklab, var(--g-accent-fg) 12%, var(--g-accent));
+  --fg: var(--g-acc-ink); --bg: var(--g-acc-ground);
+  --accent: var(--g-acc-ink); --accent-fg: var(--g-acc-ground);
+  --muted: color-mix(in oklab, var(--g-acc-ink) 88%, transparent);
+  --faint: color-mix(in oklab, var(--g-acc-ink) 24%, transparent);
+  --surface: color-mix(in oklab, var(--g-acc-ink) 12%, var(--g-acc-ground));
   --eyebrow-color: var(--muted);
 }
-.slide[data-ground="ink"] { background: var(--fg); color: var(--bg); }
+.slide[data-ground="ink"] { background: var(--g-ink-ground); color: var(--g-ink-ink); }
 .slide[data-ground="ink"] > * {
-  --fg: var(--g-bg); --bg: var(--g-fg);
-  --muted: color-mix(in oklab, var(--g-bg) 66%, transparent);
-  --faint: color-mix(in oklab, var(--g-bg) 16%, transparent);
-  --surface: color-mix(in oklab, var(--g-bg) 9%, var(--g-fg));
+  --fg: var(--g-ink-ink); --bg: var(--g-ink-ground);
+  --muted: color-mix(in oklab, var(--g-ink-ink) 66%, transparent);
+  --faint: color-mix(in oklab, var(--g-ink-ink) 16%, transparent);
+  --surface: color-mix(in oklab, var(--g-ink-ink) 9%, var(--g-ink-ground));
   --eyebrow-color: var(--muted);   /* a theme's eyebrow colour was resolved against the old ground */
   /* the accent was chosen for the old ground; pull it toward the new ink so it keeps contrast */
-  --accent: color-mix(in oklab, var(--g-accent) 62%, var(--g-bg));
+  --accent: color-mix(in oklab, var(--g-accent) 62%, var(--g-ink-ink));
 }
 .slide[data-ground] .slide__wash { display: none; }
 
@@ -1062,9 +1072,9 @@ body[data-use] :is(.slide--cards, .slide--bento, .slide--stats, .slide--compare)
 }
 .slide--bento .cell--wide { grid-column: span 2; }
 .slide--bento .cell--tall { grid-row: span 2; }
-.slide--bento .cell--accent { background: var(--accent); border-color: transparent; color: var(--accent-fg); }
+.slide--bento .cell--accent { background: var(--accent-ground, var(--accent)); border-color: transparent; color: var(--accent-ground-fg, var(--accent-fg)); }
 .slide--bento .cell--accent .body,
-.slide--bento .cell--accent .caption { color: color-mix(in oklab, var(--accent-fg) 88%, transparent); }
+.slide--bento .cell--accent .caption { color: color-mix(in oklab, var(--accent-ground-fg, var(--accent-fg)) 88%, transparent); }
 .slide--bento .cell .stat__num {
   font-family: var(--font-display);
   font-size: calc(var(--t-stat, 88px) * .615); line-height: .95; letter-spacing: calc(-.03em * var(--heading-tracking, 1)); font-weight: var(--heading-weight, 600);
@@ -2115,7 +2125,7 @@ body.is-black::after { content: ""; position: fixed; inset: 0; background: #000;
      override or its bands fade to the wrong color and the whole slide
      visibly shifts hue. (Caught by pixel-diffing this exact slide type.) */
   .slide--section .slide__wash {
-    --wash-base: var(--slide-bg, var(--section-bg, var(--accent)));
+    --wash-base: var(--slide-bg, var(--section-bg, var(--accent-ground, var(--accent))));
   }
   /* .slide--section's `opacity: .25` (base rule, ~line 520) is a uniform
      element-level alpha over an already-opaque gradient — measured: this

@@ -25,6 +25,11 @@
   --eyebrow-tracking: 0;
   --eyebrow-color: var(--muted);
 
+  --chrome-tracking: .01em;
+  /* fills and the contrast ground: the same saturated cobalt in light and dark */
+  --accent-ground: #2b4dff;
+  --accent-ground-fg: #ffffff;
+
   --card-border: 1px solid transparent;
   --card-radius: 20px;
   --media-radius: 16px;
