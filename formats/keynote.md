@@ -35,6 +35,7 @@ If the user says to just go, run all three, and say which decisions you made for
 
 - Vary the scale and position from scene to scene. Use the whole canvas, and let some slides be
   almost empty.
+  On stock layouts, `data-scale` and `data-anchor` (`LAYOUTS.md`) do this without CSS.
 - Stock layouts stay welcome where they are right: `statement`, `image`, `full`, `number`,
   `quote`. A keynote doesn't need every slide to be custom. Aim for a third to a half.
 - The motif does the connecting. If a scene has no relation to it, question the scene.

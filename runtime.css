@@ -452,7 +452,7 @@ body[data-eyebrows="none"] .slide .eyebrow { display: none; }
 .slide--bullets li:has(> .glyph)::before { content: none; }
 .display {
   font-family: var(--font-display);
-  font-size: var(--t-display, 92px);
+  font-size: calc(var(--t-display, 92px) * var(--k, 1));
   line-height: .96;
   letter-spacing: calc(-.035em * var(--heading-tracking, 1));
   font-weight: var(--heading-weight, 600);
@@ -668,7 +668,7 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 
 /* --- title --- */
 .slide--title { justify-content: flex-end; gap: 30px; }
-.slide--title .display { font-size: calc(var(--t-display, 92px) * 1.02); max-width: 16ch; }
+.slide--title .display { font-size: calc(var(--t-display, 92px) * 1.02 * var(--k, 1)); max-width: 16ch; }
 .slide--title .meta {
   display: flex;
   gap: 18px;                 /* the generated separator supplies the rest */
@@ -741,7 +741,7 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 }
 .slide--section .eyebrow { color: color-mix(in oklab, var(--section-fg, var(--accent-fg)) 84%, transparent); }
 .slide--section .eyebrow b { color: inherit; }   /* accent-on-accent would vanish */
-.slide--section .display { font-size: calc(var(--t-display, 92px) * 1.17); }
+.slide--section .display { font-size: calc(var(--t-display, 92px) * 1.17 * var(--k, 1)); }
 .slide--section .slide__wash { opacity: .25; }
 /* --wash-opacity: 0 means no wash, on the divider too */
 @supports (opacity: round(up, .5, 1)) {
@@ -756,14 +756,14 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 
 /* --- statement / big idea --- */
 .slide--statement { justify-content: center; align-items: flex-start; gap: 28px; }
-.slide--statement .display { font-size: calc(var(--t-display, 92px) * .935); max-width: 17ch; }
+.slide--statement .display { font-size: calc(var(--t-display, 92px) * .935 * var(--k, 1)); max-width: 17ch; }
 
 /* --- quote --- */
 .slide--quote { justify-content: center; gap: 40px; }
 .slide--quote blockquote {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: var(--t-quote, 62px);
+  font-size: calc(var(--t-quote, 62px) * var(--k, 1));
   line-height: 1.12;
   letter-spacing: -.02em;
   font-size-adjust: var(--heading-size-adjust, none);
@@ -1025,7 +1025,7 @@ body[data-use] .slide--stats .stat__num { margin: 0; }
 .slide--number { justify-content: center; gap: 24px; }
 .slide--number .stat__num {
   font-family: var(--font-display);
-  font-size: var(--t-hero, 210px); line-height: .88; letter-spacing: calc(-.05em * var(--heading-tracking, 1)); font-weight: var(--heading-weight, 600);
+  font-size: calc(var(--t-hero, 210px) * var(--k, 1)); line-height: .88; letter-spacing: calc(-.05em * var(--heading-tracking, 1)); font-weight: var(--heading-weight, 600);
   font-size-adjust: var(--heading-size-adjust, none);
   margin: 0;
 }
@@ -1216,8 +1216,27 @@ body[data-use] .slide--table :is(th, td) { padding-block: 12px; }
 
 /* --- end card --- */
 .slide--end { justify-content: center; align-items: center; text-align: center; gap: 26px; }
-.slide--end .display { font-size: calc(var(--t-display, 92px) * 1.04); }
+.slide--end .display { font-size: calc(var(--t-display, 92px) * 1.04 * var(--k, 1)); }
 .slide--end .lead { max-width: 34ch; }
+
+/* --- composition: data-scale and data-anchor on the hero layouts ---
+   Not every big-type slide should be the same size in the same place. data-scale sizes the hero
+   text (the .display, the quotation, the hero figure); data-anchor places the content on the
+   canvas. Both only on the layouts named here; the budgets assume the default size, so "l"
+   wants about two-thirds of the words and "xl" a few. */
+:is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full)[data-scale="s"]  { --k: .75; }
+:is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full)[data-scale="l"]  { --k: 1.3; }
+:is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full)[data-scale="xl"] { --k: 1.7; }
+:is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full)[data-anchor] { text-align: left; align-items: flex-start; }
+:is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full)[data-anchor^="top"] { justify-content: flex-start; }
+:is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full):is([data-anchor="left"], [data-anchor="center"], [data-anchor="right"]) { justify-content: center; }
+:is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full)[data-anchor^="bottom"] { justify-content: flex-end; }
+:is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full):is([data-anchor="top"], [data-anchor="center"], [data-anchor="bottom"]) { align-items: center; text-align: center; }
+:is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full)[data-anchor$="right"] { align-items: flex-end; text-align: right; }
+/* the title's meta row and the quote's attribution follow the text, not the left edge */
+.slide[data-anchor]:is([data-anchor="top"], [data-anchor="center"], [data-anchor="bottom"]) :is(.meta, figcaption) { justify-content: center; }
+.slide[data-anchor$="right"] :is(.meta, figcaption) { justify-content: flex-end; }
+.slide--full[data-anchor] .overlay { align-items: inherit; }
 
 /* --- placeholder: a slide left for a later Claude pass --- */
 .slide--placeholder {

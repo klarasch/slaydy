@@ -1471,6 +1471,7 @@
     if (optionsValidated) validateOption(d);
     return d;
   }
+  const HERO = /\bslide--(title|section|statement|quote|number|end|full)\b/;
   let optionsValidated = false;
   [
     { name: "data-fit", derived: true },
@@ -1482,6 +1483,14 @@
     { name: "data-note", label: "Change request", type: "text" },
     { name: "data-transition", group: "Slide", label: "Transition", values: ["fade", "rise", "zoom", "push", "wipe", "none"], hint: "How this slide enters. Default follows the deck." },
     { name: "data-bare", group: "Slide", label: "Bare", type: "flag", hint: "Hide the footer — logo, label, page number." },
+    { name: "data-scale", group: "Slide", label: "Size", values: ["s", "l", "xl"],
+      when: s => HERO.test(s.className), hint: "Size of the big text. Default is medium; large and extra large want fewer words." },
+    { name: "data-anchor", group: "Slide", label: "Position",
+      values: ["top-left", "top", "top-right", "left", "center", "right", "bottom-left", "bottom", "bottom-right"],
+      when: s => HERO.test(s.className), hint: "Where the content sits on the slide. Default is the layout's own." },
+    { name: "data-density", group: "Slide", label: "Dense", values: ["dense"],
+      when: () => document.body.hasAttribute("data-use"),
+      hint: "Smaller, reading-size type on this one slide, for a table or roadmap that has to stay whole." },
     { name: "data-reveal-all", group: "Content", label: "Reveal at once", type: "flag",
       hint: "Show progressive-reveal content immediately instead of step by step.",
       when: s => hasOwn(s, "[data-reveal]"),

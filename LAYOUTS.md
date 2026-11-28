@@ -109,6 +109,19 @@ A deck without `data-use` was written for the older, smaller type and keeps its 
 ### `slide--statement` — one big idea
 `.eyebrow` + `.display` (≤17ch wide) + optional `.lead`.
 
+### Size and position on the hero layouts — `data-scale`, `data-anchor`
+On `title`, `section`, `statement`, `quote`, `number`, `end` and `full`, two attributes on the
+`<section>` vary the composition without any CSS:
+
+- `data-scale="s|l|xl"` sizes the big text (the `.display`, the quotation, the hero figure):
+  .75, 1.3 or 1.7 times the default. `l` wants about two-thirds of the budget's words; `xl`
+  is for a few words, a name or one figure.
+- `data-anchor` places the content: `top-left`, `top`, `top-right`, `left`, `center`,
+  `right`, `bottom-left`, `bottom`, `bottom-right`. Centre and the middle row centre the text.
+
+Vary them across a talk so the big slides are not all one size in one place; leave them off
+in a `deck` unless a slide calls for it. Both are in the Options panel.
+
 ### `slide--quote`
 `<blockquote class="serif">` + `<figcaption>` with optional `<img class="avatar">` and `.caption`.
 

@@ -20,4 +20,8 @@ for a in sys.argv[1:]:
     else:
         root = a
 handler = partial(NoCache, directory=root) if root else NoCache
+# the stock listen backlog is 5: a deck page opens more parallel requests than that, and the
+# overflow came back as ERR_CONNECTION_RESET on runtime.js, so the deck sometimes never booted
+ThreadingHTTPServer.request_queue_size = 128
+ThreadingHTTPServer.daemon_threads = True
 ThreadingHTTPServer(("127.0.0.1", port), handler).serve_forever()

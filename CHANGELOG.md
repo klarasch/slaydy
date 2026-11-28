@@ -19,6 +19,19 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Big slides can change size and position
+**runtime, docs, attribute, feature**
+- `data-scale="s|l|xl"` and `data-anchor="top-left … bottom-right"` on `title`, `section`,
+  `statement`, `quote`, `number`, `end` and `full` (`LAYOUTS.md`). The hero text sizes read a
+  `--k` multiplier.
+- The Options panel offers Size, Position and, in a deck with `data-use`, Dense
+  (`data-density="dense"`).
+- The dev server (`.claude/serve.py`) takes 128 queued connections instead of 5, which ended
+  the random `ERR_CONNECTION_RESET` on `runtime.js` that left a deck unbooted.
+
+**Forks:** check. A theme that sets `font-size` on those layouts' `.display` with its own
+selector keeps its size and ignores `data-scale`; read `--k` in it to follow.
+
 ### Decoration follows the deck's use, and can be switched off
 **runtime, docs, attribute, feature**
 - `<body data-footer="none|number|label|full">` sets what the footer shows. Unset, a
