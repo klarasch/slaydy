@@ -7,7 +7,8 @@ A rehearsed talk on a stage. Few words, a story, and scenes designed for this ta
 speaker carries the content; the slides carry the feeling and the one thing to remember.
 
 This file replaces the "Deck structure" list and the bespoke row of "Tier → motion" in
-`SKILL.md` §3. The brief is always `format=keynote; tier=bespoke`.
+`SKILL.md` §3. The brief is always `format=keynote; use=presented; tier=bespoke`, and the body
+carries `data-use="presented"`.
 
 ## 1. Work in three gates
 

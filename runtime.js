@@ -3115,13 +3115,64 @@
     if (inMotion(slide)) { slide._fitTimer = setTimeout(() => measureOverflow(slide), 120); return; }
     slide.removeAttribute("data-fit");
     slide.removeAttribute("data-overflow");
-    for (const f of [0.95, 0.9, 0.85, 0.8]) {
+    // A deck written for a use (data-use) has a legibility floor: shrinking would take its
+    // smallest text under 16px, so an overflowing slide is flagged as it is, to be split or cut.
+    for (const f of document.body.hasAttribute("data-use") ? [] : [0.95, 0.9, 0.85, 0.8]) {
       if (!overflows(slide)) return;
       slide.dataset.fit = f;
     }
     if (overflows(slide)) slide.dataset.overflow = "";
   }
   const measureAll = () => slides.forEach(measureOverflow);
+
+  /* ------------------------------------------------------------------ audit */
+  // window.slaydy.audit(): one row per slide for tests and the verify step: the smallest text
+  // on it (slide px, 1280-wide canvas), words on screen, overflow, and the lowest text contrast
+  // against the slide's ground. Speaker notes, stickers and runtime chrome other than the
+  // footer are left out. { floor } is 16 in a deck with data-use; rows under it carry tooSmall.
+  function audit({ log = true } = {}) {
+    const floor = document.body.hasAttribute("data-use") ? 16 : 0;
+    const lum = c => {
+      const m = c.match(/[\d.]+/g); if (!m) return null;
+      const [r, g, b] = m.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+      return { l: .2126 * r + .7152 * g + .0722 * b, a: m[3] === undefined ? 1 : +m[3] };
+    };
+    const ground = el => {
+      for (let n = el; n; n = n.parentElement) {
+        const bg = getComputedStyle(n).backgroundColor, L = lum(bg);
+        if (L && L.a > .5) return L.l;
+        if (n.classList?.contains("slide")) return L ? L.l : null;
+      }
+      return null;
+    };
+    const rows = slides.map((slide, i) => {
+      let min = Infinity, minAt = "", words = 0, contrast = Infinity;
+      const walker = document.createTreeWalker(slide, NodeFilter.SHOW_TEXT);
+      for (let t; (t = walker.nextNode());) {
+        const el = t.parentElement, txt = t.textContent.trim();
+        if (!txt || el.closest("aside.notes, .sticker, .slide__overflow-badge, .media-hover, .badge, [data-runtime]:not(.slide__chrome), svg, [data-custom]")) continue;
+        const cs = getComputedStyle(el);
+        if (cs.display === "none") continue;
+        const px = parseFloat(cs.fontSize) * (el.currentCSSZoom || 1);
+        if (px < min) { min = px; minAt = el.className || el.tagName.toLowerCase(); }
+        if (!el.closest(".slide__chrome")) words += txt.split(/\s+/).length;
+        const fg = lum(cs.color), bg = ground(el);
+        if (fg && bg != null) {
+          const L = fg.a < 1 ? fg.l * fg.a + bg * (1 - fg.a) : fg.l;
+          contrast = Math.min(contrast, (Math.max(L, bg) + .05) / (Math.min(L, bg) + .05));
+        }
+      }
+      return {
+        slide: i + 1, layout: [...slide.classList].find(c => c.startsWith("slide--"))?.slice(7) || "?",
+        minPx: Math.round(min * 10) / 10, minAt, words,
+        overflow: slide.hasAttribute("data-overflow") || overflows(slide),
+        contrast: contrast === Infinity ? null : Math.round(contrast * 10) / 10,
+        tooSmall: min < floor,
+      };
+    });
+    if (log) console.table(rows);
+    return rows;
+  }
 
   /* ----------------------------------------------------------------- presenter */
   function openPresenter() {
@@ -3579,7 +3630,7 @@
     //             BEFORE mutating, so ⌘Z lands on the extension's edit)
     // toast     — the runtime's own transient message UI
     window.slaydy = {
-      serialize, snapshot, toast, transient: TRANSIENT,
+      serialize, snapshot, toast, transient: TRANSIENT, audit,
       options: { declare: declareOption, get: n => OPTIONS.get(n), all: () => [...OPTIONS.values()] },
       layouts: { add: addLayout, remove: removeLayout, all: () => LAYOUTS.map(l => ({ key: l.key, label: l.label })) },
       transitions: { add: addTransition, all: () => [...OPTIONS.get("data-transition").values] },

@@ -198,8 +198,47 @@ def _ignored(n):
             or (n.tag == "aside" and "notes" in n.cls))
 
 
-HEADLINE = {"title": 8, "section": 4, "statement": 12, "bullets": 8, "split": 8, "full": 8,
-            "gallery": 8, "end": 8, "callout": 6, "callout-full": 5}
+# Density budgets, per how the deck is used (<body data-use>, the brief's use=). "legacy" is
+# a deck with no data-use: the older, smaller type these numbers were first set for. The other
+# three are set for the scales in runtime.css ("type scale") and were tuned by filling every
+# layout to its limit (.claude/budget-test.py) until nothing overflowed. A slide marked
+# data-density="dense" is held to the read budgets.
+_LEGACY = {
+    "headline": {"title": 8, "section": 4, "statement": 12, "bullets": 8, "split": 8, "full": 8,
+                 "gallery": 8, "end": 8, "callout": 6, "callout-full": 5},
+    "lead": 20, "h1": None,
+    "bullets": (5, 14), "agenda": (10, 6),
+    "card": (4, 25), "cell": (3, 14), "stat": (6, 12), "number": 7,
+    "compare": (3, 4, 10), "table": (5, 6, 6, 3), "timeline": (3, 5, 3, 3, 8),
+    "callout": (6, 12), "callout-full": (5, 10), "split": 60, "quote": (30, 12),
+    "credit": 12, "code": (14, 60),
+}
+def _budget(**over):
+    b = {k: (dict(v) if isinstance(v, dict) else v) for k, v in _LEGACY.items()}
+    b["headline"].update(over.pop("headline", {}))
+    b.update(over)
+    return b
+BUDGETS = {
+    "legacy": _budget(),
+    "presented": _budget(
+        headline={"title": 8, "statement": 8, "bullets": 7, "split": 7, "full": 7, "gallery": 7,
+                  "end": 7, "callout": 5, "callout-full": 4},
+        h1=6, lead=14, bullets=(4, 8), agenda=(8, 5), card=(3, 10), cell=(3, 8), stat=(5, 6), number=6,
+        compare=(3, 3, 7), table=(4, 4, 3, 2), timeline=(3, 4, 2, 3, 5), callout=(5, 7),
+        **{"callout-full": (4, 7)}, split=20, quote=(20, 10), credit=10, code=(10, 50)),
+    "both": _budget(
+        headline={"statement": 9, "bullets": 8, "callout": 6, "callout-full": 5},
+        h1=7, lead=14, bullets=(5, 8), agenda=(10, 6), card=(4, 10), cell=(3, 12), stat=(6, 7), number=7,
+        compare=(3, 4, 8), table=(5, 4, 3, 2), timeline=(3, 5, 3, 3, 5), callout=(5, 8),
+        **{"callout-full": (5, 8)}, split=34, quote=(22, 12), credit=12, code=(12, 56)),
+    "read": _budget(
+        headline={"title": 10, "section": 5, "statement": 10, "bullets": 10, "split": 10, "full": 10,
+                  "gallery": 10, "end": 10, "callout": 8, "callout-full": 6},
+        h1=10, lead=22, bullets=(5, 13), agenda=(12, 7), card=(5, 20), cell=(4, 20), stat=(7, 16), number=7,
+        compare=(4, 4, 10), table=(5, 5, 3, 3), timeline=(3, 6, 3, 4, 8), callout=(6, 8),
+        **{"callout-full": (5, 12)}, split=70, quote=(30, 14), credit=14, code=(14, 64)),
+}
+USES = ("presented", "both", "read")
 REVEALS = {"bullets": ("ul", "ol"), "cards": ("cards",), "stats": ("stats",), "bento": ("bento",),
            "compare": ("compare",), "timeline": ("timeline",), "table": ("tbody",)}
 SEPARATOR = re.compile(r"[·•|]|\s[—–/]\s")
@@ -312,6 +351,22 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
     elif fmt == "talk":
         tier = tier or "polished"
     staged = tier in ("polished", "bespoke")
+    # use: how the deck is consumed, which picks the type scale and the budgets. The body's
+    # data-use is what renders; the brief's use= is what was decided. They must agree.
+    body = next((n for n in every if n.tag == "body"), None)
+    use = body.attrs.get("data-use") if body else None
+    brief_use = (re.search(r"use=(\w+)", brief) or [None, None])[1]
+    if use is not None and use not in USES:
+        fix(f'<body data-use="{use}"> — the values are {", ".join(USES)}')
+        use = None
+    if brief_use and brief_use != use:
+        fix(f'the brief says use={brief_use} but <body> has {f"data-use={use!r}" if use else "no data-use"} — '
+            f'set <body data-use="{brief_use}">')
+    elif use is None and brief:
+        check('no data-use on <body> — the deck renders in the older, smaller type; set data-use '
+              '(presented, both or read, SKILL.md §2)')
+    dense = sum(1 for n in deck.kids if isinstance(n, Node) and n.attrs.get("data-density") == "dense")
+
     if not brief:
         check('no <meta name="slaydy-brief"> in <head> — the tier and tone are lost for the next revision')
 
@@ -358,70 +413,87 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
                 count(nodes, lo, hi, what)
             return nodes
 
+        B = BUDGETS["read" if use and s.attrs.get("data-density") == "dense" else (use or "legacy")]
         if k not in skip:
             heads = [n for n in inside if n.tag in ("h1", "h2") or (k == "callout-full" and n.tag == "h3")]
-            if k in HEADLINE:
-                cap(heads[:1], HEADLINE[k], "headline")
-            cap(by_cls("lead"), 20, "lead")
+            if k in B["headline"]:
+                cap(heads[:1], B["headline"][k], "headline")
+            elif B["h1"]:
+                # every other layout's slide headline (.h1): one line, two at most, at this scale
+                cap([n for n in heads[:1] if "h1" in n.cls], B["h1"], "headline")
+            cap(by_cls("lead"), B["lead"], "lead")
             items = by_tag("li")
             nums = by_cls("stat__num")
             if k == "bullets":
-                count(items, 1, 5, "item"); cap(items, 14, "item")
+                n_max, w = B["bullets"]; count(items, 1, n_max, "item"); cap(items, w, "item")
             elif k == "agenda":
-                count(items, 1, 10, "item"); cap(by_cls("t") or items, 6, "item")
+                n_max, w = B["agenda"]; count(items, 1, n_max, "item"); cap(by_cls("t") or items, w, "item")
             elif k == "cards":
-                unit("card"); cap(by_cls("h3"), 4, "card title"); cap(by_cls("body"), 25, "card body")
+                t, w = B["card"]; unit("card"); cap(by_cls("h3"), t, "card title"); cap(by_cls("body"), w, "card body")
             elif k == "bento":
-                unit("cell"); cap(by_cls("h3"), 3, "cell title"); cap(by_cls("body"), 14, "cell body")
+                t, w = B["cell"]; unit("cell"); cap(by_cls("h3"), t, "cell title"); cap(by_cls("body"), w, "cell body")
                 cap(nums, 6, "number", "character")
             elif k == "stats":
-                unit("figure"); cap(nums, 6, "number", "character"); cap(by_cls("body"), 12, "stat body")
+                c, w = B["stat"]; unit("figure"); cap(nums, c, "number", "character"); cap(by_cls("body"), w, "stat body")
             elif k == "number":
-                cap(nums, 7, "number", "character")
+                cap(nums, B["number"], "number", "character")
             elif k == "compare":
+                t, n_max, w = B["compare"]
                 cols = unit("column")
-                cap(by_cls("h3"), 3, "column title"); cap(items, 10, "item")
+                cap(by_cls("h3"), t, "column title"); cap(items, w, "item")
                 for c in cols:
                     n_items = [n for n in c.walk(_ignored) if n.tag == "li"]
-                    if len(n_items) > 4:
-                        fix(f"{at}: a column has {len(n_items)} items, limit 4")
+                    if len(n_items) > n_max:
+                        fix(f"{at}: a column has {len(n_items)} items, limit {n_max}")
             elif k == "table":
+                c_max, r_max, w, hw = B["table"]
                 rows = by_tag("tr")
                 body_rows = [r for r in rows if r.parent and r.parent.tag == "tbody"]
                 widest = max((len([c for c in r.kids if isinstance(c, Node)]) for r in rows), default=0)
-                if widest > 5:
-                    fix(f"{at}: {widest} columns, limit 5")
-                if len(body_rows) > 6:
-                    fix(f"{at}: {len(body_rows)} body rows, limit 6")
-                cap(by_tag("td"), 6, "cell"); cap(by_tag("th"), 3, "header")
+                if widest > c_max:
+                    fix(f"{at}: {widest} columns, limit {c_max}")
+                if len(body_rows) > r_max:
+                    fix(f"{at}: {len(body_rows)} body rows, limit {r_max}")
+                cap(by_tag("td"), w, "cell"); cap([n for n in by_tag("th") if n.parent and n.parent.parent and n.parent.parent.tag == "thead"], hw, "header")
+                cap([n for n in by_tag("th") if not (n.parent and n.parent.parent and n.parent.parent.tag == "thead")], w, "cell")
             elif k == "timeline":
-                unit("step"); cap(by_cls("caption"), 3, "step caption")
-                cap(by_cls("h3"), 3, "step title"); cap(by_cls("body"), 8, "step body")
+                lo, hi, cw, t, w = B["timeline"]
+                c, _, _ = units[k]
+                steps = by_cls(c)
+                if steps or k in cfg.get("units", {}):
+                    count(steps, lo, hi, "step")
+                else:
+                    unit("step")
+                cap(by_cls("caption"), cw, "step caption")
+                cap(by_cls("h3"), t, "step title"); cap(by_cls("body"), w, "step body")
             elif k in ("callout", "callout-full"):
+                p_max, w = B[k]
                 pins = by_cls("pin")
-                if len(pins) > (6 if k == "callout" else 5):
-                    fix(f"{at}: {len(pins)} pins, limit {6 if k == 'callout' else 5}")
+                if len(pins) > p_max:
+                    fix(f"{at}: {len(pins)} pins, limit {p_max}")
                 if len(pins) != len(items):
                     fix(f"{at}: {plural(len(pins), 'pin')} but {plural(len(items), 'note')} — they pair by order")
-                cap(items, 12 if k == "callout" else 10, "note")
+                cap(items, w, "note")
             elif k == "split":
                 body = by_cls("split__body")
                 total = sum(words(p) for b in body for p in b.walk(_ignored) if p.tag == "p")
-                if total > 60:
-                    fix(f"{at}: body is {total} words, limit 60")
+                if total > B["split"]:
+                    fix(f"{at}: body is {total} words, limit {B['split']}")
             elif k == "quote":
-                cap(by_tag("blockquote"), 30, "quotation"); cap(by_tag("figcaption"), 12, "attribution")
+                q, at_w = B["quote"]
+                cap(by_tag("blockquote"), q, "quotation"); cap(by_tag("figcaption"), at_w, "attribution")
             elif k == "image":
-                cap(by_cls("credit"), 12, "credit")
+                cap(by_cls("credit"), B["credit"], "credit")
             elif k == "gallery":
                 count([n for g in by_cls("gallery") for n in g.kids if isinstance(n, Node) and n.tag == "figure"], 2, 4, "image")
             elif k == "code":
+                l_max, c_max = B["code"]
                 for pre in by_tag("pre"):
                     lines = pre.text().strip("\n").split("\n")
-                    if len(lines) > 14:
-                        fix(f"{at}: {len(lines)} lines of code, limit 14")
-                    if max(map(len, lines), default=0) > 60:
-                        fix(f"{at}: a code line is {max(map(len, lines))} characters, limit 60")
+                    if len(lines) > l_max:
+                        fix(f"{at}: {len(lines)} lines of code, limit {l_max}")
+                    if max(map(len, lines), default=0) > c_max:
+                        fix(f"{at}: a code line is {max(map(len, lines))} characters, limit {c_max}")
 
         for n in inside:
             if "style" in n.attrs and "pin" not in n.cls:
@@ -466,6 +538,11 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
 
     # the deck as a whole
     n = len(slides)
+    if dense and not use:
+        check("data-density=\"dense\" does nothing without data-use on <body>")
+    elif use == "presented" and dense > max(1, n // 8):
+        check(f"{dense} dense slides in a presented deck — keep it to about one in eight; "
+              "a deck that is mostly reference is use=both or read")
     real = [k for k in kinds if k not in ("placeholder", "blank")]
     if is_deck and real and real[0] != "title":
         fix(f"the deck opens with a {real[0]} slide — open with slide--title")

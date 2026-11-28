@@ -39,16 +39,17 @@ could be a revision, it is a revision.
 
 ## 2. The brief (generate mode)
 
-Six fields:
+Seven fields:
 
 | field | values |
 |---|---|
-| **format** | `deck` · `talk` · `keynote` |
-| **occasion** | team update · all-hands · conference keynote · sales pitch · workshop · lecture · other |
+| **format** | `deck`, `talk`, `keynote` |
+| **use** | `presented`, `both`, `read` |
+| **occasion** | team update, all-hands, conference keynote, sales pitch, workshop, lecture, other |
 | **audience** | who is in the room, and what they already know |
 | **minutes** | duration → slide count |
-| **tone** | plain · direct · warm · playful |
-| **tier** | `template` · `polished` · `bespoke` |
+| **tone** | plain, direct, warm, playful |
+| **tier** | `template`, `polished`, `bespoke` |
 
 **Format** is how the deck gets authored. Default `deck`.
 
@@ -59,6 +60,20 @@ Six fields:
   **Read `formats/keynote.md` before writing a slide.** Always `bespoke` tier.
 
 Only read the file for the format in play. A `deck` never opens either one.
+
+**Use** is how the deck will be consumed, and it sets the type scale and the density budgets.
+Format is how you write it; use is how much fits on a slide.
+
+- `presented` — watched in a room or on a call while someone speaks. Large type, few words,
+  the detail in the speaker notes. Default for `talk` and always for `keynote`.
+- `read` — read on a screen without a speaker: a pre-read, a board pack, a leave-behind,
+  something sent instead of a meeting. Smaller type that still never drops under 16px, more on
+  each slide, action titles, the detail on the slide rather than in the notes.
+- `both` — presented once, then forwarded and read later. Most business decks are this.
+  Default for `deck`, and for a `talk` that is a lecture or workshop people will come back to.
+
+Ask about use only when the request leaves it genuinely open and the answer changes the deck
+("a deck for the board" could be a pre-read or a talk).
 
 **Slide count from minutes.** Keynote and pitch: ~1 slide/minute. Dense internal material:
 1.5–2 slides/minute. Cap at 40 regardless. State the number you landed on. A format file may
@@ -90,8 +105,11 @@ Store the settled brief in `<head>`:
 
 ```html
 <meta name="slaydy-brief"
-      content="format=deck; occasion=sales pitch; audience=CTO + platform team; minutes=20; tone=direct; tier=polished">
+      content="format=deck; use=both; occasion=sales pitch; audience=CTO + platform team; minutes=20; tone=direct; tier=polished">
 ```
+
+Put the use on `<body data-use="both">` as well. That attribute is what renders the scale; the
+lint checks the two agree.
 
 ---
 
@@ -155,34 +173,50 @@ itself: a diagram, code, a picture, a list the speaker introduces aloud. When a 
 one, make it a statement ("We stopped designing in Figma"), not a label ("Our process"). Always
 keep `data-title`: it names the slide in the overview and is never shown on it.
 
-**Density budgets — hard.** Over these, the slide overflows.
+**Density budgets — hard, and set by use.** Over these, the slide overflows: the type scale of
+a deck with `data-use` never shrinks to fit. Words unless marked; "4 × 8" is items × words each.
 
-| layout | budget |
-|---|---|
-| title | headline ≤ 8 words |
-| section | name ≤ 4 words |
-| statement | display ≤ 12 words · lead ≤ 20 words |
-| bullets | ≤ 5 items × ≤ 14 words |
-| agenda | ≤ 10 items × ≤ 6 words |
-| cards | 3 × (title ≤ 4 words, body ≤ 25 words) |
-| bento | 5 cells × (title ≤ 3 words, body ≤ 14 words) |
-| stats | 3 × (number ≤ 6 chars, body ≤ 12 words) |
-| number | number ≤ 7 chars · lead ≤ 20 words |
-| compare | 2 cols × (title ≤ 3 words, ≤ 4 items × ≤ 10 words) |
-| table | ≤ 5 columns × ≤ 6 body rows × ≤ 6 words per cell |
-| timeline | 3–5 steps × (title ≤ 3 words, body ≤ 8 words) |
-| callout | ≤ 6 pins × note ≤ 12 words |
-| callout-full | ≤ 5 pins × note ≤ 10 words |
-| split | body ≤ 60 words total |
-| quote | ≤ 30 words |
-| code | ≤ 14 lines × ≤ 60 chars |
-| gallery | 2–4 images · headline ≤ 8 words |
-| full / image / end | headline ≤ 8 words · lead ≤ 20 words |
+| layout | presented | both | read |
+|---|---|---|---|
+| title | headline ≤ 8 | headline ≤ 8 | headline ≤ 10 |
+| section | name ≤ 4 | name ≤ 4 | name ≤ 5 |
+| statement | display ≤ 8, lead ≤ 14 | display ≤ 9, lead ≤ 14 | display ≤ 10, lead ≤ 22 |
+| any other slide headline (`.h1`) | ≤ 6 | ≤ 7 | ≤ 10 |
+| bullets | 4 × 8 | 5 × 8 | 5 × 13 |
+| agenda | 8 × 5 | 10 × 6 | 12 × 7 |
+| cards (3) | title 3, body 10 | title 4, body 10 | title 5, body 20 |
+| bento (5) | title 3, body 8 | title 3, body 12 | title 4, body 20 |
+| stats (3) | number 5 ch, body 6 | number 6 ch, body 7 | number 7 ch, body 16 |
+| number | number 6 ch, lead ≤ 14 | number 7 ch, lead ≤ 14 | number 7 ch, lead ≤ 22 |
+| compare (2 cols) | title 3, 3 × 7 | title 3, 4 × 8 | title 4, 4 × 10 |
+| table | 4 cols × 4 rows × 3 | 5 cols × 4 rows × 3 | 5 cols × 5 rows × 3 |
+| timeline | 3–4 steps, body 5 | 3–5 steps, body 5 | 3–6 steps, body 8 |
+| callout | 5 pins × 7 | 5 pins × 8 | 6 pins × 8 |
+| callout-full | 4 pins × 7 | 5 pins × 8 | 5 pins × 12 |
+| split | body ≤ 20 | body ≤ 34 | body ≤ 70 |
+| quote | ≤ 20 | ≤ 22 | ≤ 30 |
+| code | 10 lines × 50 ch | 12 lines × 56 ch | 14 lines × 64 ch |
+| full, end | headline ≤ 7, lead ≤ 14 | headline ≤ 8, lead ≤ 14 | headline ≤ 10, lead ≤ 22 |
 
-Count the words on every slide once the deck is written, and fix any that are over;
-`LAYOUTS.md`, "Density budgets", has the same ceilings with every sub-element spelled out. When
-content will not fit, split the slide or cut the content — never shrink the type, which you
-cannot do anyway.
+`LAYOUTS.md`, "Density budgets", spells out every sub-element. These are ceilings, not targets.
+The lint counts every slide against them.
+
+**When content will not fit, decide by what the content is, never by shrinking it.**
+
+- **Keep it on one slide when the relationship is the content:** a comparison, a matrix, a
+  roadmap, an architecture, a KPI overview, a before and after. People remember those as one
+  picture, and splitting them destroys the picture. If it is over budget, give that one slide
+  `data-density="dense"`: it takes the read scale and the read budgets. In a `presented` deck,
+  about one slide in eight at most; more than that, and the deck is really `both` or `read`.
+- **Split it when it is a sequence of points** the speaker walks through one after another.
+  Five arguments are five slides, or two slides of a few each, not one slide of five.
+- **Build it when both are true.** In a `both` deck, a dense slide that is presented gets
+  `data-reveal`: it builds step by step in the room, and the PDF, the overview and the
+  forwarded file show it complete.
+- **A `read` deck carries its argument on the slide.** Action titles that state the finding
+  ("Churn fell 4 points after the pricing change", not "Churn"), a takeaway on every chart and
+  table, sources in a `.caption`, an appendix after `slide--end` for the reference material.
+  Speaker notes are optional.
 
 **Tier → motion.**
 
@@ -362,9 +396,14 @@ grep -o '<section[^>]*data-overflow[^>]*>' /tmp/dom.html
 
 (`file:///abs/path/deck.html` works too and skips the server; use it if `python3` is unavailable.)
 
-The runtime auto-shrinks an overflowing slide by up to 20% before flagging it, so anything still
-carrying `data-overflow` is badly over budget. Fix it by **cutting words or splitting the slide**.
+In a deck with `data-use`, an overflowing slide is flagged as it is; an older deck without it is
+first auto-shrunk by up to 20%. Either way, fix anything carrying `data-overflow` by **cutting
+words, splitting the slide, or (for a slide whose parts belong together) `data-density="dense"`**.
 Never by editing `runtime.css`. Kill the server when done.
+
+For a fuller check, load the deck in a browser and run `slaydy.audit()` in the console: one row
+per slide with the smallest text size, words on screen, overflow and the lowest text contrast.
+Any `tooSmall` row is custom content under the 16px floor; any contrast under 4.5 needs a look.
 
 Do not screenshot every slide by default. One overview screenshot, if the user wants to see it.
 

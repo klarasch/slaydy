@@ -82,6 +82,43 @@
   --code-punc: color-mix(in oklab, var(--fg) 52%, transparent);
 }
 
+/* ---------- type scale: how the deck will be used ----------
+   <body data-use="presented|both|read"> picks one scale for every layout; data-density="dense" on
+   one slide gives it the read scale, for the reference slide a presented talk sometimes needs.
+   Nothing on any of the three goes under 16px (12pt on a 1280-wide slide). A deck with neither
+   attribute keeps the older, smaller sizes it was written for: the inline fallbacks below.
+     token        legacy  presented  both  read
+     --t-chrome     12      16        16    16   footer, image credit
+     --t-label      13      20        18    16   eyebrow, caption, chip, table head, card number
+     --t-small      19      24        22    20   compare items, table cells, callout notes
+     --t-body       19      28        24    20   .body
+     --t-item       25      32        28    22   bullet items
+     --t-lead       25      34        30    24   .lead
+     --t-h3         24      32        28    24
+     --t-h2         40      44        40    32
+     --t-h1         62      64        56    44
+     --t-display    92     104        92    72   title, section, statement, end scale from it
+     --t-quote      62      64        56    44
+     --t-stat       88     104        92    72   stats; a bento figure is .615 of it
+     --t-hero      210     240       220   180   the number layout
+     --t-code       17      22        20    18
+   A theme retunes them per use, on the same selectors (body[data-use="both"] { --t-body: 26px }):
+   a value on :root loses to these, since body is nearer the text. Keep every one at 16px or over. */
+body[data-use="presented"] {
+  --t-chrome: 16px; --t-label: 20px; --t-small: 24px; --t-body: 28px; --t-item: 32px; --t-lead: 34px;
+  --t-h3: 32px; --t-h2: 44px; --t-h1: 64px; --t-display: 104px; --t-quote: 64px; --t-stat: 104px;
+  --t-hero: 240px; --t-code: 22px;
+}
+body[data-use="both"] {
+  --t-chrome: 16px; --t-label: 18px; --t-small: 22px; --t-body: 24px; --t-item: 28px; --t-lead: 30px;
+  --t-h3: 28px; --t-h2: 40px; --t-h1: 56px; --t-display: 92px; --t-quote: 56px; --t-stat: 92px;
+  --t-hero: 220px; --t-code: 20px;
+}
+body[data-use="read"], body[data-use] .slide[data-density="dense"] {
+  --t-chrome: 16px; --t-label: 16px; --t-small: 20px; --t-body: 20px; --t-item: 22px; --t-lead: 24px;
+  --t-h3: 24px; --t-h2: 32px; --t-h1: 44px; --t-display: 72px; --t-quote: 44px; --t-stat: 72px;
+  --t-hero: 180px; --t-code: 18px;
+}
 /* A slide in its own theme (data-theme): tokens derived from another token resolve where they
    are declared, so these have to be declared again for the slide's accent to reach them.
    :where() keeps them at zero specificity, so a theme that sets one still wins. */
@@ -361,7 +398,7 @@ body:not(.is-editing):not(.is-overview) .slide.is-active figure[data-kenburns] i
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 500 12px/1 var(--font-label, var(--font-mono));
+  font: 500 var(--t-chrome, 12px)/1 var(--font-label, var(--font-mono));
   letter-spacing: .06em;
   color: var(--muted);
   pointer-events: none;
@@ -372,7 +409,7 @@ body:not(.is-editing):not(.is-overview) .slide.is-active figure[data-kenburns] i
    Typography primitives
    ========================================================================= */
 .eyebrow {
-  font: var(--eyebrow-font, 600 13px/1 var(--font-label, var(--font-mono)));
+  font: var(--eyebrow-font, 600 var(--t-label, 13px)/1 var(--font-label, var(--font-mono)));
   letter-spacing: var(--eyebrow-tracking, .16em);
   text-transform: var(--eyebrow-case, uppercase);
   color: var(--eyebrow-color, var(--accent));
@@ -406,7 +443,7 @@ body:not(.is-editing):not(.is-overview) .slide.is-active figure[data-kenburns] i
 .slide--bullets li:has(> .glyph)::before { content: none; }
 .display {
   font-family: var(--font-display);
-  font-size: 92px;
+  font-size: var(--t-display, 92px);
   line-height: .96;
   letter-spacing: calc(-.035em * var(--heading-tracking, 1));
   font-weight: var(--heading-weight, 600);
@@ -416,7 +453,7 @@ body:not(.is-editing):not(.is-overview) .slide.is-active figure[data-kenburns] i
 }
 .h1 {
   font-family: var(--font-display);
-  font-size: 62px;
+  font-size: var(--t-h1, 62px);
   line-height: 1.02;
   letter-spacing: calc(-.03em * var(--heading-tracking, 1));
   font-weight: var(--heading-weight, 600);
@@ -426,7 +463,7 @@ body:not(.is-editing):not(.is-overview) .slide.is-active figure[data-kenburns] i
 }
 .h2 {
   font-family: var(--font-display);
-  font-size: 40px;
+  font-size: var(--t-h2, 40px);
   line-height: 1.1;
   letter-spacing: calc(-.02em * var(--heading-tracking, 1));
   font-weight: var(--heading-weight, 600);
@@ -435,7 +472,7 @@ body:not(.is-editing):not(.is-overview) .slide.is-active figure[data-kenburns] i
 }
 .h3 {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: var(--t-h3, 24px);
   line-height: 1.2;
   letter-spacing: calc(-.01em * var(--heading-tracking, 1));
   font-weight: var(--heading-weight, 600);
@@ -443,7 +480,7 @@ body:not(.is-editing):not(.is-overview) .slide.is-active figure[data-kenburns] i
   margin: 0;
 }
 .lead {
-  font-size: 25px;
+  font-size: var(--t-lead, 25px);
   line-height: 1.45;
   letter-spacing: -.011em;
   color: var(--muted);
@@ -452,14 +489,14 @@ body:not(.is-editing):not(.is-overview) .slide.is-active figure[data-kenburns] i
   text-wrap: pretty;
 }
 .body {
-  font-size: 19px;
+  font-size: var(--t-body, 19px);
   line-height: 1.6;
   color: var(--muted);
   margin: 0;
   text-wrap: pretty;
 }
 .caption {
-  font: 500 13px/1.4 var(--font-label, var(--font-mono));
+  font: 500 var(--t-label, 13px)/1.4 var(--font-label, var(--font-mono));
   letter-spacing: .04em;
   color: var(--muted);
   margin: 0;
@@ -518,7 +555,7 @@ h1 strong, h2 strong, h3 strong,
   padding: 7px 14px;
   border: 1px solid var(--faint);
   border-radius: 999px;
-  font: 500 13px/1 var(--font-label, var(--font-mono));
+  font: 500 var(--t-label, 13px)/1 var(--font-label, var(--font-mono));
   letter-spacing: .04em;
   color: var(--muted);
 }
@@ -583,7 +620,7 @@ h1 strong, h2 strong, h3 strong,
 }
 .media:has(> figcaption):not(.bleed, .split__media, .callout__media) > figcaption {
   grid-row: 2;                         /* an empty slot has no img to hold row 1 open */
-  font: 500 13px/1.4 var(--font-label, var(--font-mono));
+  font: 500 var(--t-label, 13px)/1.4 var(--font-label, var(--font-mono));
   letter-spacing: .04em;
   color: var(--muted);
   text-wrap: pretty;
@@ -622,14 +659,14 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 
 /* --- title --- */
 .slide--title { justify-content: flex-end; gap: 30px; }
-.slide--title .display { font-size: 94px; max-width: 16ch; }
+.slide--title .display { font-size: calc(var(--t-display, 92px) * 1.02); max-width: 16ch; }
 .slide--title .meta {
   display: flex;
   gap: 18px;                 /* the generated separator supplies the rest */
   align-items: center;
   padding-top: 30px;
   border-top: 1px solid var(--faint);
-  font: 500 14px/1 var(--font-label, var(--font-mono));
+  font: 500 calc(var(--t-label, 13px) + 1px)/1 var(--font-label, var(--font-mono));
   letter-spacing: .05em;
   color: var(--muted);
 }
@@ -695,14 +732,14 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 }
 .slide--section .eyebrow { color: color-mix(in oklab, var(--section-fg, var(--accent-fg)) 70%, transparent); }
 .slide--section .eyebrow b { color: inherit; }   /* accent-on-accent would vanish */
-.slide--section .display { font-size: 108px; }
+.slide--section .display { font-size: calc(var(--t-display, 92px) * 1.17); }
 .slide--section .slide__wash { opacity: .25; }
 /* --wash-opacity: 0 means no wash, on the divider too */
 @supports (opacity: round(up, .5, 1)) {
   .slide--section .slide__wash { opacity: calc(.25 * round(up, var(--wash-opacity, 1), 1)); }
 }
 .slide--section .index {
-  font: var(--section-index-font, 600 15px/1 var(--font-label, var(--font-mono)));
+  font: var(--section-index-font, 600 calc(var(--t-label, 13px) + 2px)/1 var(--font-label, var(--font-mono)));
   letter-spacing: var(--section-index-tracking, .16em);
   color: var(--section-index-color, inherit);
   opacity: var(--section-index-opacity, .7);
@@ -710,14 +747,14 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 
 /* --- statement / big idea --- */
 .slide--statement { justify-content: center; align-items: flex-start; gap: 28px; }
-.slide--statement .display { font-size: 86px; max-width: 17ch; }
+.slide--statement .display { font-size: calc(var(--t-display, 92px) * .935); max-width: 17ch; }
 
 /* --- quote --- */
 .slide--quote { justify-content: center; gap: 40px; }
 .slide--quote blockquote {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 62px;
+  font-size: var(--t-quote, 62px);
   line-height: 1.12;
   letter-spacing: -.02em;
   font-size-adjust: var(--heading-size-adjust, none);
@@ -739,7 +776,7 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 .slide--bullets li {
   position: relative;
   padding-left: 48px;                  /* 30px marker column + 18px gutter */
-  font-size: 25px;
+  font-size: var(--t-item, 25px);
   line-height: 1.4;
   letter-spacing: -.01em;
   padding-bottom: 22px;
@@ -754,7 +791,7 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
   background: var(--marker-bg, none);
   border-radius: var(--marker-radius, 0);
   margin-top: var(--marker-shift, 0);
-  font: 600 14px/1.9 var(--font-label, var(--font-mono));
+  font: 600 calc(var(--t-label, 13px) + 1px)/1.9 var(--font-label, var(--font-mono));
   color: var(--accent);
   letter-spacing: .04em;
 }
@@ -781,10 +818,10 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
   display: flex; justify-content: space-between; align-items: baseline; gap: 20px;
   padding: 18px 0;
   border-bottom: 1px solid var(--faint);
-  font-size: 22px;
+  font-size: calc(var(--t-body, 19px) + 3px);
   letter-spacing: -.01em;
 }
-.slide--agenda li span { font: 500 13px/1 var(--font-label, var(--font-mono)); color: var(--muted); }
+.slide--agenda li span { font: 500 var(--t-label, 13px)/1 var(--font-label, var(--font-mono)); color: var(--muted); }
 
 /* --- split (image bleeding off one edge + text) --- */
 .slide--split {
@@ -827,7 +864,7 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 .callout__notes li {
   position: relative;
   padding-left: 38px;                  /* 26px marker + 12px gutter */
-  font-size: 17px; line-height: 1.5; color: var(--muted);
+  font-size: calc(var(--t-small, 19px) - 2px); line-height: 1.5; color: var(--muted);
 }
 .callout__notes li::before {
   content: counter(cnote); counter-increment: cnote;
@@ -861,7 +898,7 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 .slide--callout-full .callout__box--left { left: 44px; right: auto; }
 .slide--callout-full .callout__box .h3 { margin: 0; }
 .slide--callout-full .callout__notes { gap: 12px; }
-.slide--callout-full .callout__notes li { font-size: 15px; line-height: 1.45; }
+.slide--callout-full .callout__notes li { font-size: calc(var(--t-small, 19px) - 4px); line-height: 1.45; }
 
 /* numbered pins — position is the ONLY inline style a deck may carry
    (left/top in % of the media box); numbering is a CSS counter, so
@@ -912,7 +949,7 @@ body.is-editing .pin.is-sel { outline: 2px solid #fff; outline-offset: 2px; }
   display: flex; flex-direction: column; gap: 12px;
 }
 .slide--cards .card .num {
-  font: 600 13px/1 var(--font-label, var(--font-mono));
+  font: 600 var(--t-label, 13px)/1 var(--font-label, var(--font-mono));
   letter-spacing: .14em;
   color: var(--accent);
 }
@@ -924,9 +961,13 @@ body.is-editing .pin.is-sel { outline: 2px solid #fff; outline-offset: 2px; }
 .slide--stats .stat:first-child { border-left: 0; padding-left: 0; }
 .slide--stats .stat__num {
   font-family: var(--font-display);
-  font-size: 88px; line-height: .9; letter-spacing: calc(-.045em * var(--heading-tracking, 1)); font-weight: var(--heading-weight, 600);
+  font-size: var(--t-stat, 88px); line-height: .9; letter-spacing: calc(-.045em * var(--heading-tracking, 1)); font-weight: var(--heading-weight, 600);
   font-size-adjust: var(--heading-size-adjust, none);
 }
+
+/* in a deck with a type scale the figure sits on its body; the old 1em paragraph margins around
+   it (88px at the stock size) left a gap the new, larger scale has no room for */
+body[data-use] .slide--stats .stat__num { margin: 0; }
 
 /* --- full bleed image --- */
 .slide--full { padding: 0; justify-content: flex-end; }
@@ -964,7 +1005,7 @@ body.is-editing .pin.is-sel { outline: 2px solid #fff; outline-offset: 2px; }
 .slide--bento .cell--accent .caption { color: color-mix(in oklab, var(--accent-fg) 78%, transparent); }
 .slide--bento .cell .stat__num {
   font-family: var(--font-display);
-  font-size: 54px; line-height: .95; letter-spacing: calc(-.03em * var(--heading-tracking, 1)); font-weight: var(--heading-weight, 600);
+  font-size: calc(var(--t-stat, 88px) * .615); line-height: .95; letter-spacing: calc(-.03em * var(--heading-tracking, 1)); font-weight: var(--heading-weight, 600);
   font-size-adjust: var(--heading-size-adjust, none);
   margin: 0;
 }
@@ -975,7 +1016,7 @@ body.is-editing .pin.is-sel { outline: 2px solid #fff; outline-offset: 2px; }
 .slide--number { justify-content: center; gap: 24px; }
 .slide--number .stat__num {
   font-family: var(--font-display);
-  font-size: 210px; line-height: .88; letter-spacing: calc(-.05em * var(--heading-tracking, 1)); font-weight: var(--heading-weight, 600);
+  font-size: var(--t-hero, 210px); line-height: .88; letter-spacing: calc(-.05em * var(--heading-tracking, 1)); font-weight: var(--heading-weight, 600);
   font-size-adjust: var(--heading-size-adjust, none);
   margin: 0;
 }
@@ -998,7 +1039,7 @@ body.is-editing .pin.is-sel { outline: 2px solid #fff; outline-offset: 2px; }
 .slide--compare .col ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; align-content: start; }
 .slide--compare .col li {
   position: relative; padding-left: 24px;
-  font-size: 19px; line-height: 1.5; color: var(--muted);
+  font-size: var(--t-small, 19px); line-height: 1.5; color: var(--muted);
 }
 .slide--compare .col ul { counter-reset: li; }
 .slide--compare .col li::before {
@@ -1035,15 +1076,16 @@ body.is-editing .pin.is-sel { outline: 2px solid #fff; outline-offset: 2px; }
   text-align: left; vertical-align: top;
   padding: 15px 16px;
   border-bottom: 1px solid var(--faint);
-  font-size: 18px; line-height: 1.4; color: var(--muted);
+  font-size: calc(var(--t-small, 19px) - 1px); line-height: 1.4; color: var(--muted);
 }
 .slide--table thead th {
-  font: 600 13px/1.4 var(--font-label, var(--font-mono));
+  font: 600 var(--t-label, 13px)/1.4 var(--font-label, var(--font-mono));
   letter-spacing: .06em; text-transform: uppercase;
   color: var(--accent);
   border-bottom-color: color-mix(in oklab, var(--fg) 22%, transparent);
 }
 .slide--table tbody tr:last-child > * { border-bottom: 0; }
+body[data-use] .slide--table :is(th, td) { padding-block: 12px; }
 .slide--table tbody th,
 .slide--table tbody td:first-child { color: var(--fg); font-weight: 500; }
 .slide--table .glyph { width: 19px; height: 19px; margin: 0; }
@@ -1082,7 +1124,7 @@ body.is-editing .pin.is-sel { outline: 2px solid #fff; outline-offset: 2px; }
 .slide--image .bleed { position: absolute; inset: 0; border-radius: 0; }
 .slide--image .credit {
   position: relative; z-index: 1; margin: 0 34px 30px 0;
-  font: 500 12px/1.4 var(--font-label, var(--font-mono)); letter-spacing: .04em;
+  font: 500 var(--t-chrome, 12px)/1.4 var(--font-label, var(--font-mono)); letter-spacing: .04em;
   color: #fff; padding: 8px 12px; border-radius: 8px;
   background: rgba(10, 10, 14, .55); backdrop-filter: blur(8px);
 }
@@ -1113,7 +1155,7 @@ body.is-editing .pin.is-sel { outline: 2px solid #fff; outline-offset: 2px; }
   border: 1px solid var(--faint);
   border-radius: 14px;
   padding: 62px 34px 30px;
-  font: 400 17px/1.65 var(--font-mono);
+  font: 400 var(--t-code, 17px)/1.65 var(--font-mono);
   color: var(--fg);
   white-space: pre-wrap;
   box-shadow: 0 24px 60px -34px rgba(0, 0, 0, .55),
@@ -1165,7 +1207,7 @@ body.is-editing .pin.is-sel { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* --- end card --- */
 .slide--end { justify-content: center; align-items: center; text-align: center; gap: 26px; }
-.slide--end .display { font-size: 96px; }
+.slide--end .display { font-size: calc(var(--t-display, 92px) * 1.04); }
 .slide--end .lead { max-width: 34ch; }
 
 /* --- placeholder: a slide left for a later Claude pass --- */

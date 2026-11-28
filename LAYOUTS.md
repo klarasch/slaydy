@@ -22,16 +22,18 @@ itself, and keep `data-title` on the section (`SKILL.md` §3).
 
 ## Text primitives (usable inside any layout)
 
-| class | use | approx size |
+Sizes in px on the 1280 canvas, by the deck's `data-use`: presented / both / read.
+
+| class | use | size |
 |---|---|---|
-| `.eyebrow` | small uppercase mono kicker, accent-coloured — wrap a number/tag in `<b>` for a neutral division: `<b>03</b> Layouts`. Never join eyebrow parts with a separator character | 13px |
-| `.display` | hero headline | 86–108px |
-| `.h1` | slide headline | 62px |
-| `.h2` | sub-headline | 40px |
-| `.h3` | card title | 24px |
-| `.lead` | supporting sentence, muted, max 22ch | 25px |
-| `.body` | paragraph, muted | 19px |
-| `.caption` | mono footnote | 13px |
+| `.eyebrow` | small uppercase mono kicker, accent-coloured — wrap a number/tag in `<b>` for a neutral division: `<b>03</b> Layouts`. Never join eyebrow parts with a separator character | 20 / 18 / 16 |
+| `.display` | hero headline | 104 / 92 / 72 |
+| `.h1` | slide headline | 64 / 56 / 44 |
+| `.h2` | sub-headline | 44 / 40 / 32 |
+| `.h3` | card title | 32 / 28 / 24 |
+| `.lead` | supporting sentence, muted, max 22ch | 34 / 30 / 24 |
+| `.body` | paragraph, muted | 28 / 24 / 20 |
+| `.caption` | mono footnote | 20 / 18 / 16 |
 | `.serif` | switch to the display serif (quotes) | — |
 | `.accent` / `.dim` | colour a `<span>` | — |
 | `<strong>` | emphasis — accent-coloured in titles (`.display`/`.h1`/`.h2`/`.h3`, already 600 so weight would do nothing), semibold (600) in body text. Context decides rendering, one tag. In edit mode, ⌘B toggles it on the selection. `.accent` still applies explicit color regardless of context — reach for `<strong>` for "this word matters," `.accent` for "this word is this color" | — |
@@ -44,33 +46,44 @@ itself, and keep `data-title` on the section (`SKILL.md` §3).
 
 ## Density budgets — hard limits
 
-Type is sized by arithmetic for a 1280×720 canvas. Over these numbers a slide overflows.
-These are ceilings, not targets: aim under them. Cut words rather than shrink type — you cannot
-change type sizes, only what you write.
+Type is sized by arithmetic for a 1280×720 canvas, and the scale is set by `<body data-use>`
+(`SKILL.md` §2). Over these numbers a slide overflows, and in a deck with `data-use` nothing
+shrinks to rescue it. These are ceilings, not targets: aim under them. Cut words, split the
+slide, or mark one slide `data-density="dense"` (it takes the read column) — you cannot change
+type sizes, only what you write. Words unless marked.
 
-| layout | budget |
-|---|---|
-| `title` | headline ≤ 8 words · eyebrow ≤ 6 words · meta ≤ 4 spans |
-| `section` | name ≤ 4 words |
-| `statement` | display ≤ 12 words · `.lead` ≤ 20 words |
-| `bullets` | ≤ 5 items × ≤ 14 words each · headline ≤ 8 words |
-| `agenda` | ≤ 10 items × ≤ 6 words each |
-| `cards` | exactly 3 × (`.h3` ≤ 4 words, `.body` ≤ 25 words) |
-| `bento` | 5 cells (first `cell--wide`) × (`.h3` ≤ 3 words, `.body` ≤ 14 words; a `.stat__num` cell ≤ 6 chars) |
-| `stats` | exactly 3 × (`.stat__num` ≤ 6 characters, `.body` ≤ 12 words) |
-| `number` | `.stat__num` ≤ 7 characters · `.lead` ≤ 20 words |
-| `compare` | exactly 2 cols × (`.h3` ≤ 3 words, ≤ 4 items × ≤ 10 words) |
-| `table` | ≤ 5 columns × ≤ 6 body rows × ≤ 6 words per cell · headers ≤ 3 words |
-| `timeline` | 3–5 steps × (`.caption` ≤ 3 words, `.h3` ≤ 3 words, `.body` ≤ 8 words) |
-| `callout` | ≤ 6 pins × note ≤ 12 words · headline ≤ 6 words |
-| `callout-full` | ≤ 5 pins × note ≤ 10 words · headline ≤ 5 words |
-| `split` | `.split__body` ≤ 60 words total across all paragraphs · headline ≤ 8 words |
-| `quote` | quotation ≤ 30 words · attribution ≤ 12 words |
-| `full` | headline ≤ 8 words · `.lead` ≤ 20 words |
-| `image` | `.credit` ≤ 12 words, or omit it |
-| `gallery` | 2–4 images · headline ≤ 8 words |
-| `code` | ≤ 14 lines × ≤ 60 characters |
-| `end` | display ≤ 8 words · `.lead` ≤ 20 words |
+| layout | element | presented | both | read |
+|---|---|---|---|---|
+| `title` | headline | 8 | 8 | 10 |
+| | eyebrow, meta | 6 words, ≤ 4 spans | same | same |
+| `section` | name | 4 | 4 | 5 |
+| `statement` | `.display` | 8 | 9 | 10 |
+| | `.lead` | 14 | 14 | 22 |
+| any other layout | `.h1` headline | 6 | 7 | 10 |
+| `bullets` | items × words | 4 × 8 | 5 × 8 | 5 × 13 |
+| | headline | 7 | 8 | 10 |
+| `agenda` | items × words | 8 × 5 | 10 × 6 | 12 × 7 |
+| `cards` | exactly 3: `.h3`, `.body` | 3, 10 | 4, 10 | 5, 20 |
+| `bento` | 5 cells, first `cell--wide`: `.h3`, `.body` | 3, 8 | 3, 12 | 4, 20 |
+| | a `.stat__num` cell | 6 characters | 6 | 6 |
+| `stats` | exactly 3: `.stat__num` characters, `.body` | 5, 6 | 6, 7 | 7, 16 |
+| `number` | `.stat__num` characters, `.lead` | 6, 14 | 7, 14 | 7, 22 |
+| `compare` | exactly 2 cols: `.h3`, items × words | 3, 3 × 7 | 3, 4 × 8 | 4, 4 × 10 |
+| `table` | columns × body rows × words per cell | 4 × 4 × 3 | 5 × 4 × 3 | 5 × 5 × 3 |
+| | header words | 2 | 2 | 3 |
+| `timeline` | steps: `.caption`, `.h3`, `.body` | 3–4: 2, 3, 5 | 3–5: 3, 3, 5 | 3–6: 3, 4, 8 |
+| `callout` | pins × note words, headline | 5 × 7, 5 | 5 × 8, 6 | 6 × 8, 8 |
+| `callout-full` | pins × note words, headline | 4 × 7, 4 | 5 × 8, 5 | 5 × 12, 6 |
+| `split` | `.split__body` paragraphs in all, headline | 20, 7 | 34, 8 | 70, 10 |
+| `quote` | quotation, attribution | 20, 10 | 22, 12 | 30, 14 |
+| `full` | headline, `.lead` | 7, 14 | 8, 14 | 10, 22 |
+| `image` | `.credit`, or omit it | 10 | 12 | 14 |
+| `gallery` | 2–4 images, headline | 7 | 8 | 10 |
+| `code` | lines × characters | 10 × 50 | 12 × 56 | 14 × 64 |
+| `end` | `.display`, `.lead` | 7, 14 | 8, 14 | 10, 22 |
+
+A deck without `data-use` was written for the older, smaller type and keeps its older budgets
+(`standalone.py`, `_LEGACY`). Write every new deck with `data-use`.
 
 ---
 
@@ -393,14 +406,14 @@ falls back to system fonts.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deck title</title>
-<meta name="slaydy-brief" content="occasion=…; audience=…; minutes=…; tone=…; tier=…">
+<meta name="slaydy-brief" content="format=…; use=…; occasion=…; audience=…; minutes=…; tone=…; tier=…">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="runtime.css">
 <link rel="stylesheet" href="themes/<name>.css" id="theme">
 </head>
-<body data-deck-label="Deck label" data-transition="rise">
+<body data-deck-label="Deck label" data-use="both" data-transition="rise">
 <div class="stage">
 <div class="deck">
 
@@ -424,11 +437,15 @@ If the install ships an extension layer (`SKILL.md` §3): `custom.css` and then 
 
 ```html
 <body data-deck-label="Q3 Review"
+      data-use="both"
       data-transition="rise"
       data-themes="midnight paper mint"
       data-logo="images/logo.svg">
 ```
 
+- `data-use` — `presented`, `both` or `read`, the brief's use (`SKILL.md` §2). It picks the
+  type scale and the budgets. `data-density="dense"` on one `<section>` gives that slide the
+  read scale.
 - `data-deck-label` — the footer label, left of the slide number. Also supplies the logo's
   `alt` text when `data-logo` is set, so keep it even then.
 - `data-transition` — deck default, above.
@@ -445,7 +462,7 @@ In `<head>`:
 
 ```html
 <meta name="slaydy-brief"
-      content="occasion=sales pitch; audience=CTO + platform team; minutes=20; tone=direct; tier=polished">
+      content="format=deck; use=both; occasion=sales pitch; audience=CTO + platform team; minutes=20; tone=direct; tier=polished">
 ```
 
 The brief the deck was generated from. Read it on a revise pass to stay consistent with the

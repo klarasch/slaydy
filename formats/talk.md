@@ -8,6 +8,9 @@ postmortem, a live walk-through, an argument, a story of how a team changed, a t
 lecture. **This file gives you no template on purpose.** It replaces the "Deck structure" list
 in `SKILL.md` §3, and nothing takes its place.
 
+A talk is `use=presented` unless people will come back to the slides afterwards: a lecture, a
+workshop or a training is `use=both`. Set it in the brief and on `<body data-use>`.
+
 ## 1. Find this talk's shape
 
 Before any markup, work out what the speaker wants the room to think or do afterwards, then let

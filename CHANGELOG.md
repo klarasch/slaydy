@@ -19,6 +19,30 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Decks say how they will be used, and the type follows
+**runtime, docs, skeleton, attribute, feature**
+- New brief field `use` (`presented`, `both`, `read`) and `<body data-use>`. Each picks a type
+  scale built so nothing on a slide goes under 16px (12pt): presented 28px body and 64px
+  headlines, both 24 and 56, read 20 and 44. The sizes are `--t-*` tokens; the table is in
+  runtime.css, "type scale". `deck` defaults to `both`, `talk` to `presented` (a lecture or
+  workshop to `both`), `keynote` is always `presented`.
+- `data-density="dense"` on one slide gives it the read scale: the roadmap, matrix or KPI page a
+  presented talk sometimes needs on one slide. The lint allows about one in eight.
+- Density budgets are now per use (`SKILL.md` §3, `LAYOUTS.md`), tuned by filling every layout
+  to its limit. `SKILL.md` §3 says when content stays on one slide, when it splits, and when it
+  builds. The lint checks that the brief's `use=` and the body's `data-use` agree.
+- In a deck with `data-use`, an overflowing slide is no longer shrunk to fit (that would break
+  the 16px floor); it is flagged.
+- `window.slaydy.audit()` returns one row per slide: smallest text, words, overflow, contrast.
+- Fixes, in `data-use` decks only: a stats figure lost its 1em paragraph margins, table cells
+  are a little tighter.
+- A deck without `data-use` renders and lints exactly as before.
+
+**Forks:** check. Nothing changes for existing decks. A fork's `skeleton.html` should add
+`data-use` to `<body>` and `use=` to the brief meta. A theme that sets text sizes with selector
+overrides can move them to the `--t-*` tokens (set them on `body[data-use="…"]`, not `:root`).
+A fork-owned layout should read the `--t-*` tokens too, or it keeps the old sizes.
+
 ### Themes can change type and shape, not just colour
 **runtime, docs, feature**
 - New optional tokens let a theme set heading weight, tracking and size (`--heading-*`), the
