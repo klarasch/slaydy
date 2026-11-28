@@ -29,6 +29,9 @@ the named thing has something to do or to delete), **port** (every fork has to a
 - Every style paints its own cover on a contrasting ground (ink or a colour field) with the title
   bigger and bolder than any other slide; a deck sets no `data-ground` on the cover.
 - `data-key` on a timeline `.step` marks a key milestone; styles draw it larger, in the accent.
+- `stylekit/` (upstream-owned): `GUIDE.md`, the procedures `SKILL.md` §4 points at only when
+  needed (previews, a described look, drafting, extra touches, training a taste), the taste board
+  template and the sample deck. `SKILL.md` §4 shrinks to what every deck needs.
 - `preview.py --board` renders the taste board (every sample layout in every style, Love / Fine /
   No and a note on each); `SKILL.md` §8 "Training taste" turns the marks into `TASTE.md` and
   drafted styles. Brands train styles too (`BRANDING.md` §6b).
@@ -47,7 +50,7 @@ the named thing has something to do or to delete), **port** (every fork has to a
   pins one style. Saving a look for every deck now saves a style (`BRANDING.md` "A personal look").
 - New `preview.py`: a deck's cover and one content slide in up to five styles, light and dark,
   as one self-contained `_preview.html` (and a PNG with `--png`). `--catalogue` renders
-  `styles/sample.html`, one of every treated layout, in every style, for curating.
+  `stylekit/sample.html`, one of every treated layout, in every style, for curating.
 - Fonts: sans serif everywhere by default; `folio` is the one serif sample, a contemporary display serif at normal width. The skeleton no longer loads Instrument Serif, and
   `runtime.css` defaults `--font-serif` to the display face. A serif appears only where a theme,
   style or brand names one.
@@ -55,8 +58,10 @@ the named thing has something to do or to delete), **port** (every fork has to a
 **Forks:** check — a fork whose theme relies on the runtime's old serif default for quotes sets
 `--font-serif` itself and loads the font; a fork whose `skeleton.html` loads Instrument Serif
 without using it may drop it. `styles/` is not part of a release: `take-update.sh` never copies
-it. `preview.py` is upstream-owned and comes with the update. A stock-look fork that wants the
+it. `preview.py` and `stylekit/` are upstream-owned and come with the update. A stock-look fork that wants the
 catalogue copies `styles/` from upstream once; a brand fork may ship its own styles without token files (`BRANDING.md` §6b), or none.
+A new brand fork deletes upstream's `styles/` right after cloning (`BRANDING.md` §8): the samples
+and the house taste are starters for stock installs, never part of a brand.
 
 ## 2026-11-28 (serve branch)
 

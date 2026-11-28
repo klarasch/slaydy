@@ -17,11 +17,11 @@ artifact, and screenshots without a server. --png also screenshots it with a loc
 The deck itself is never touched. The page is throwaway: delete it once the look is chosen.
 
 --catalogue is for curating the catalogue rather than choosing a look: it renders
-styles/sample.html (one of every treated layout) in every style, or the ones named, and writes
+stylekit/sample.html (one of every treated layout) in every style, or the ones named, and writes
 `_catalogue.html` in the current folder (or --out). --ground keeps one ground, which halves
 the page.
 
---board makes the taste board (SKILL.md §8, "Training taste"): every slide of styles/sample.html
+--board makes the taste board (SKILL.md §8, "Training taste"): every slide of stylekit/sample.html
 in every style named, as a picture, laid out by layout so each treatment sits beside the others,
 with Love / Fine / No and a note on each. Writes <folder>/index.html and <folder>/img/. Needs a
 local Chrome for the pictures. Publish the folder as an artifact with capabilities
@@ -186,7 +186,7 @@ def board(folder: Path, styles: list[str]) -> None:
     chrome = next((c for c in CHROME if shutil.which(c) or Path(c).is_file()), None)
     if not chrome:
         sys.exit("--board needs a local Chrome to take the pictures")
-    deck = HERE / "styles" / "sample.html"
+    deck = HERE / "stylekit" / "sample.html"
     deck_html = deck.read_text(encoding="utf-8")
     slides = re.findall(r'<section class="slide[\s\S]*?</section>', deck_html)
     layouts = []
@@ -234,7 +234,7 @@ def board(folder: Path, styles: list[str]) -> None:
             refs.append({"id": "ref-" + re.sub(r"[^a-z0-9]+", "-", m.group(1).lower()).strip("-"),
                          "name": m.group(1), "url": m.group(2), "about": m.group(3).strip()})
     js = lambda v: json.dumps(v).replace("<", "\\u003c")
-    page = (HERE / "styles" / "board.html").read_text(encoding="utf-8")
+    page = (HERE / "stylekit" / "board.html").read_text(encoding="utf-8")
     page = (page.replace("__STYLES__", js(meta)).replace("__LAYOUTS__", js(layouts)).replace("__REFS__", js(refs))
                 .replace("__EXT__", ".png").replace("__TITLE__", "Taste board"))
     (folder / "index.html").write_text(page, encoding="utf-8")
@@ -262,7 +262,7 @@ def main(argv: list[str]) -> None:
     if board_dir:
         return board(board_dir, names or catalogue())
     if cat:
-        deck, styles = HERE / "styles" / "sample.html", names or catalogue()
+        deck, styles = HERE / "stylekit" / "sample.html", names or catalogue()
         out = out or Path("_catalogue.html")
         wanted = wanted or list(range(1, len(re.findall(r'<section class="slide', deck.read_text(encoding="utf-8"))) + 1))
     elif not names or not names[0].endswith(".html") or ground not in ("light", "dark", "both"):

@@ -53,14 +53,14 @@
 [data-look="clear"] .slide--code pre::before { border-radius: var(--card-radius) var(--card-radius) 0 0; }
 
 
-/* the cover: always on a contrasting ground (the accent field), the title bigger and bolder than
+/* the cover: always on a contrasting ground (the ink ground), the title bigger and bolder than
    any other slide's. A deck's own data-ground on the cover still wins. */
-[data-look="clear"] .slide--title:not([data-ground]) { background: var(--accent-ground); color: var(--accent-ground-fg); }
+[data-look="clear"] .slide--title:not([data-ground]) { background: var(--ink-ground); color: var(--ink-ground-fg); }
 [data-look="clear"] .slide--title:not([data-ground]) > * {
-  --fg: var(--accent-ground-fg); --bg: var(--accent-ground); --accent: var(--accent-ground-accent);
-  --muted: color-mix(in oklab, var(--accent-ground-fg) 84%, transparent);
-  --faint: color-mix(in oklab, var(--accent-ground-fg) 22%, transparent);
-  --surface: color-mix(in oklab, var(--accent-ground-fg) 10%, var(--accent-ground));
+  --fg: var(--ink-ground-fg); --bg: var(--ink-ground); --accent: var(--ink-ground-accent);
+  --muted: color-mix(in oklab, var(--ink-ground-fg) 84%, transparent);
+  --faint: color-mix(in oklab, var(--ink-ground-fg) 22%, transparent);
+  --surface: color-mix(in oklab, var(--ink-ground-fg) 10%, var(--ink-ground));
   --eyebrow-color: var(--muted);
 }
 [data-look="clear"] .slide--title .display {

@@ -16,6 +16,10 @@ styles/<name>/
               dividers render, as CSS scoped to <body data-look="<name>">
 ```
 
+The procedures (previews, drafting, extra touches, training a taste), the taste board and the
+sample deck live in `stylekit/`, which updates bring; `styles/` itself is content and never
+updated.
+
 A style changes composition, not only colour: boxed cards against ruled columns against open
 ones, a filled divider against a plain one with a huge numeral. Its **rules** (in `style.md`) and
 the taste's **Never** lines are the guardrails; the skill follows them like a brand's own rules.
@@ -28,7 +32,7 @@ keep.
 
 | style | in a line | fits |
 |---|---|---|
-| `clear` | The house default: Inter semibold, hairline panels, quiet greys, one electric blue, a blue cover | most decks |
+| `clear` | The house default: Inter semibold, hairline panels, quiet greys, one electric blue, an ink cover | most decks |
 | `index` | A studio's case-study index: mono bracket labels, full-width hairline rows, one green | strategy, investor updates, studio pitches, crits |
 | `grid` | Swiss: bold type, everything hangs from heavy rules, red numerals | plans, roadmaps, operating reviews, recommendations |
 | `ink` | Dark first: hairline frames, light figures, electric blue accent, crop marks | finance, fundraising, board, premium keynotes |
@@ -58,7 +62,7 @@ Yours to edit, add to and empty.
 Look at the catalogue the way decks will use it, then change it:
 
 1. **Every style on every layout.** `python3 preview.py --catalogue --png catalogue.png` renders
-   `styles/sample.html` (one of each treated layout) in every style, light and dark, into
+   `stylekit/sample.html` (one of each treated layout) in every style, light and dark, into
    `_catalogue.html` and a PNG. Name styles to see only those; `--ground light` halves the page.
    Edit `sample.html` to try your own content.
 2. **On a real deck.** `python3 preview.py <deck>/deck.html index grid ink --slides 1,3,5` puts

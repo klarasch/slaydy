@@ -207,6 +207,7 @@ the working directory. One file reaches the user, every time.
 - `formats/` — also for you
 - `standalone.py`, `standalone_hook.py`, `preview.py`, `lint.json` and `skeleton.html` — tools,
   not deck files
+- `stylekit/` — the guide, the taste board and the sample deck: tools, not deck files
 - `styles/` — not copied as a folder. The chosen style goes in as three files (§4): its
   `light.css` and `dark.css` as `themes/<style>-light.css` and `themes/<style>-dark.css`, and its
   `style.css` as `styles/<style>.css`
@@ -513,165 +514,77 @@ something warmer, ask for Soft."). Nothing else goes under it.
 Work out which install this is, in this order, and stop at the first that holds:
 
 1. **A brand.** `themes/` holds a stylesheet besides `base-light.css` and `base-dark.css`, or the
-   standing orders at the top of this file name a theme. The brand decides the colours and type:
-   "Brand selection" below. Its composition comes from its own styles, when the fork has them
-   (`BRANDING.md` §6b), asked as the look question asks, and its `styles/TASTE.md` holds as below.
-2. **A settled look.** `styles/default` exists (a one-line text file naming a style). Use that
-   style, as "Using a style" says, and ask nothing about the look.
-3. **A stock install with styles.** `styles/INDEX.md` exists. The look is one of the brief's
-   decisions (§2): "The look question".
-4. **No styles at all.** The stock pair, below.
+   standing orders at the top of this file name a theme. The brand decides colours and type:
+   "Brand selection" below. Its own styles and taste, if the fork has `styles/` (`BRANDING.md`
+   §6b), work as below.
+2. **A settled look.** `styles/default` names a style: use it, as "Using a style" says, and ask
+   nothing about the look.
+3. **A stock install with styles.** `styles/INDEX.md` exists: the look is a brief decision (§2).
+4. **No styles.** The stock pair, below.
 
-### Taste, samples and drafted styles
+### Taste and styles
 
-Three things in `styles/` decide how a deck looks, in this order of authority:
+- **`styles/TASTE.md`** is what this install always wants and never wants. Read it before the look
+  question. Its **Never** lines are hard rules and beat any style's own; its **By layout** lines
+  steer styles you draft.
+- **Sample styles** (`styles/INDEX.md`, one folder each) are worked examples: use one as it is, or
+  borrow from it.
+- **A drafted style** is made for one deck when the taste or the user's words call for a look no
+  sample has, under the same contract, and lives in the deck folder until they keep it.
 
-- **`styles/TASTE.md`, the taste profile.** What this user always wants, never wants, and likes
-  for each layout, learned from their marks and words (§8, "Training taste"). Read it before
-  the look question, every time. Every look you offer or make stays inside it: its **Never**
-  lines are hard rules, like a brand's, and they beat a sample's own rules. Its **By layout**
-  lines say what to build a drafted style from; a sample used as it is keeps its own treatments
-  unless one breaks a **Never** line. Upstream's holds the house taste; a fork's
-  holds its own.
-- **The sample styles**, one folder each, listed in `styles/INDEX.md`. Each is a worked example
-  of the style contract (`CUSTOMIZING.md`, "Styles"): tokens for both grounds, treatments, rules.
-  They are material, not a menu: use one as it is, take its treatments into a new style, or
-  ignore it.
-- **A style drafted for this deck**, when the user's taste or description calls for a look no
-  sample has. It is a style like any other, made by you under the same contract, and it lives in
-  the deck folder until the user asks to keep it.
+`stylekit/GUIDE.md` holds the procedures: previews, a described look, drafting, extra touches,
+training a taste. Read the part you need when it comes up.
 
 ### The look question
 
-Read `styles/TASTE.md`, `styles/INDEX.md`, and the `style.md` of every sample that could fit.
-Ask **"How should the deck look?"** through the question tool, with these options in this order:
+Read `TASTE.md`, `INDEX.md` and the `style.md` of each sample that could fit. Ask **"How should
+the deck look?"** with at most four options, each described in one line for *this* deck:
 
-- **The taste's default**, when `TASTE.md` names one ("`clear` is the default look for most
-  decks"), by name, with one line of how it would look for *this* deck. "(Recommended)" unless
-  the room or the content clearly calls for something else (a launch, a kids' product).
-- **Made for this deck** — a style drafted from the taste profile and this content (below).
-  "(Recommended)" when the taste names no default, or the content calls for more than the
-  default gives. The description is one line of what you would make, naming a real slide from
-  the outline: "Block's yellow field for the cover and dividers, the three bets as index rows".
-- **The closest sample**, by name, when it differs from both: one line of how it would look for
-  *this* deck. With an empty `TASTE.md` it leads instead, "(Recommended)".
-- **Show me 5 previews** — "This deck's cover and one slide in five looks, side by side."
-- **Describe a style you like** — the tool's own free-text answer ("Other") carries it; say in
-  the question that they can describe a look, or name a site, deck or brand they like. Where a
-  tool has no free-text answer, make it the fourth option and drop the closest sample.
+- **The taste's default** (`TASTE.md` names it), "(Recommended)" unless the content calls for
+  something else; with an empty taste, the closest sample.
+- **Made for this deck**, a drafted style; its line may name one extra touch you would add
+  (`GUIDE.md`, "Extra touches").
+- **A second sample**, only when it is a real alternative for this room.
+- **Show me 5 previews** (`GUIDE.md`).
 
-Four options at most: the taste's default (or the closest sample), "Made for this deck", a
-second sample only when it is a real alternative for this room, and "Show me 5 previews".
-
-**Show me 5 previews.** The one case where the brief takes a second exchange, because the user
-asked to see before choosing.
-
-1. Write `deck.html` with only the cover and the first content slide of the outline, in the
-   skeleton, set up in the first look you offered (below), and copy the install as §3 says.
-2. Pick five looks: the ones you offered and the next best samples for the room. A drafted style
-   counts as one: put its folder at `styles/<name>/` in a scratch copy of this skill's folder and
-   run the copy's `preview.py`. Run `python3 <skill folder>/preview.py <deck folder>/deck.html
-   <five style names>`. It writes `_preview.html` beside the deck: one row per look, the cover
-   and the content slide on the light ground and then the dark. It is one self-contained page.
-3. Show it. In Claude Code add `--png <deck folder>/_preview.png` and show the image (in the
-   desktop app, send the file; in a terminal, give its path and the page's). With the `Artifact`
-   tool, publish `_preview.html` as an artifact, no capabilities needed, and give the link.
-   Otherwise hand over the page itself.
-4. Ask one open question in text, not the question tool: "Which one, and anything you'd
-   change?" They answer in their own words ("the third, but warmer", "Grid's cards with Soft's
-   colours"). Apply it, drafting a style when the answer mixes or changes treatments, and build
-   the deck. Render the previews again only when they ask to see the change first.
-5. Delete `_preview.html` and the image before building the share file. A remark about what they
-   like or don't is taste: note it for the hand-off (§8, "Training taste").
-
-**Describe a style you like.** When a sample is close and only its colours or fonts are off,
-use it and change its **Tweaks** in the deck's copies of `light.css` and `dark.css`. Anything
-more (another way to draw cards, a divider no sample has, a feel from a site or a screenshot)
-is a drafted style. A site, a deck, a screenshot or a brand is a description too: take colours,
-fonts, shapes and how it composes from it, as `BRANDING.md` §8 extracts them, as inspiration,
-never a copy. Say in one line what you made ("Broadsheet's columns, with oxblood and a square
-cover rule").
-
-**Drafting a style.** A drafted style is written to the contract every sample follows
-(`CUSTOMIZING.md`, "Styles"), so it is never worse-built than one:
-
-1. Start from the sample nearest the taste or the description and copy its four files into the
-   deck folder: `themes/<name>-light.css`, `themes/<name>-dark.css`, `styles/<name>.css`, and
-   `styles/<name>.md` (its description, rules and what it took from where). Pick a short name of
-   its own, never a sample's.
-2. Change what the taste or the description asks for, in tokens first, then in `styles/<name>.css`:
-   any layout's treatment, borrowed from another sample or new. Scope every rule under
-   `[data-look="<name>"]`, take colours from tokens, and leave slides with `data-ground` and the
-   deck's `data-list` alone, as the contract says.
-3. A treatment that needs a layout the runtime doesn't have is a **variant**: a stock layout with
-   `data-variant="<word>"` on its `<section>`, restyled under
-   `[data-look="<name>"] .slide--<layout>[data-variant="<word>"]` (`CUSTOMIZING.md`, "Variants").
-   A shape no stock layout can carry is a figure (§7), not a style.
-4. Check it as §6 does, in both grounds: `slaydy.audit()` clean, then the contact sheet. Say in
-   the hand-off what you made and that it can be kept (§4, "After the deck").
-
-**Fonts.** Plain, modern sans serifs unless the taste profile or the user asks otherwise. A serif
-only when asked for or in a style made for one (`folio`): contemporary, normal width, at its
-display size. Never a condensed or hairline display face; the change is
-`--font-display` (and `--font-serif`, which quotes use) in both token files, plus the font in the
-deck's font link.
+Say in the question that they can also describe what they like in their own words: kinds of
+decks, colours, fonts, a touch they imagine. The tool's free-text answer carries it; where there
+is none, that is the fourth option. Never make them describe anything: it is room, not a step.
 
 ### Using a style
 
 A deck in style `<s>`:
 
-- copies `styles/<s>/light.css` to `themes/<s>-light.css`, `styles/<s>/dark.css` to
-  `themes/<s>-dark.css`, and `styles/<s>/style.css` to `styles/<s>.css` in the deck folder.
-  Tweaks (above) change the two token copies; anything more makes it a drafted style with a name
-  of its own. A drafted style is already in the deck folder.
-- links the theme as usual, `themes/<s>-light.css` (or `-dark` for a dark room) with
-  `id="theme"`, and then `<link rel="stylesheet" href="styles/<s>.css">` directly after it,
-  before any `custom.css`.
-- swaps the skeleton's Google Fonts `<link>` for the style's own, from the **Fonts** line of its
-  `style.md`.
-- sets `<body data-look="<s>" data-themes="<s>-light <s>-dark">`: `data-look` switches the
-  treatments on, and `T` flips the pair.
-- follows the style's **Rules** like a brand's: grounds where it puts them, nothing it forbids.
-  Where they disagree with §3's defaults (a cover on ink, grounds in a pattern), the style wins;
-  where they disagree with `styles/TASTE.md`, the taste wins.
-- uses the style's **variants** (`data-variant` on a slide, listed in its `style.md`) where the
-  content suits them, like any other composition choice (§3).
-- takes the brand's theme in place of the pair when the style's folder has no `light.css` and
-  `dark.css`: a brand's own style (`BRANDING.md` §6b). Link the brand theme as `id="theme"`,
-  and set `data-themes` only as the brand allows.
-- gets its **signature** from the style itself. It is drawn by `style.css` from ordinary
-  markup (a `<strong>` in a headline, the section index), so write the markup and add nothing.
-  A signature on section dividers needs a deck long enough to have them (§3): a shorter deck
-  goes without it rather than gaining a divider for its sake.
+- copies `styles/<s>/light.css` and `dark.css` to `themes/<s>-light.css` and `themes/<s>-dark.css`,
+  and `style.css` to `styles/<s>.css`. Colour and font tweaks change only the token copies; more
+  than that is a drafted style with a name of its own.
+- links `themes/<s>-light.css` (or `-dark` for a dark room) as `id="theme"`, then
+  `<link rel="stylesheet" href="styles/<s>.css">`, before any `custom.css`; swaps the skeleton's
+  font link for the style's **Fonts** line; sets `<body data-look="<s>" data-themes="<s>-light
+  <s>-dark">`.
+- follows the style's **Rules** like a brand's (they beat §3's defaults; `TASTE.md` beats them),
+  uses its **variants** where the content suits them, and leaves the cover's ground to the style.
+- gets its **signature** from ordinary markup (a `<strong>` in a headline, a section index): add
+  nothing. A signature on dividers needs a deck long enough to have them (§3).
+- with no `light.css`/`dark.css` in the style's folder, takes the brand's theme instead
+  (`BRANDING.md` §6b).
 
-Each pair already passes `slaydy.audit()` on both grounds. A tweaked pair must too: load the
-deck, run it, press `T`, run it again. No text under 4.5:1 on any ground, and emphasis on a dark
-ground is a saturated colour, never a pale tint of the light accent.
+Every pair passes `slaydy.audit()` on both grounds; a tweaked or drafted one must too (load, run,
+press `T`, run again).
 
-**Light and dark, always.** A deck is shown in rooms nobody has seen first, so every look is a
-pair, one on a light ground and one on a dark, both in `data-themes` so `T` flips them. Link the
-one the deck opens on: dark for a keynote on a dark stage or when the user asks for dark, light
-otherwise. One pair per deck: never list two looks in `data-themes` for the user to choose from.
+**Light and dark, always.** Every look is a pair, both in `data-themes` so `T` flips them. Open on
+dark for a dark stage or when asked, light otherwise. One pair per deck, never two looks to choose
+between.
 
-**The stock pair.** Upstream slaydy also ships one neutral look on two grounds, `base-light` and
-`base-dark`: the fallback with no catalogue, and the base a brand is cut from. Link `base-dark`
-when the user asks for dark, or for a keynote on a dark stage; otherwise `base-light`, without
-asking. Set `<body data-themes="base-light base-dark">` so `T` flips it. In the stock look the
-cover takes `data-ground="accent"`, with the cover kept simple (the name of the deck, who it is
-for, when). Section dividers take the accent too.
+**The stock pair.** `base-light` and `base-dark`: the fallback with no styles, and the base a brand
+is cut from. Same rules as above; the cover takes `data-ground="accent"`, and so do dividers.
 
 ### After the deck
 
-Two offers, each once, each in one line, and only when they apply:
-
-- **A drafted or tweaked style:** "Want to keep this style for later decks?" On a yes it becomes
-  a style folder in the user's own slaydy (`BRANDING.md` "A personal look"): kept beside the
-  samples, offered by the look question from then on, and the default if they say so.
-- **Anything the user said about what they like or don't** (in the brief, the previews, a
-  revision): "Want me to remember that for every deck?" On a yes, add it to `styles/TASTE.md` in
-  their own slaydy (§8, "Training taste").
-
-Never on a settled look unless the user changed it.
+Once each, in one line, only when it applies: "Want to keep this style for later decks?" for a
+drafted or tweaked style (`BRANDING.md` "A personal look"); and "Want me to remember that for
+every deck?" for anything they said about what they like, which goes into `TASTE.md` in their own
+slaydy (`GUIDE.md`, "Training taste"). Never on a settled look unless they changed it.
 
 ### Brand selection
 
@@ -909,28 +822,8 @@ A brand trains its look in full, not only its colours: its tokens, and as styles
 §6b) the way it composes cards, comparisons, dividers and covers, read from its site, decks and
 guidelines.
 
-**Training taste.** For a person, or a brand team, who wants decks to look like *them*:
-
-1. **Show the board.** `python3 <skill folder>/preview.py --board <scratch folder> [styles…]`
-   renders every layout of `styles/sample.html` in each style named (default: all of `styles/`)
-   and writes a review page, `index.html` and its `img/`. It needs a local Chrome. With the
-   `Artifact` tool, publish the folder with capabilities `{db: {}, user: {}}` and give the link;
-   otherwise open the page for them. They mark each treatment Love, Fine or No, add a note, judge
-   each style as a whole, and answer three questions in their own words.
-2. **Read the marks.** From the artifact: the `feedback` collection, one document per mark
-   (`<style>-<nn>`, `style-<style>`, `words-always`, `words-never`, `words-refs`, each
-   `{vote, note}`). Without one, they paste the page's "Copy all feedback" text.
-3. **Write the taste.** Turn the marks into `styles/TASTE.md` statements, section by section:
-   loves become **By layout** lines naming the sample to build from ("Cards: ruled columns, as in
-   grid"), a layout with nothing loved gets none, consistent Nos become **Never** lines, their own
-   words go in as they said them. Show the draft before writing it.
-4. **Make their styles.** Draft one to three styles from the taste (§4, "Drafting a style"),
-   each a folder in `styles/`, and render them with `preview.py --catalogue` for a second look.
-   Samples they dropped leave the fork's `styles/`; the rest stay as material.
-5. **Keep learning.** After any deck, a remark about what they like or don't is offered for
-   `TASTE.md` (§4, "After the deck"). A board can be run again at any time with new samples.
-
-Where it lands follows the setup runbook: a fork of their own, or in chat a new skill zip.
+**Training taste**, for a person or a brand team who wants decks to look like *them*: follow
+`stylekit/GUIDE.md`, "Training taste" (the taste board, `TASTE.md`, styles drafted from it).
 
 ---
 

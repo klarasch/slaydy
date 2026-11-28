@@ -33,8 +33,9 @@ Upstream ships the maintainer's house taste. A fork trains its own and rewrites 
 
 ## By layout
 
-- Cover: a colour field with wordmark-size type for most looks, as in clear, grid, block and
-  poster; the inverted neutral (ink) only for the quiet ones, as in index, ink and spec. Never the
+- Cover: a colour field with wordmark-size type for most looks, as in grid, block, folio and
+  poster; the inverted neutral (ink) with the accent only on the highlighted words for the quiet
+  ones, as in clear, index, ink and spec. Never the
   content ground, never a rule on it.
 - Section divider: a colour field, as in block (favourite); or the name huge at the foot with a
   bracketed mono index, as in index; or the cut numeral, as in poster.

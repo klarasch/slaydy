@@ -501,6 +501,13 @@ git -C <parent>/<name> remote rename origin upstream-slaydy
 cd <parent>/<name> && <upstream>/take-update.sh       # every file matches: writes .slaydy-upstream
 ```
 
+**Clear upstream's starter looks out of a brand fork.** `styles/` upstream holds sample styles and
+the maintainer's house taste: starters for people who just want slides, not part of any brand.
+In a new brand fork, remove them before anything else and commit that on its own
+(`git rm -r -q styles && git commit -q -m "Start without upstream's sample styles"`). The brand
+writes its own `styles/` later (§6b) if it wants styles at all. A personal look ("A personal
+look" below) is the exception: it keeps the samples, because they are what it chose from.
+
 Refuse if `<parent>/<name>` exists and is not empty — ask for another name. If upstream has
 uncommitted changes the stamp step refuses too; say so and ask whether to commit upstream or
 clone from `https://github.com/klarasch/slaydy.git` instead. A GitHub remote for the fork is
@@ -601,7 +608,9 @@ further setup. Updates are one prompt away — `SKILL.md` §9.
 **Chat install** (case 4). After the user says go:
 
 1. Copy this installed skill's folder into a scratch `<name>/` folder (`<brand>-decks` unless
-   the user names it). It is already a build: no demo deck, no scripts.
+   the user names it). It is already a build: no demo deck, no scripts. Delete its `styles/`
+   folder: upstream's sample styles and house taste are not the brand's (§6b writes the brand's
+   own, if any). A personal look keeps it.
 2. Write the brand files listed above into it. Also write `SKILL.fork.md` as a file in the
    folder: it is how a later update recovers the skill's identity.
 3. Compose `SKILL.md` the way `build.sh` does: replace its frontmatter with `SKILL.fork.md`'s,

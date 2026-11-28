@@ -200,7 +200,7 @@ edit by hand. Upstream ships the maintainer's house taste; a fork rewrites it.
 ### Reviewing and curating
 
 - **See everything:** `python3 preview.py --catalogue [style …] --png sheet.png` renders
-  `styles/sample.html` (every treated layout) in each style, light and dark. `--ground light`
+  `stylekit/sample.html` (every treated layout) in each style, light and dark. `--ground light`
   halves it. Edit `sample.html` to try your own content.
 - **Mark it:** `python3 preview.py --board <folder>` makes the taste board, one picture per
   layout per style, with Love / Fine / No and a note on each (`SKILL.md` §8, "Training taste").
