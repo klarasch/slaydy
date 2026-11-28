@@ -741,6 +741,10 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 }
 .slide--section .eyebrow { color: color-mix(in oklab, var(--section-fg, var(--accent-ground-fg, var(--accent-fg))) 84%, transparent); }
 .slide--section .eyebrow b { color: inherit; }   /* accent-on-accent would vanish */
+/* an accent word on the divider: the theme's --accent-ground-accent, a second colour that holds
+   on the accent fill. Without it the accent is unchanged (and vanishes on an accent fill) */
+.slide--section { --g-sec-accent: var(--accent); }
+.slide--section > * { --accent: var(--accent-ground-accent, var(--g-sec-accent)); }
 .slide--section .display { font-size: calc(var(--t-display, 92px) * 1.17 * var(--k, 1)); }
 .slide--section .slide__wash { opacity: .25; }
 /* --wash-opacity: 0 means no wash, on the divider too */
@@ -766,6 +770,9 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
                                             A dark theme sets its own, e.g. a deep tinted ground.
      --ink-ground-accent                    emphasis on the ink ground. Default: the accent
                                             pulled toward the ink.
+     --accent-ground-accent                 emphasis on the accent fill (dividers, accent
+                                            slides): a second colour that holds 4.5:1 on it.
+                                            Default: the ground's ink.
    The colours are captured on the slide and re-declared on its children, so a token can be
    redefined from its own old value. */
 .slide[data-ground] {
@@ -776,7 +783,7 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
 .slide[data-ground="accent"] { background: var(--g-acc-ground); color: var(--g-acc-ink); }
 .slide[data-ground="accent"] > * {
   --fg: var(--g-acc-ink); --bg: var(--g-acc-ground);
-  --accent: var(--g-acc-ink); --accent-fg: var(--g-acc-ground);
+  --accent: var(--accent-ground-accent, var(--g-acc-ink)); --accent-fg: var(--g-acc-ground);
   --muted: color-mix(in oklab, var(--g-acc-ink) 88%, transparent);
   --faint: color-mix(in oklab, var(--g-acc-ink) 24%, transparent);
   --surface: color-mix(in oklab, var(--g-acc-ink) 12%, var(--g-acc-ground));

@@ -33,6 +33,8 @@
   --ink-ground-accent: #3a86ff;
   /* comments at full muted strength, so code holds 4.5:1 */
   --code-com: var(--muted);
+  /* emphasis on the ultramarine fill (cover, dividers): a second colour, 5:1 on it */
+  --accent-ground-accent: #ffe14d;
   /* the accent is also the fill (the cover, section dividers), so one value recolours the deck */
 
   --card-border: 1px solid transparent;

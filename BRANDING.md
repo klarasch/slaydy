@@ -63,6 +63,10 @@ openers). Leave them unset and the runtime derives them:
 --accent-ground / --accent-ground-fg   /* the accent as a fill and the text on it.
                                           Default --accent / --accent-fg */
 --ink-ground / --ink-ground-fg         /* the contrast ground. Default: inverted (--fg / --bg) */
+--accent-ground-accent                 /* emphasis on the accent fill (dividers, accent slides):
+                                          a second colour that holds 4.5:1 on it. Set it when
+                                          the dividers fill with the accent, or an accent word
+                                          there takes the fill's own colour */
 --ink-ground-accent                    /* emphasis on the ink ground. Default: the accent mixed
                                           toward the ink, which turns pastel; name a saturated
                                           colour that holds 4.5:1 there instead */

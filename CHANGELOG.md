@@ -27,6 +27,10 @@ the named thing has something to do or to delete), **port** (every fork has to a
   (`#3a86ff`, 5.6:1 on the ground) and `--accent-2` a saturated violet.
 - `--ink-ground-accent` names the emphasis colour on `data-ground="ink"`. Without it the accent is
   mixed toward the ink as before, which turned pastel; both base themes set it.
+- An accent word on a section divider took the divider's own fill colour and vanished.
+  `--accent-ground-accent` names a second colour for emphasis on the accent fill (dividers,
+  `data-ground="accent"`); the base themes use a warm yellow (`#ffe14d`, 5:1 on the ultramarine).
+  Without the token a divider keeps its old accent and an accent slide its ink.
 - No serif by default: the base themes set `--font-serif` to the display face, so quotes and
   `.serif` stay in Geist. A look that wants a serif sets the token.
 - In `base-light`, `--accent` alone recolours emphasis, cover and dividers. Code comments and code
@@ -35,7 +39,8 @@ the named thing has something to do or to delete), **port** (every fork has to a
   ground tokens.
 
 **Forks:** check. A fork that kept `base-light`/`base-dark` gets the new colours and the accent
-cover; a dark brand theme whose ink slides show a pale accent can set `--ink-ground-accent`.
+cover; a dark brand theme whose ink slides show a pale accent can set `--ink-ground-accent`, and
+any theme whose dividers fill with the accent should set `--accent-ground-accent`.
 Nothing breaks if you do nothing.
 
 ### Grounds are theme tokens, so dark decks aren't inverted
