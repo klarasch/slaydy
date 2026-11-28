@@ -106,6 +106,16 @@ is upstream's generic one and registers as "slaydy".
 Colors, typefaces, corner radius, the gradient wash (`--wash-opacity: 0` for corporate).
 See `BRANDING.md`. This is the right tool for "make it look like us".
 
+**Quick tweaks.** Most restyles of the stock look are three lines in a copy of the theme:
+
+- **Colour:** `--accent` in `base-light` recolours emphasis, the cover and the dividers at once.
+  In `base-dark`, set the fill as `--accent-ground` and the text emphasis as `--accent`: the same
+  hue made bright enough to hold 4.5:1 on the dark ground, kept saturated, never a pastel tint.
+- **Font:** `--font-display` for headlines and big numbers, `--font-body` for everything else.
+  Setting only `--font-display` gives the deck a second typeface for its headlines.
+- **Serif:** the stock look sets `--font-serif` to the display face, so quotes stay in Geist. A
+  look that wants a serif for quotes sets `--font-serif` to it, and loads the font.
+
 `themes/<yours>.md` is the other half, and it is not limited to tone. It is the per-brand
 instruction override: anything you would be tempted to change in `SKILL.md` for this brand —
 "ask light or dark before generating", "never use `quote`", "every deck carries both

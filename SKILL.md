@@ -326,8 +326,8 @@ Set `<link rel="stylesheet" href="themes/<name>.css" id="theme">`.
 default) and `base-dark`, and no brand. Use `base-dark` when the user asks for dark, or for a
 keynote on a dark stage; otherwise `base-light`, without asking. Set
 `<body data-themes="base-light base-dark">` so `T` flips it. In the stock look the cover takes
-`data-ground="ink"` (near-black on light, deep cobalt on dark) and section dividers take the
-accent: the deck opens with contrast and its acts read at a glance.
+`data-ground="accent"`: the deck opens on the bright accent in either room, with the cover kept
+simple (the name of the deck, who it is for, when). Section dividers take the accent too.
 
 **Look, on a stock install only.** With no brand installed, the look is one more brief question,
 asked in the same message, default "stock":

@@ -1,5 +1,6 @@
-/* theme: base-light — slaydy's neutral starter. White ground, near-black ink, one cobalt accent,
-   Geist throughout. Meant to be used as is, or restyled: change the accent and the type first. */
+/* theme: base-light — slaydy's stock look. White ground, near-black ink, one bright ultramarine
+   accent, Geist throughout. Meant to be used as is, or restyled: change --accent and the two
+   fonts first (CUSTOMIZING.md, "Quick tweaks"). */
 :root {
   --app-bg: #e8e8eb;
   --bg: #ffffff;
@@ -8,8 +9,8 @@
   --faint: rgba(14, 15, 18, 0.12);
   --surface: #f3f3f5;
 
-  --accent: #2b4dff;
-  --accent-2: #7a5cff;
+  --accent: #2f3cff;
+  --accent-2: #6644f5;
   --accent-fg: #ffffff;
 
   --wash-opacity: 0;
@@ -19,6 +20,8 @@
   --font-body: "Geist", "Inter", system-ui, sans-serif;
   --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
   --font-label: var(--font-body);
+  /* no serif in the stock look: quotes and .serif set in the display face */
+  --font-serif: var(--font-display);
 
   /* labels in sentence case, not tracked mono capitals */
   --eyebrow-case: none;
@@ -26,9 +29,11 @@
   --eyebrow-color: var(--muted);
 
   --chrome-tracking: .01em;
-  /* fills and the contrast ground: the same saturated cobalt in light and dark */
-  --accent-ground: #2b4dff;
-  --accent-ground-fg: #ffffff;
+  /* emphasis on the ink ground: the dark theme's azure, not the accent mixed toward white */
+  --ink-ground-accent: #3a86ff;
+  /* comments at full muted strength, so code holds 4.5:1 */
+  --code-com: var(--muted);
+  /* the accent is also the fill (the cover, section dividers), so one value recolours the deck */
 
   --card-border: 1px solid transparent;
   --card-radius: 20px;

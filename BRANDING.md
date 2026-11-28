@@ -56,6 +56,21 @@ Three rules that save a round trip:
 
 Show the user all nine resolved values before writing the file.
 
+Grounds have tokens of their own, for slides with `data-ground` (the cover, dividers, act
+openers). Leave them unset and the runtime derives them:
+
+```css
+--accent-ground / --accent-ground-fg   /* the accent as a fill and the text on it.
+                                          Default --accent / --accent-fg */
+--ink-ground / --ink-ground-fg         /* the contrast ground. Default: inverted (--fg / --bg) */
+--ink-ground-accent                    /* emphasis on the ink ground. Default: the accent mixed
+                                          toward the ink, which turns pastel; name a saturated
+                                          colour that holds 4.5:1 there instead */
+```
+
+On a dark theme, keep the brand colour as `--accent-ground` and make `--accent` (text on dark) the
+same hue brightened to 4.5:1, or a second saturated brand colour: never a pale tint.
+
 Two optional surface tokens exist for brands whose slides are not a single flat colour —
 leave them unset otherwise:
 

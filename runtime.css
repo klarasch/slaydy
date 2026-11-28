@@ -764,6 +764,8 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
                                             for text on dark sets the saturated brand colour here.
      --ink-ground / --ink-ground-fg         the contrast ground. Default: inverted (--fg / --bg).
                                             A dark theme sets its own, e.g. a deep tinted ground.
+     --ink-ground-accent                    emphasis on the ink ground. Default: the accent
+                                            pulled toward the ink.
    The colours are captured on the slide and re-declared on its children, so a token can be
    redefined from its own old value. */
 .slide[data-ground] {
@@ -787,8 +789,10 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
   --faint: color-mix(in oklab, var(--g-ink-ink) 16%, transparent);
   --surface: color-mix(in oklab, var(--g-ink-ink) 9%, var(--g-ink-ground));
   --eyebrow-color: var(--muted);   /* a theme's eyebrow colour was resolved against the old ground */
-  /* the accent was chosen for the old ground; pull it toward the new ink so it keeps contrast */
-  --accent: color-mix(in oklab, var(--g-accent) 62%, var(--g-ink-ink));
+  /* the accent was chosen for the old ground. A theme names one that holds on the ink ground
+     (--ink-ground-accent, saturated, never a pastel tint); without one, the accent is pulled
+     toward the new ink so it keeps contrast */
+  --accent: var(--ink-ground-accent, color-mix(in oklab, var(--g-accent) 62%, var(--g-ink-ink)));
 }
 .slide[data-ground] .slide__wash { display: none; }
 

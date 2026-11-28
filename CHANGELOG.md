@@ -19,6 +19,25 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### A colour cover and no pastel accents in the stock look
+**runtime, docs, feature**
+- The stock cover takes `data-ground="accent"`: the deck opens on a bright ultramarine
+  (`#2f3cff`) in light and dark alike (`SKILL.md` §4).
+- `base-dark` drops the pastel accents. Fills stay ultramarine; text emphasis is a saturated azure
+  (`#3a86ff`, 5.6:1 on the ground) and `--accent-2` a saturated violet.
+- `--ink-ground-accent` names the emphasis colour on `data-ground="ink"`. Without it the accent is
+  mixed toward the ink as before, which turned pastel; both base themes set it.
+- No serif by default: the base themes set `--font-serif` to the display face, so quotes and
+  `.serif` stay in Geist. A look that wants a serif sets the token.
+- In `base-light`, `--accent` alone recolours emphasis, cover and dividers. Code comments and code
+  numbers hold 4.5:1 in both themes.
+- `CUSTOMIZING.md` has "Quick tweaks" (colour, display font, serif); `BRANDING.md` §1 lists the
+  ground tokens.
+
+**Forks:** check. A fork that kept `base-light`/`base-dark` gets the new colours and the accent
+cover; a dark brand theme whose ink slides show a pale accent can set `--ink-ground-accent`.
+Nothing breaks if you do nothing.
+
 ### Grounds are theme tokens, so dark decks aren't inverted
 **runtime, docs, feature**
 - `--accent-ground` / `--accent-ground-fg` set the accent as a fill (section dividers,

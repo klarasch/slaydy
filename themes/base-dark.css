@@ -1,5 +1,6 @@
-/* theme: base-dark — slaydy's neutral starter on a dark ground. Same type and shape as
-   base-light; the accent is lifted so it holds contrast on near-black. */
+/* theme: base-dark — slaydy's stock look on a dark ground. Same type and shape as base-light.
+   Fills (the cover, dividers) are the same bright ultramarine; text emphasis is a saturated
+   azure of the same hue family, bright enough for near-black and never a pastel tint. */
 :root {
   --app-bg: #050506;
   --bg: #0c0d10;
@@ -8,8 +9,8 @@
   --faint: rgba(244, 244, 245, 0.12);
   --surface: #17181c;
 
-  --accent: #8b9bff;
-  --accent-2: #b4a6ff;
+  --accent: #3a86ff;
+  --accent-2: #a874ff;
   --accent-fg: #0c0d10;
 
   --wash-opacity: 0;
@@ -18,18 +19,21 @@
   --font-body: "Geist", "Inter", system-ui, sans-serif;
   --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
   --font-label: var(--font-body);
+  --font-serif: var(--font-display);
 
   --eyebrow-case: none;
   --eyebrow-tracking: 0;
   --eyebrow-color: var(--muted);
 
   --chrome-tracking: .01em;
-  /* fills and the contrast ground: the same saturated cobalt in light and dark */
-  --accent-ground: #2b4dff;
+  /* fills: the same bright ultramarine as in light */
+  --accent-ground: #2f3cff;
   --accent-ground-fg: #ffffff;
   /* the contrast ground is a deep cobalt, not an inverted light slide */
   --ink-ground: #121a4d;
   --ink-ground-fg: #f4f4f5;
+  --ink-ground-accent: var(--accent);
+  --code-com: var(--muted);
 
   --card-border: 1px solid transparent;
   --card-radius: 20px;
