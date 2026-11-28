@@ -307,6 +307,7 @@ A figure is how a `polished` or `bespoke` deck shows a relationship a layout can
 | a 2×2 | two axes with their poles labelled at the ends, items placed as dots with short labels, the quadrant that matters tinted |
 | a roadmap in space | three lanes (now, next, later) as columns or rows, items as pills inside them |
 | an architecture | the system's parts as boxes, grouped in tinted regions, the request path as one accented line |
+| a business in its buckets (segments, product lines, cost centres) | a block per bucket sized or labelled by its number, grouped under its parent, each family in its own colour |
 
 How to draw one:
 
@@ -319,7 +320,28 @@ How to draw one:
 - Text at 18px or more in a `presented` or `both` deck, 16px or more in `read`, in
   `var(--font-body)` or `var(--font-mono)`. Labels are short nouns and numbers; a sentence goes
   in the headline or the `<figcaption>`.
-- One accent, on the thing the headline is about. Everything else in `--fg` and its mixes.
+- One accent, on the thing the headline is about. Everything else in `--fg` and its mixes, in a
+  simple figure.
+
+**Dense figures and colour.** Corporate decks often need more than a simple figure: an
+architecture with its zones and fifteen services, a business overview with every bucket and
+its number, a capability map. That's fine, and a `both` or `read` deck is where it belongs
+(in a `presented` deck, give the slide `data-density="dense"`, or build it in beats). Keep
+it legible rather than sparse:
+
+- Group before you add: zones, lanes or parent boxes, each with its name, so a dozen parts
+  read as three or four groups.
+- Colour by category when the categories matter (teams, environments, product lines,
+  owned/bought): one colour per family, the same family the same colour on every slide, and a
+  legend or direct labels. Start from the theme: `--accent`, `--accent-2`, tints of them
+  (`color-mix(in oklab, var(--accent) 18%, var(--bg))` for a region fill), and `--fg` mixes for
+  the neutral parts. When the families outnumber those, add hues, but mix each toward the
+  theme (`color-mix(in oklch, #1a9e77 70%, var(--fg))`) and keep to about five, so the figure
+  still looks like this deck. The user's own colours (a team's, a brand's product colours) win.
+- The accent still marks the one thing the headline is about; categories use the other colours.
+- Labels never go under the 16px floor. If it won't fit at that size, split it into an
+  overview and a zoom-in on the part that matters, and reuse the overview with that part
+  highlighted.
 - Fill the slot. Draw to its shape (about 1112 × 420 under a one-line headline) and use its
   height: boxes big enough that their labels read in the overview thumbnail. A small diagram
   floating at the top of an empty slot reads as unfinished.

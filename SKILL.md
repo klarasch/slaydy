@@ -621,8 +621,11 @@ options placed on a scale, a roadmap laid out in lanes. **Draw that as a figure 
 "Figure patterns"). At `template`, use the nearest layout instead (§3, "Compose, don't list").
 That is most of what makes a business deck clear.
 
-- One idea per figure, drawn from the user's facts. Colours from tokens, labels at the deck's
-  `.caption` size or larger, never under 16px.
+- One idea per figure, drawn from the user's facts, with labels at the deck's `.caption` size
+  or larger, never under 16px. One idea is not one box: an architecture with fifteen services
+  in four zones, or a business split into its buckets with the numbers on each, is one idea, and
+  a corporate deck is often clearest when the figure carries that much (`LAYOUTS.md`, "Figure
+  patterns", on dense figures and colour). Simple is the default, not a rule.
 - The headline and any sentence the user may want to change stay outside the figure, as text
   primitives; labels inside it are short nouns and numbers.
 - Reuse one figure as it evolves (the same funnel with one stage highlighted on each of three

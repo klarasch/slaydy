@@ -42,6 +42,9 @@ the named thing has something to do or to delete), **port** (every fork has to a
   request for scenes. `LAYOUTS.md` adds "Figure patterns" (what to draw for a process, a scale,
   a 2×2, a roadmap, an architecture, with a worked example) and "Composed slides with stock
   parts". No runtime change.
+- Figures may be dense and coloured when a corporate deck needs it (an architecture, a business
+  in its buckets): group first, one colour per category from the theme's tokens and tints, extra
+  hues mixed toward the theme, about five at most (`LAYOUTS.md`, "Dense figures and colour").
 - Smaller fixes found by test decks: a pace for review meetings where the room talks (about 15
   slides for 25 minutes), `xl` on `number` holds about four characters, the contact-sheet recipe
   picks its own port, and blank-slide scene text is placed with `position: absolute`
