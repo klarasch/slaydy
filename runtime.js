@@ -446,6 +446,10 @@
     return c.textContent.replace(/\s+/g, " ").trim();
   };
   function renderContinue(slide, i) {
+    // every slide of a chain, its first included, wraps plainly (no balance), so the words the
+    // slides share break into the same lines on each and the sentence doesn't jump as it grows
+    const all = $$(".slide", deck);
+    slide.toggleAttribute("data-chain", slide.hasAttribute("data-continue") || !!all[i + 1]?.hasAttribute("data-continue"));
     const target = $(CONTINUE_TEXT, slide);
     if (!target) return;
     $$(":scope > .continue__prev", target).forEach(n => n.parentNode.removeChild(n));
@@ -1677,6 +1681,7 @@
     { name: "data-fit", derived: true },
     { name: "data-overflow", derived: true },
     { name: "data-tx", derived: true },
+    { name: "data-chain", derived: true },
     { name: "data-step", derived: true },
     { name: "data-empty", derived: true },
     { name: "data-title", label: "Title", type: "text" },
@@ -2592,7 +2597,6 @@
       ${btn({ id: "btn-del", icon: "trash", cls: "icon-only", tip: "Delete slide" })}
       <span class="tb-sep"></span>
       ${btn({ id: "btn-opts", icon: "sliders", label: "Options", tip: "Per-slide options — transition, footer, brand extras" })}
-      ${btn({ id: "btn-look", icon: "theme", label: "Look", tip: "The whole deck's look — ground, accent, headings, footer" })}
       ${btn({ id: "btn-note", icon: "spark", label: "Request change", tip: "Flag this slide for Claude to revise later" })}
       ${btn({ id: "btn-notes", icon: "notes", label: "Speaker notes", tip: "Add notes for presenter view and printed PDFs" })}
       <span class="tb-sep"></span>
@@ -2619,7 +2623,6 @@
       $("#btn-dup").onclick = duplicateSlide;
       $("#btn-del").onclick = deleteSlide;
       $("#btn-opts").onclick = e => openPopover("options", e.currentTarget);
-      $("#btn-look").onclick = e => $("#look-pop") ? closePopover() : renderLook(e.currentTarget);
       $("#btn-note").onclick = e => openPopover("note", e.currentTarget);
       $("#btn-notes").onclick = toggleNotesDrawer;
       $("#btn-undo").onclick = undo;
@@ -2752,152 +2755,6 @@
   let popAnchor = null;   // the element that opened the current popover — its own
                           // clicks toggle, so the outside-click closer ignores them
   const optsOpen = new Map();   // Slide-options section folds the user chose, kept across re-renders
-  /* ------------------------------------------------------------------ look */
-  // The Look panel restyles the whole deck without a brand setup: ground (the deck's themes),
-  // accent, heading face, and how much decoration it carries. The choices live in one
-  // <style data-deck data-look> in <head> (and two <body> attributes), so they save with the
-  // deck, and "Download theme" writes them out as a theme file Claude can turn into a skill.
-  const LOOK_ACCENTS = [["Cobalt", "#2b4dff"], ["Violet", "#6d4aff"], ["Green", "#0f8a5f"],
-    ["Orange", "#e8590c"], ["Red", "#d92d3a"], ["Ink", "#111214"]];
-  const LOOK_FACES = [
-    ["Geist", "", ""],
-    ["Inter Tight", '"Inter Tight", "Inter", system-ui, sans-serif', ""],
-    ["Serif", '"Instrument Serif", Georgia, serif', "--heading-weight: 400; --heading-tracking: .3; --heading-size-adjust: .5;"],
-    ["Mono", '"Geist Mono", "JetBrains Mono", ui-monospace, monospace', "--heading-weight: 500; --heading-tracking: .2;"],
-  ];
-  const lookStyle = () => $("style[data-look]");
-  function lookState() {
-    const css = lookStyle()?.textContent || "";
-    return {
-      accent: css.match(/--accent:\s*([^;]+);/)?.[1]?.trim() || "",
-      face: css.match(/face: ([^*]+?) \*\//)?.[1]?.trim() || "Geist",
-    };
-  }
-  // white or near-black, whichever reads better on the accent
-  function accentFg(hex) {
-    const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d");
-    ctx.fillStyle = hex; ctx.fillRect(0, 0, 1, 1);
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-    const L = [r, g, b].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; })
-      .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
-    return 1.05 / (L + .05) >= (L + .05) / .05 ? "#ffffff" : "#0e0f12";
-  }
-  function writeLook({ accent, face }) {
-    const f = LOOK_FACES.find(x => x[0] === face) || LOOK_FACES[0];
-    const rules = [];
-    if (accent) rules.push(`--accent: ${accent}; --accent-fg: ${accentFg(accent)};`);
-    if (f[1]) rules.push(`--font-display: ${f[1]}; ${f[2]}`);
-    let el = lookStyle();
-    if (!rules.length) { el?.parentNode.removeChild(el); return; }
-    if (!el) {
-      el = document.createElement("style");
-      el.dataset.deck = ""; el.dataset.look = "";
-      document.head.append(el);
-    }
-    el.textContent = `/* slaydy look — face: ${f[0]} */\n:root { ${rules.join(" ")} }\n`;
-  }
-  function currentThemeName() {
-    const embedded = $$("style[data-theme]");
-    if (embedded.length) return embedded.find(s => s.media !== "not all")?.dataset.theme || "";
-    return $("#theme")?.getAttribute("href")?.match(/([^/]+)\.css$/)?.[1] || "";
-  }
-  function deckThemes() {
-    const embedded = $$("style[data-theme]").map(s => s.dataset.theme);
-    return embedded.length ? embedded : THEMES;
-  }
-  function renderLook(anchor) {
-    closePicker();
-    popAnchor = anchor || null;
-    const layer = $("#pop-layer");
-    const st = lookState(), themes = deckThemes(), theme = currentThemeName();
-    const b = document.body;
-    const seg = (name, opts, cur) => `<span class="opt-row__seg">${opts.map(([v, lab]) =>
-      `<button class="opt${cur === v ? " is-on" : ""}" data-look="${name}" data-v="${escapeHtml(v)}">${escapeHtml(lab)}</button>`).join("")}</span>`;
-    const row = (label, ctl) => `<div class="opt-row"><span class="opt-row__text"><span class="opt-row__label">${label}</span></span>${ctl}</div>`;
-    const footerDefault = b.dataset.use === "presented" ? "none" : "full";
-    layer.innerHTML = `
-      <div class="pop" id="look-pop">
-        <div class="pop__row opt-head"><h4>Look</h4><button class="btn btn--quiet" id="look-reset">Reset</button></div>
-        <p class="pop__sub">For the whole deck. Saved with it.</p>
-        <div class="opt-rows">
-          ${themes.length > 1 ? row("Ground", seg("theme", themes.map(t => [t, (n => n[0].toUpperCase() + n.slice(1))(t.replace(/^base-/, ""))]), theme)) : ""}
-          ${row("Accent", `<span class="look-swatches">${LOOK_ACCENTS.map(([n, hex]) =>
-            `<button class="look-swatch${st.accent.toLowerCase() === hex ? " is-on" : ""}" data-look="accent" data-v="${hex}" style="--sw:${hex}" aria-label="${n}" data-tip="${n}"></button>`).join("")}
-            <label class="look-swatch look-swatch--custom" aria-label="Any colour" data-tip="Any colour"><input type="color" id="look-color" value="${/^#[0-9a-f]{6}$/i.test(st.accent) ? st.accent : "#2b4dff"}"></label></span>`)}
-          ${row("Headings", seg("face", LOOK_FACES.map(f => [f[0], f[0]]), st.face))}
-          ${row("Footer", seg("footer", [["none", "None"], ["number", "Number"], ["full", "Full"]], b.dataset.footer || footerDefault))}
-          ${row("Eyebrows", seg("eyebrows", [["", "On"], ["none", "Off"]], b.dataset.eyebrows || ""))}
-        </div>
-        <div class="pop__row look-foot">
-          <small>Want it in every deck? Download it and give it to Claude: "make this my slaydy theme".</small>
-          <button class="btn btn--primary" id="look-download">Download theme</button>
-        </div>
-      </div>`;
-    positionPopover($("#look-pop"), anchor);
-    const set = (name, v) => {
-      if (name === "theme") { if (v !== currentThemeName()) setDeckTheme(v); }
-      else if (name === "accent") writeLook({ ...lookState(), accent: v });
-      else if (name === "face") writeLook({ ...lookState(), face: v });
-      else if (name === "footer") { if (v === footerDefault) delete b.dataset.footer; else b.dataset.footer = v; }
-      else if (name === "eyebrows") { v ? b.dataset.eyebrows = v : delete b.dataset.eyebrows; }
-      markDirty();
-      $$("figure.chart", deck).forEach(renderChart);
-      measureAll();
-      if (overviewOpen) buildOverview();
-      renderLook(anchor);
-    };
-    $$("#look-pop [data-look]").forEach(el => el.addEventListener("click", () => set(el.dataset.look, el.dataset.v)));
-    $("#look-color").addEventListener("change", e => set("accent", e.target.value));
-    $("#look-reset").onclick = () => {
-      writeLook({});
-      delete b.dataset.footer; delete b.dataset.eyebrows;
-      markDirty(); measureAll(); renderLook(anchor);
-    };
-    $("#look-download").onclick = downloadLookTheme;
-  }
-  function setDeckTheme(name) {
-    const embedded = $$("style[data-theme]");
-    if (embedded.length) {
-      embedded.forEach(s => s.media = s.dataset.theme === name ? "" : "not all");
-      readDeckPad(); fit(); measureAll();
-      return;
-    }
-    const link = $("#theme");
-    if (!link) return;
-    link.setAttribute("href", `themes/${name}.css`);
-    link.addEventListener("load", () => { readDeckPad(); fit(); measureAll(); }, { once: true });
-  }
-  // The deck's current look as one theme file: every theme token as it resolves now, the Look
-  // panel's choices folded in. Fonts it names still need loading: the header says so.
-  function downloadLookTheme() {
-    const cs = getComputedStyle(document.documentElement);
-    const TOKENS = ["--app-bg", "--bg", "--fg", "--muted", "--faint", "--surface", "--accent", "--accent-2",
-      "--accent-fg", "--wash-opacity", "--deck-shadow", "--font-display", "--font-body", "--font-mono", "--font-label",
-      "--heading-weight", "--heading-tracking", "--heading-size-adjust", "--eyebrow-case", "--eyebrow-tracking",
-      "--eyebrow-color", "--card-border", "--card-radius", "--media-radius", "--grain"];
-    const muted = cs.getPropertyValue("--muted").trim();
-    const lines = TOKENS.map(t => [t, cs.getPropertyValue(t).trim()]).filter(([, v]) => v)
-      .map(([t, v]) => `  ${t}: ${t !== "--muted" && v === muted ? "var(--muted)" : v};`);
-    const name = (document.body.dataset.deckLabel || document.title || "my-look").toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "my-look";
-    const body = document.body.dataset;
-    const css = `/* theme: ${name} — made in the slaydy Look panel from ${currentThemeName() || "the deck's theme"}.
-   To use it for every deck, give this file to Claude and say "make this my slaydy theme":
-   it becomes themes/${name}.css in a skill of your own (BRANDING.md, setup runbook).
-   Deck settings that go with it: ${body.footer ? `data-footer="${body.footer}" ` : ""}${body.eyebrows ? `data-eyebrows="${body.eyebrows}" ` : ""}${!body.footer && !body.eyebrows ? "none" : ""}
-   Fonts named here load from Google Fonts in a stock deck; another face needs its own @font-face. */
-:root {
-${lines.join("\n")}
-}
-`;
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([css], { type: "text/css" }));
-    a.download = `${name}.css`;
-    document.body.append(a); a.click(); a.parentNode.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast(`Downloaded ${name}.css`);
-  }
-
   function closePopover() { $("#pop-layer").innerHTML = ""; popAnchor = null; }
 
   // clicking the opening button again closes; renderPopover bypasses the

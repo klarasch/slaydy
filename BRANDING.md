@@ -424,12 +424,11 @@ file. Read them before writing a theme.
 
 Inputs: a website URL, brand guidelines PDF, and/or a logo file. Any one is enough.
 
-**A theme file from the Look panel** (a `.css` whose header says "made in the slaydy Look
-panel") is the cheapest input of all: the tokens are already resolved. Take its values as the
-user's stated choices, name the brand after the file unless told otherwise, and skip
-extraction; still show the tokens before writing, and still ask for a logo and voice only if the
-user wants them. The header's "Deck settings" line (`data-footer`, `data-eyebrows`) goes on
-`<body>` in the fork's `skeleton.html`.
+**A look theme from a deck** (`themes/look-N.css` or a references theme, `SKILL.md` §4) is the
+cheapest input of all: the tokens are already resolved. Take its values as the user's stated
+choices and skip extraction; still show the tokens before writing, and ask for a logo and voice
+only if the user wants them. In chat the theme travels inside the standalone as a
+`<style data-theme>` block: read the tokens from there.
 
 **Decide where the brand goes, before extracting anything.** A brand lives in a fork: its own
 git repo, a sibling of an upstream slaydy checkout, so `take-update.sh` can update it later

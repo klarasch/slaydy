@@ -157,7 +157,8 @@ own files.
 
 **Deck structure** (`deck` format; `talk` and `keynote` replace this list with their own).
 
-- Open with `slide--title`.
+- Open with `slide--title`. The cover names the deck (what it is, for whom, when: "Q3 business
+  review"); it doesn't give the answer away. Action titles start on the first content slide.
 - Add `slide--agenda` only if there are more than 8 content slides.
 - A `slide--section` divider opens each group of 4–7 content slides, never fewer: a 15-slide
   deck has two, a deck of 10 or under has none.
@@ -320,11 +321,25 @@ Set `<link rel="stylesheet" href="themes/<name>.css" id="theme">`.
 **The stock pair.** Upstream slaydy ships one neutral look on two grounds, `base-light` (the
 default) and `base-dark`, and no brand. Use `base-dark` when the user asks for dark, or for a
 keynote on a dark stage; otherwise `base-light`, without asking. Set
-`<body data-themes="base-light base-dark">` so `T` flips it. A user who wants it in their
-colours gets that from the deck's Look panel (edit mode, Look: ground, accent, heading face,
-footer, eyebrows, saved in the deck as `<style data-deck data-look>`) or a brand setup (§8),
-not from you editing a theme. Its "Download theme" file is a valid §8 input: that is how a chat
-user with no fork gets a skill in their own colours. Leave a `data-look` block alone on a revise.
+`<body data-themes="base-light base-dark">` so `T` flips it.
+
+**Look, on a stock install only.** With no brand installed, the look is one more brief question,
+asked in the same message, default "stock":
+
+- **stock** — the pair above.
+- **show me options** — write three looks as theme files in the deck folder
+  (`themes/look-1.css` … `look-3.css`), each a copy of `base-light.css` or `base-dark.css` with
+  only the tokens changed: accent, ground, heading face (fonts the skeleton loads), and the
+  optional shape and type tokens (`BRANDING.md` §1). Make them genuinely different (a quiet
+  one, a bold one, an editorial one), list them in `data-themes`, link the first, and say in
+  the hand-off that `T` flips between them. On the next pass, keep the one they chose and drop
+  the others.
+- **my references** — a site, a screenshot, a PDF: take the tokens from it as `BRANDING.md` §8
+  extracts them, into `themes/<name>.css` in the deck folder only.
+
+These theme files are the one CSS you write unasked, and they hold tokens only. When the user
+likes a look, offer to make it theirs for every deck: that is a brand setup (§8), with the
+theme file as its input.
 
 **Brand and surface.** A brand may ship more than one surface of itself — `acme-dark.css` and
 `acme-light.css`: same brand, different ground. `themes/default` may then name a surface
@@ -434,14 +449,19 @@ Do not screenshot every slide by default. One overview screenshot, if the user w
 
 ---
 
-## 7. Custom content — only when asked
+## 7. Custom content — diagrams when the content is one, the rest when asked
 
-The layouts cover the deck. Now and then they do not cover the *slide*: a Wardley map, a
-hand-drawn diagram, a small interactive widget, one card deliberately off-brand. The runtime
-carries all of that, under one condition — **the user asked for it.** Wanting the slide to look
-better is not a request, and neither is a layout that almost fits: use the layout.
+The layouts cover most slides. Some content is a picture by nature: an architecture, a process
+with branches, a funnel, a 2×2, an org chart, a value chain, a comparison with more than two
+sides. **Draw that as a custom figure, in any format, without being asked**, when no layout
+says it and a list would lose the structure. That is most of what makes a business deck clear.
+Keep it to one idea, draw it from the user's facts, colours from tokens, labels at the deck's
+label size or larger, and every word the user may want to change outside the figure.
 
-Choosing the `talk` or `keynote` format is that request, on the terms its file sets.
+Everything else custom (a widget, an off-brand card, a restyled layout, decoration) still waits
+for the user to ask. Wanting the slide to look better is not a request, and neither is a layout
+that almost fits: use the layout. Choosing the `talk` or `keynote` format is that request, on
+the terms its file sets.
 
 When it is asked for, read `LAYOUTS.md`, "Custom content", first and follow its contract:
 `data-style` to restyle an element, `data-custom` to hand a subtree over, every rule scoped
@@ -451,8 +471,8 @@ under its hook. Say once what it costs.
 
 ## 8. Setup — training a brand
 
-Inputs: a website URL, brand guidelines PDF, a logo file, or a theme file downloaded from a
-deck's Look panel. Any one is enough.
+Inputs: a website URL, brand guidelines PDF, a logo file, or a look theme from a deck (§4).
+Any one is enough.
 
 **Read `BRANDING.md` in this skill's folder, then follow its "Setup runbook" section step by
 step.** The one rule to hold before you open it: a brand lives in a fork (or, in chat, a new
@@ -470,10 +490,10 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
 ## 10. Hard rules
 
 - Never write CSS or JavaScript for a deck on your own initiative. No `<style>`, no `<script>`,
-  no `style=`. Three exceptions, all narrow: `left`/`top` percentages on a callout `.pin` (see
+  no `style=`. The exceptions, all narrow: `left`/`top` percentages on a callout `.pin` (see
   `LAYOUTS.md`), custom content the user explicitly asked for, under the contract in §7, and
-  the scenes a `talk` or `keynote` format file allows. In a `deck`, never offer custom content
-  as an option — build it when it is asked for, not before.
+  the scenes a `talk` or `keynote` format file allows, diagrams that are the content (§7), and
+  the look themes of §4.
 - Never write a rule that targets a runtime class, even when the user asks for the look. Put a
   `data-style` or `data-custom` hook on the element and scope the rule to that (§7):
   `[data-style="orbit"] .display` is fine, a bare `.display` is not. A deck that

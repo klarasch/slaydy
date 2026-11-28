@@ -19,6 +19,23 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Looks are a brief question; calmer layouts; diagrams allowed in decks
+**runtime, docs, feature**
+- On a stock install the look is a brief question: stock, "show me options" (Claude writes three
+  token-only themes into the deck folder and `T` flips between them), or the user's references.
+  A look they like becomes a skill through a brand setup (§8). No runtime UI for it.
+- In a deck with `data-use`, bullets, cards, compare panels and timelines take their own height
+  and sit centred under the headline instead of stretching to the footer; stats align their
+  figures on one line; icons in cards, bento, stats and compare scale with the type.
+- Slides of a `data-continue` chain wrap plainly instead of balanced, so the shared words break
+  the same way on every slide and the sentence doesn't reflow as it grows.
+- `SKILL.md` §7: a diagram that is the content (architecture, process, funnel, 2×2, org chart)
+  may be drawn as a custom figure in any format without being asked. The cover names the deck;
+  action titles start on the first content slide.
+
+**Forks:** check. A fork whose theme relied on cards or compare panels filling the slide height
+in `data-use` decks can set them back with its own rule.
+
 ### Chart labels thin out; continued words easier to read
 **runtime, docs, fix**
 - A line chart with many points shows every nth category label, so labels never overprint.
@@ -44,20 +61,6 @@ the named thing has something to do or to delete), **port** (every fork has to a
   panels plain.
 
 **Forks:** nothing.
-
-### The Look panel: restyle a deck, download the look as a theme
-**runtime, docs, feature**
-- Edit mode has a Look button: ground (the deck's themes), accent (six swatches or any colour,
-  with `--accent-fg` picked for contrast), heading face (Geist, Inter Tight, Serif, Mono),
-  footer and eyebrows. Saved in the deck as `<style data-deck data-look>` plus `data-footer` /
-  `data-eyebrows` on `<body>`.
-- "Download theme" writes the deck's current tokens as one theme file. `BRANDING.md` §8 and
-  `SKILL.md` §8 take that file as a setup input, so a chat user without a fork can turn a look
-  they made into a skill of their own.
-
-**Forks:** check. A brand-locked fork that does not want decks restyled can hide the button from
-its `custom.css` (`#btn-look { display: none }`); the panel only ever writes tokens, so a
-fork's own CSS still applies.
 
 ### Any slide can take the accent or the ink as its ground
 **runtime, docs, attribute, feature**

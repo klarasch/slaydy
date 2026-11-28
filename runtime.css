@@ -1003,6 +1003,20 @@ body.is-editing .pin.is-sel { outline: 2px solid #fff; outline-offset: 2px; }
    it (88px at the stock size) left a gap the new, larger scale has no room for */
 body[data-use] .slide--stats .stat__num { margin: 0; }
 
+/* In a deck with a type scale, short content sits in the middle of the room the headline leaves
+   instead of stretching from it to the footer: lists, cards, compare panels and timelines take
+   their own height and centre there. Stats line their figures up on one line, however their
+   labels wrap. Icons scale with the type. Older decks keep the stretched layouts. */
+body[data-use] .slide--bullets > :is(ul, ol) { margin-block: auto; }
+body[data-use] .slide--cards .cards,
+body[data-use] .slide--compare .compare:not(:has(.media)),
+body[data-use] .slide--timeline .timeline { flex: none; margin-block: auto; }
+body[data-use] .slide--cards .card { justify-content: flex-start; }
+body[data-use] .slide--stats .stats { align-content: center; align-items: start; }
+body[data-use] :is(.slide--cards, .slide--bento, .slide--stats, .slide--compare) .glyph {
+  width: calc(var(--t-h3) * 1.15); height: calc(var(--t-h3) * 1.15);
+}
+
 /* --- full bleed image --- */
 .slide--full { padding: 0; justify-content: flex-end; }
 .slide--full .bleed { position: absolute; inset: 0; border-radius: 0; }
@@ -1336,6 +1350,7 @@ body.is-editing .chart :is(th, td) { padding: 8px 12px; border-bottom: 1px solid
    data-morph: the View Transition that carries a named element between two slides; the rest of
    the page cross-fades. --morph-dur and --ease are tokens a theme or brand can retune. */
 .continue__prev { color: color-mix(in oklab, currentColor 45%, transparent); user-select: none; }
+.slide[data-chain] :is(.display, .h1, .h2, blockquote) { text-wrap: wrap; }
 ::view-transition-group(*) { animation-duration: var(--morph-dur, 700ms); animation-timing-function: var(--ease); }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: calc(var(--morph-dur, 700ms) * .6); }
 /* text that changes size travels as a picture of itself: keep its proportions while it scales */
@@ -1569,19 +1584,6 @@ html:fullscreen body.is-idle { cursor: none; }
   background: none; color: rgba(246, 245, 243, .5); font: 600 10px/1 var(--font-body);
 }
 .opt-help:hover, .opt-help:focus-visible { color: #fff; border-color: rgba(255, 255, 255, .6); outline: none; }
-.look-swatches { display: flex; gap: 6px; align-items: center; }
-.look-swatch {
-  width: 22px; height: 22px; border-radius: 999px; padding: 0; cursor: pointer;
-  background: var(--sw); border: 2px solid rgba(255, 255, 255, .14);
-}
-.look-swatch.is-on { outline: 2px solid #f6f5f3; outline-offset: 2px; }
-.look-swatch--custom {
-  position: relative; overflow: hidden;
-  background: conic-gradient(from 90deg, #ff5b2e, #ffd43b, #2fb344, #22d3ee, #2b4dff, #b14dff, #ff5b2e);
-}
-.look-swatch--custom input { position: absolute; inset: -6px; opacity: 0; cursor: pointer; }
-.look-foot { margin-top: 12px; gap: 12px; align-items: center; }
-.look-foot small { color: rgba(246, 245, 243, .55); font-size: 12px; line-height: 1.4; max-width: 240px; }
 .opt-empty { margin: 8px 2px; font-size: 12.5px; color: rgba(246, 245, 243, .5); }
 .opt-row__seg { display: flex; flex-wrap: wrap; gap: 3px; background: rgba(255, 255, 255, .06); border-radius: 8px; padding: 3px; }
 .opt-select {
