@@ -29,8 +29,8 @@
   --eyebrow-color: var(--muted);
 
   --chrome-tracking: .01em;
-  /* emphasis on the ink ground: the dark theme's azure, not the accent mixed toward white */
-  --ink-ground-accent: #3a86ff;
+  /* emphasis on the ink ground: the dark theme's lime, not the accent mixed toward white */
+  --ink-ground-accent: #c6ff3d;
   /* comments at full muted strength, so code holds 4.5:1 */
   --code-com: var(--muted);
   /* emphasis on the ultramarine fill (cover, dividers): a second colour, 5.5:1 on it */

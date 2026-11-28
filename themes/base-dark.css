@@ -1,6 +1,6 @@
 /* theme: base-dark — slaydy's stock look on a dark ground. Same type and shape as base-light.
-   Fills (the cover, dividers) are the same bright ultramarine; text emphasis is a saturated
-   azure of the same hue family, bright enough for near-black and never a pastel tint. */
+   Fills (the cover, dividers) are the same bright ultramarine. Ultramarine is too dark to read
+   as text here, so emphasis is a saturated lime, never a lightened, pastel blue. */
 :root {
   --app-bg: #050506;
   --bg: #0c0d10;
@@ -9,8 +9,9 @@
   --faint: rgba(244, 244, 245, 0.12);
   --surface: #17181c;
 
-  --accent: #3a86ff;
-  --accent-2: #a874ff;
+  --accent: #c6ff3d;
+  /* code literals and strings: a saturated cyan */
+  --accent-2: #2fd0ff;
   --accent-fg: #0c0d10;
 
   --wash-opacity: 0;

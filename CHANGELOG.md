@@ -23,8 +23,8 @@ the named thing has something to do or to delete), **port** (every fork has to a
 **runtime, docs, feature**
 - The stock cover takes `data-ground="accent"`: the deck opens on a bright ultramarine
   (`#2f3cff`) in light and dark alike (`SKILL.md` §4).
-- `base-dark` drops the pastel accents. Fills stay ultramarine; text emphasis is a saturated azure
-  (`#3a86ff`, 5.6:1 on the ground) and `--accent-2` a saturated violet.
+- `base-dark` drops the pastel accents. Fills stay ultramarine; text emphasis, and emphasis on
+  ink slides in both themes, is a saturated lime (`#c6ff3d`); `--accent-2` (code) a saturated cyan.
 - `--ink-ground-accent` names the emphasis colour on `data-ground="ink"`. Without it the accent is
   mixed toward the ink as before, which turned pastel; both base themes set it.
 - An accent word on a section divider took the divider's own fill colour and vanished.
