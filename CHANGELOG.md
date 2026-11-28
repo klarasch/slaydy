@@ -19,6 +19,15 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Charts with few bars stay together; icons in figures
+**runtime, docs, fix, feature**
+- A `bar` or `column` chart with few rows no longer spreads its bars over the whole height or
+  width: bars are a little thicker, the gap is at most half a bar, and the group is centred.
+- `LAYOUTS.md`: drawn figures may carry an icon per node from the deck's sprite, in soft tinted
+  tiles ("Icons in a figure"); the Icons section lists figures as a place for glyphs.
+
+**Forks:** nothing.
+
 ### The lint catches a typed middle dot anywhere on a slide
 **fix**
 - `standalone.py` used to look for typed separators only in `.meta`, eyebrows, chips and

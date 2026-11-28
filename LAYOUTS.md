@@ -398,6 +398,27 @@ it legible rather than sparse:
 </section>
 ```
 
+**Icons in a figure.** A flow, a hub or a set of capabilities reads cleaner with one icon per
+node than with words alone. Put each node's icon in a soft rounded tile (a tint of its family's
+hue, `rx` about a quarter of the tile), the icon in a deep shade of the same hue, the label under
+the tile; the step the headline is about gets the solid accent tile with the icon in
+`--accent-fg`. Connect nodes with a light dotted line rather than heavy arrows. The icons come
+from the deck's sprite (`LAYOUTS.md`, Icons), drawn with `<use>` so they take the figure's CSS:
+
+```html
+<g class="t3"><rect class="tile" x="243" y="94" width="112" height="112" rx="28"/>
+  <use class="ic" href="#i-search" x="273" y="124" width="52" height="52"/>
+  <text class="ttl" x="299" y="262">Marketplace</text></g>
+```
+```css
+[data-custom="hops"] .ic { fill: none; stroke: color-mix(in oklch, var(--c) 70%, var(--fg)); stroke-width: 1.75;
+  stroke-linecap: round; stroke-linejoin: round; }
+[data-custom="hops"] .link { stroke: color-mix(in oklch, var(--fg) 22%, transparent); stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+```
+
+One icon per node, all from the one set, all the same size; never an icon as decoration
+beside a label that already says it.
+
 ### Composed slides with stock parts
 Before drawing anything, see whether the stock attributes already make the slide a picture.
 These need no CSS and work at every tier from `polished` up:
@@ -549,6 +570,8 @@ degrades to today's rendering when absent):
 - `stats` `.stat` — small glyph before the label (never beside the number)
 - `bullets` `li` — a glyph as the li's first child replaces that item's marker
 - `compare` `.col` — one glyph before the column's `h3`
+
+- a drawn figure (`slide--figure`) — an icon per node, from the same sprite (below)
 
 Nowhere else — title, section, quote, agenda, timeline stay icon-free.
 
