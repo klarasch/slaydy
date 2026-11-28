@@ -3,6 +3,7 @@
 
 Usage:  python3 preview.py <deck folder>/deck.html [style ...] [--slides 1,4] [--png sheet.png]
         python3 preview.py --catalogue [style ...] [--ground light|dark|both] [--out page.html] [--png sheet.png]
+        python3 preview.py --board <folder> [style ...]
 
 Takes the deck's cover and one content slide (the first slide that is neither the cover, a
 divider nor the agenda, or the two numbers given with --slides) and renders them in each style
@@ -19,6 +20,12 @@ The deck itself is never touched. The page is throwaway: delete it once the look
 styles/sample.html (one of every treated layout) in every style, or the ones named, and writes
 `_catalogue.html` in the current folder (or --out). --ground keeps one ground, which halves
 the page.
+
+--board makes the taste board (SKILL.md §8, "Training taste"): every slide of styles/sample.html
+in every style named, as a picture, laid out by layout so each treatment sits beside the others,
+with Love / Fine / No and a note on each. Writes <folder>/index.html and <folder>/img/. Needs a
+local Chrome for the pictures. Publish the folder as an artifact with capabilities
+{db: {}, user: {}}, or open index.html and use its "Copy all feedback" button.
 """
 from __future__ import annotations
 import contextlib, html as html_lib, io, re, shutil, subprocess, sys, tempfile
@@ -152,8 +159,83 @@ def screenshot(page: Path, png: Path, height: int) -> None:
     print(png)
 
 
+# what the board asks about each layout; anything else is asked about by its data-title
+ASK = {
+    "title": ("Cover", "How the deck opens: ground, scale, the meta line."),
+    "section": ("Section divider", "Filled, plain, a big numeral, a masthead?"),
+    "cards": ("Cards", "Boxes, ruled columns, tiles, outlines or open text?"),
+    "compare": ("Compare", "How the argued side is marked."),
+    "statement": ("Statement", "The big line, and how emphasis looks in it."),
+    "stats": ("Stats", "Figures: dividers, rules, tiles or space?"),
+    "bullets": ("List", "Markers and rules between items."),
+    "timeline": ("Timeline", "Line, dots, columns or tiles."),
+    "number": ("Hero number", "One figure on a ground."),
+    "bento": ("Bento", "A mosaic of mixed cells."),
+    "table": ("Table", "Heads, rules and the highlighted column."),
+    "quote": ("Quote", "Someone's words."),
+    "end": ("Close", "The last slide."),
+}
+CAPTURE = ("<style>html:root{--deck-pad:1}*,*::before,*::after{animation:none!important;transition:none!important}"
+           "[data-runtime]:not(.slide__chrome){display:none!important}"
+           ".slide.is-active>*:not(.slide__wash){opacity:1!important;transform:none!important}</style>")
+
+
+def board(folder: Path, styles: list[str]) -> None:
+    import json
+    chrome = next((c for c in CHROME if shutil.which(c) or Path(c).is_file()), None)
+    if not chrome:
+        sys.exit("--board needs a local Chrome to take the pictures")
+    deck = HERE / "styles" / "sample.html"
+    deck_html = deck.read_text(encoding="utf-8")
+    slides = re.findall(r'<section class="slide[\s\S]*?</section>', deck_html)
+    layouts = []
+    for i, sec in enumerate(slides, 1):
+        kind = (re.search(r"slide--([\w-]+)", sec) or [None, ""])[1]
+        title = (re.search(r'data-title="([^"]*)"', sec) or [None, kind])[1]
+        name, ask = ASK.get(kind, (title, ""))
+        layouts.append([f"{i:02d}", name, ask])
+    (folder / "img").mkdir(parents=True, exist_ok=True)
+    meta = []
+    for style in styles:
+        src = HERE / "styles" / style
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp) / "deck"
+            shutil.copytree(deck.parent, t, ignore=shutil.ignore_patterns("*.html", "*.png", "*.pdf", "*.md"))
+            for f in ("runtime.js", "runtime.css", "runtime.min.js", "runtime.min.css"):
+                if (HERE / f).is_file():
+                    shutil.copy(HERE / f, t / f)
+            (t / "themes").mkdir(exist_ok=True); (t / "styles").mkdir(exist_ok=True)
+            if (src / "light.css").is_file():
+                shutil.copy(src / "light.css", t / "themes" / f"{style}-light.css")
+                shutil.copy(src / "dark.css", t / "themes" / f"{style}-dark.css")
+            shutil.copy(src / "style.css", t / "styles" / f"{style}.css")
+            (t / "deck.html").write_text(mini_deck(deck_html, slides, style, "light").replace(OPEN_OVERVIEW, ""), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                standalone.build(t / "deck.html", t / "out.html")
+            out = t / "out.html"
+            out.write_text(out.read_text(encoding="utf-8").replace("</head>", CAPTURE + "</head>", 1), encoding="utf-8")
+            for n, _, _ in layouts:
+                with tempfile.TemporaryDirectory() as profile:
+                    subprocess.run([chrome, f"--user-data-dir={profile}", "--headless", "--hide-scrollbars",
+                                    "--window-size=1280,720", "--virtual-time-budget=4000",
+                                    f"--screenshot={folder / 'img' / f'{style}-{n}.png'}", f"{out.as_uri()}#{int(n)}"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+        md = (src / "style.md").read_text(encoding="utf-8")
+        name, about, _ = style_info(style)
+        sig = re.search(r"\*\*Signature:\*\*\s*([\s\S]+?)\n\n", md)
+        meta.append({"id": style, "name": name, "about": about,
+                     "signature": " ".join(sig.group(1).replace("`", "").split()) if sig else ""})
+        print(style, flush=True)
+    js = lambda v: json.dumps(v).replace("<", "\\u003c")
+    page = (HERE / "styles" / "board.html").read_text(encoding="utf-8")
+    page = (page.replace("__STYLES__", js(meta)).replace("__LAYOUTS__", js(layouts))
+                .replace("__EXT__", ".png").replace("__TITLE__", "Taste board"))
+    (folder / "index.html").write_text(page, encoding="utf-8")
+    print(f"{folder / 'index.html'}  ({len(styles)} styles x {len(layouts)} layouts)")
+
+
 def main(argv: list[str]) -> None:
-    png, wanted, names, out, ground, cat = None, None, [], None, "both", False
+    png, wanted, names, out, ground, cat, board_dir = None, None, [], None, "both", False, None
     it = iter(argv)
     for a in it:
         if a == "--png":
@@ -164,10 +246,14 @@ def main(argv: list[str]) -> None:
             ground = next(it)
         elif a == "--catalogue":
             cat = True
+        elif a == "--board":
+            board_dir = Path(next(it))
         elif a == "--slides":
             wanted = [int(x) for x in next(it).split(",") if x.strip()]
         else:
             names.append(a)
+    if board_dir:
+        return board(board_dir, names or catalogue())
     if cat:
         deck, styles = HERE / "styles" / "sample.html", names or catalogue()
         out = out or Path("_catalogue.html")

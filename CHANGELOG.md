@@ -21,6 +21,14 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ### A curated style catalogue replaces the look onboarding
 **runtime, docs, skeleton, attribute, feature**
+- Styles are samples, not a menu: `styles/TASTE.md` (shipped empty) is the taste every look
+  stays inside, and §4's look question leads with a style drafted for the deck from it. Drafted
+  styles follow the same contract as the samples and live in the deck folder until kept.
+- New attribute `data-variant` on a `<section>`: a style's own composition of a stock layout,
+  listed under **Variants** in its `style.md`. No runtime change.
+- `preview.py --board` renders the taste board (every sample layout in every style, Love / Fine /
+  No and a note on each); `SKILL.md` §8 "Training taste" turns the marks into `TASTE.md` and
+  drafted styles. Brands train styles too (`BRANDING.md` §6b).
 - New `styles/`: seven styles (`air`, `grid`, `soft`, `spec`, `broadsheet`, `poster`, `brut`),
   each a folder with `style.md` (description, fit, inspiration, fonts, signature, rules, tweaks),
   a `light.css`/`dark.css` token pair, and `style.css`: treatments scoped to
@@ -29,8 +37,8 @@ the named thing has something to do or to delete), **port** (every fork has to a
   a giant numeral). `styles/INDEX.md` lists them; the user curates it.
 - New attribute `data-look` on `<body>`, always with `<link rel="stylesheet"
   href="styles/<name>.css">` after the theme. The lint fixes one without the other.
-- `SKILL.md` §4: the look question offers two fitting catalogue styles, "Show me 5 previews"
-  and "Describe a style you like", and nothing outside the catalogue. Gone: three looks × light
+- `SKILL.md` §4: the look question offers a style made for the deck, the closest sample,
+  "Show me 5 previews" and "Describe a style you like". Gone: three looks × light
   and dark in one deck's `data-themes`, and the separate "Signature touch" question (each style
   carries its own signature). A style's rules are guardrails, like a brand's. `styles/default`
   pins one style. Saving a look for every deck now saves a style (`BRANDING.md` "A personal look").

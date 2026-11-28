@@ -19,7 +19,7 @@ themes/base-light|base-dark.css (stock)         fonts/               your font f
                                                 custom.js            bespoke behaviour (optional)
                                                 custom/              the same, as a folder (optional)
                                                 skeleton.html        your deck.html shell: links, fonts, body attrs
-                                                styles/              the style catalogue: the looks on offer
+                                                styles/              your taste, your styles, the samples
                                                 styles/default       one style to use without asking (optional)
 ```
 
@@ -119,52 +119,6 @@ See `BRANDING.md`. This is the right tool for "make it look like us".
   face, so quotes stay sans. A look that wants a serif for quotes sets `--font-serif` to it,
   and loads the font. No serif loads unless something names one.
 
-## The style catalogue — `styles/`
-
-On a stock install the look of a deck is a style from `styles/`, and only from there
-(`SKILL.md` §4). The catalogue is the guardrail: whatever a user asks for, the deck stays
-inside a look someone chose to offer. It ships with seven styles (`styles/INDEX.md`) and is
-yours to curate from then on.
-
-A style is a folder of four files:
-
-| file | what it holds | rules |
-|---|---|---|
-| `style.md` | name, a paragraph on the look, **Fits**, **Not for**, **Like**, **Fonts** (with the exact Google Fonts `<link>`), **Signature**, **Treatments**, **Rules**, **Tweaks** | keep the section names: the skill and `preview.py` read them |
-| `light.css`, `dark.css` | tokens only, on `:root`, as a theme (`BRANDING.md` §1) | always both; each passes `slaydy.audit()` |
-| `style.css` | the treatments: CSS for how layouts compose in this style | every selector starts `[data-look="<name>"]`; colours from tokens only |
-
-What `style.css` may do, and why it is safe across updates:
-
-- **Scope everything** under `[data-look="<name>"]`. The deck carries that attribute on
-  `<body>`; a deck without it renders the plain layouts, and two styles can never collide.
-- **Restyle layouts, not content.** Cards as boxes, as ruled columns or as open text; compare
-  as two panels, a diff or two halves; dividers filled, plain or with a giant numeral. Use the
-  layout classes `LAYOUTS.md` documents, which are a stable contract.
-- **Colours from tokens** (`var(--fg)`, `var(--accent)`, `var(--ink-ground)`…), so `T` flips the
-  pair and `data-ground` keeps working. When an element gets its own fill, re-declare the
-  tokens its children read on that element (`--fg`, `--muted`, `--accent`), the way the
-  runtime's grounds do.
-- **Leave alone** a slide with `data-ground` (`:not([data-ground])`), and the user's
-  `data-list` choice (`:not([data-list])`), so explicit markup still wins.
-- **Declare no tokens with `var()` on `body`**: a custom property resolves where it is
-  declared, so `--x: var(--fg)` on `body` keeps the body's ink inside a ground. Declare it on
-  `.slide` and `.slide > *` instead, or write the property on the element.
-- **No JavaScript.** Styles are CSS keyed off tokens and attributes. A treatment that needs
-  script is a runtime feature: report it upstream.
-- **Sans by default.** A style names its fonts; a serif only in a style made for one.
-
-Curating:
-
-- **Remove** a style: delete its folder and its row in `styles/INDEX.md`.
-- **Add** one: copy the closest folder, rename it, change the four files, add its row. Check
-  it on a deck with a cover, a divider, cards, compare, a list, stats, a timeline, a number on
-  a ground and a close, in both grounds, with `slaydy.audit()` clean on each. `python3 preview.py --catalogue <style> …` renders `styles/sample.html` (every treated
-  layout) in it beside others; `styles/INDEX.md`, "Reviewing it", is the whole loop.
-- **Pin** one: write its name into `styles/default` and the skill stops asking about the look.
-- **Replace** the catalogue in a fork: delete upstream's styles you don't offer. Updates never
-  add, change or remove anything in `styles/`; to take a new upstream style, copy its folder.
-
 `themes/<yours>.md` is the other half, and it is not limited to tone. It is the per-brand
 instruction override: anything you would be tempted to change in `SKILL.md` for this brand —
 "ask light or dark before generating", "never use `quote`", "every deck carries both
@@ -179,6 +133,83 @@ A brand with several surfaces — `acme-dark.css`, `acme-light.css` — keeps on
 Don't name the shared file after one surface. Before this rule existed, one fork's shared
 voice file, named after the brand while its stylesheets were named per surface, was never
 read on any run — and nothing reported it.
+
+## Styles — `styles/`
+
+A style is how a deck composes, not only its colours: cards as boxes, ruled columns or open
+text; compare as two panels, a diff or two halves; dividers filled, plain or with a giant
+numeral. On a stock install the skill makes each deck's look from three things here
+(`SKILL.md` §4): **`styles/TASTE.md`**, the taste it has learned; the **sample styles**, one
+folder each, worked examples to use, mix and borrow from; and **styles it drafts** for a deck
+when the taste or the user's words call for something no sample has. Upstream's seven samples
+(`styles/INDEX.md`) are a starting point. A fork trains its own taste and keeps its own styles
+(`SKILL.md` §8, "Training taste").
+
+A style is a folder of four files:
+
+| file | what it holds | rules |
+|---|---|---|
+| `style.md` | name, a paragraph on the look, **Fits**, **Not for**, **Like**, **Fonts** (with the exact Google Fonts `<link>`), **Signature**, **Treatments**, **Variants** (optional), **Rules**, **Tweaks** | keep the section names: the skill and `preview.py` read them |
+| `light.css`, `dark.css` | tokens only, on `:root`, as a theme (`BRANDING.md` §1) | always both; each passes `slaydy.audit()`. A brand's style may leave them out (`BRANDING.md` §6b) |
+| `style.css` | the treatments: CSS for how layouts compose in this style | every selector starts `[data-look="<name>"]`; colours from tokens only |
+
+The contract for `style.css`, which every sample and every drafted style follows, and why it is
+safe across updates:
+
+- **Scope everything** under `[data-look="<name>"]`. The deck carries that attribute on
+  `<body>`; a deck without it renders the plain layouts, and two styles can never collide.
+- **Restyle layouts, not content.** Use the layout classes `LAYOUTS.md` documents, which are a
+  stable contract, and the variants below.
+- **Colours from tokens** (`var(--fg)`, `var(--accent)`, `var(--ink-ground)`…), so `T` flips the
+  pair and `data-ground` keeps working. When an element gets its own fill, re-declare the
+  tokens its children read on that element (`--fg`, `--muted`, `--accent`), the way the
+  runtime's grounds do.
+- **Leave alone** a slide with `data-ground` (`:not([data-ground])`), and the user's
+  `data-list` choice (`:not([data-list])`), so explicit markup still wins.
+- **Declare no tokens with `var()` on `body`**: a custom property resolves where it is
+  declared, so `--x: var(--fg)` on `body` keeps the body's ink inside a ground. Declare it on
+  `.slide` and `.slide > *` instead, or write the property on the element.
+- **No JavaScript.** Styles are CSS keyed off tokens and attributes. A treatment that needs
+  script is a runtime feature, or a fork's own layout (Layer 4).
+- **Sans by default.** A style names its fonts; a serif only where the taste or the user asks.
+
+### Variants — more layouts without new runtime
+
+A style can add compositions of its own on top of the stock layouts: `data-variant="<word>"` on a
+slide's `<section>`, restyled only by that style:
+
+```css
+[data-look="grid"] .slide--cards[data-variant="index"] .cards { grid-template-columns: 1fr; }
+[data-look="grid"] .slide--cards[data-variant="index"] .card { flex-direction: row; gap: 40px; }
+```
+
+The markup stays a stock layout, so it edits, saves, budgets and lints as one, and a deck in
+another style falls back to the plain layout. List each variant in the style's `style.md` under
+**Variants**, with the layout it varies and what content it is for; the skill uses it like any
+other composition choice. A shape that no stock layout's markup can carry is a figure
+(`SKILL.md` §7) or a layout of a fork's own (Layer 4), not a variant.
+
+### Taste — `styles/TASTE.md`
+
+What this install designs to: **Always**, **Never**, a line per layout naming the treatment to
+build from, type, colour and references. The skill reads it before every look decision; its
+**Never** lines beat any style's rules. It is written from the taste board
+(`preview.py --board`, `SKILL.md` §8) and from what the user says about decks, and it is yours to
+edit by hand. Upstream ships it empty.
+
+### Reviewing and curating
+
+- **See everything:** `python3 preview.py --catalogue [style …] --png sheet.png` renders
+  `styles/sample.html` (every treated layout) in each style, light and dark. `--ground light`
+  halves it. Edit `sample.html` to try your own content.
+- **Mark it:** `python3 preview.py --board <folder>` makes the taste board, one picture per
+  layout per style, with Love / Fine / No and a note on each (`SKILL.md` §8, "Training taste").
+- **Remove** a style: delete its folder and its row in `styles/INDEX.md`.
+- **Add** one: copy the closest folder, rename it (and the `[data-look]` scope), change the four
+  files, add its row. Check it on the sample in both grounds, with `slaydy.audit()` clean on each.
+- **Pin** one: write its name into `styles/default` and the skill stops asking about the look.
+- **Replace** upstream's samples in a fork: delete the ones you don't want. Updates never add,
+  change or remove anything in `styles/`; to take a new upstream sample, copy its folder.
 
 ## Layer 2 — theme CSS beyond the tokens
 
@@ -316,9 +347,11 @@ came to implement an asset-baking hook locally after upstream had already shippe
 | `SKILL.fork.md` | the install's name, description, standing orders | frontmatter + markdown, Layer 0 |
 | `themes/<brand>.md` | the brand's voice and behaviour rules, read before every slide | markdown, Layer 1 |
 | `themes/default` | which theme, or which surface, to use without asking | one line |
-| `styles/<name>/` | a look on offer: tokens for both grounds, treatments, rules | folder, "The style catalogue" |
+| `styles/<name>/` | a style: tokens for both grounds, treatments, variants, rules | folder, "Styles" |
 | `styles/default` | the one style to use without asking | one line |
 | `data-look` | switches a style's treatments on, deck-wide | `<body>` attribute |
+| `data-variant` | a style's own composition of a stock layout | `<section>` attribute, "Variants" |
+| `styles/TASTE.md` | the taste every look stays inside | markdown, "Taste" |
 | `custom.css` `custom.js` `custom/` | CSS after the theme, JS after the runtime, assets alongside | files, Layer 3 |
 | `--slide-bg` `--section-fg` | a slide's ground; the divider's text colour when its fill isn't the accent | CSS tokens |
 | `--wash-base` `--wash-opacity` | what the gradient wash flattens against in print; `0` turns it off | CSS tokens |

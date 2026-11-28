@@ -1,11 +1,15 @@
-# The style catalogue
+# Styles
 
-The looks a deck may take on a stock install, and the only ones the skill offers (`SKILL.md` §4).
-Each style is a folder:
+How decks look on this install. Three things live here (`SKILL.md` §4, `CUSTOMIZING.md`,
+"Styles"):
+
+- **`TASTE.md`**, the taste every look stays inside, learned from the user's marks and words.
+- **Sample styles**, one folder each, worked examples to use as they are, mix or borrow from.
+- Styles **drafted** for a deck or trained from a taste or brand, kept as folders beside them.
 
 ```
 styles/<name>/
-  style.md    what it is, who it fits, what it is like, its fonts, its signature, and its rules
+  style.md    what it is, who it fits, what it is like, its fonts, signature, variants and rules
   light.css   tokens for the light ground   ┐ always both: T flips between them
   dark.css    tokens for the dark ground    ┘
   style.css   treatments: how cards, compare, lists, sections, stats, the cover and the
@@ -13,13 +17,14 @@ styles/<name>/
 ```
 
 A style changes composition, not only colour: boxed cards against ruled columns against open
-ones, a filled divider against a plain one with a huge numeral. Its **rules** (in `style.md`) are
-the guardrails: which grounds it takes where, what it never does. The skill follows them like a
-brand's own rules.
+ones, a filled divider against a plain one with a huge numeral. Its **rules** (in `style.md`) and
+the taste's **Never** lines are the guardrails; the skill follows them like a brand's own rules.
 
-## The styles
+## The samples
 
-Cleaner and quieter first.
+Upstream's seven, cleaner and quieter first. They are material for your own taste, not a
+menu: drop any you never want, and the board (`preview.py --board`) shows which treatments to
+keep.
 
 | style | in a line | fits |
 |---|---|---|
@@ -36,12 +41,12 @@ Every style is sans serif. A serif appears only when the user asks for one, as a
 
 ## Curating it
 
-The catalogue is yours to edit. The skill offers nothing outside it.
+Yours to edit, add to and empty.
 
 - **Remove a style:** delete its folder and its row above.
 - **Edit a style:** change its files. Keep the tokens in `light.css`/`dark.css` (both, always),
   the composition in `style.css`, and the rules in `style.md`. Run the sample decks in both
-  grounds and `slaydy.audit()` after (`CUSTOMIZING.md`, "The style catalogue").
+  grounds and `slaydy.audit()` after (`CUSTOMIZING.md`, "Styles").
 - **Add a style:** copy the closest folder, rename it, and change it. Write the `style.md`
   sections in the same order; the skill reads them.
 - **Save a deck's look as a style:** when a user tweaks a style for a deck and wants it again,

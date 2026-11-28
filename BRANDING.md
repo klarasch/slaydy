@@ -426,14 +426,26 @@ file is shared across every brand installed in the folder.
 
 ## 6b. A brand's own styles
 
-A brand can offer more than one composition of itself: the same colours and fonts, but cards
-as ruled columns for the board and as tiles for onboarding. Put each in the fork's `styles/`
-catalogue (`CUSTOMIZING.md`, "The style catalogue") **without** `light.css` and `dark.css`:
-a style folder with no token files takes its tokens from the brand's theme. Its `style.md`
-says which audiences it is for, and `themes/<brand>.md` says to offer them ("Ask the look
-question from the catalogue: `board` or `workshop`"), since a brand install offers no style
-unless its own rules say so (`SKILL.md` §4). Delete upstream's styles from the fork: their
-colours are not the brand's.
+A brand is more than its colours and fonts: it composes in a recognisable way (how it boxes or
+rules things, how a section opens, how big a number gets, what it never does). Train that as
+styles, in the fork's `styles/` (`CUSTOMIZING.md`, "Styles"):
+
+- **Read the composition** from the same inputs as the tokens: the site's cards, tables and
+  section heads, the guidelines' layout pages, decks the brand team already likes. Name what
+  repeats ("everything sits on a 4px top rule", "numbers huge and in the secondary colour",
+  "no rounded corners").
+- **Write one style per way the brand presents itself** (a board deck, a product launch, a
+  workshop), each a folder **without** `light.css` and `dark.css`: a style with no token files
+  takes its tokens from the brand theme. Start each from the nearest upstream sample and change
+  its treatments until it reads as the brand. Its `style.md` says which audiences it is for.
+- **Write the brand's taste** in `styles/TASTE.md`: its always and never lines, so a drafted
+  style for one deck stays on brand too.
+- **Say to offer them** in `themes/<brand>.md` ("Ask the look question from `styles/`: `board`
+  or `launch`"), since a brand install offers styles only when its own rules say so
+  (`SKILL.md` §4). Delete upstream's samples from the fork unless the brand team wants them as
+  material.
+- **Check them** with `preview.py --catalogue` (the sample deck in each brand style) and, with the
+  brand team, `preview.py --board`: their marks refine the styles and `TASTE.md` like anyone's.
 
 ## 7. Sharing a brand
 
@@ -563,7 +575,11 @@ for every deck. It is this runbook with the smallest input and output:
   its row to `styles/INDEX.md`, and write `<name>` into `styles/default`.
 - Write `SKILL.fork.md` with the name and description only: `styles/default` already tells the
   skill never to ask about the look. No theme, voice file, logo or layouts unless the user asks.
-  The rest of the catalogue stays, so deleting `styles/default` brings the look question back.
+  The samples stay, so deleting `styles/default` brings the look question back.
+- **A taste**, rather than one look (`SKILL.md` §8, "Training taste"): the fork carries
+  `styles/TASTE.md` and the styles drafted from it, and no `styles/default`, so each deck still
+  gets a look made for it, inside that taste. A later remark the user wants remembered is a line
+  added to `TASTE.md` in the fork.
 - Then build and install as below, or the Chat install. Offer to turn off the generic slaydy
   beside it, since two deck skills compete to trigger.
 

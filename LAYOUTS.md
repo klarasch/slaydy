@@ -673,6 +673,9 @@ If the install ships an extension layer (`SKILL.md` §3): `custom.css` and then 
 - `data-look` — the catalogue style whose treatments the deck wears (`SKILL.md` §4). It goes
   with the style's stylesheet, `styles/<name>.css`, linked after the theme; the attribute is what
   switches its rules on. Never write it without the stylesheet, and never change it on one slide.
+- `data-variant="<word>"` on a `<section>` — one of the deck's style's own compositions of that
+  layout, listed under **Variants** in the style's `style.md` (`CUSTOMIZING.md`, "Variants"). The
+  markup inside stays the stock layout's; only a word the style lists means anything.
 - `data-themes` — space-separated theme names `T` cycles through. **Omit it** on a
   brand-locked install so the deck can't be reskinned away from the brand.
 - `data-ground="accent|ink"` on a `<section>` — paints that slide in the accent colour (text in
