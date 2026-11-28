@@ -26,6 +26,9 @@ the named thing has something to do or to delete), **port** (every fork has to a
   styles follow the same contract as the samples and live in the deck folder until kept.
 - New attribute `data-variant` on a `<section>`: a style's own composition of a stock layout,
   listed under **Variants** in its `style.md`. No runtime change.
+- Every style paints its own cover on a contrasting ground (ink or a colour field) with the title
+  bigger and bolder than any other slide; a deck sets no `data-ground` on the cover.
+- `data-key` on a timeline `.step` marks a key milestone; styles draw it larger, in the accent.
 - `preview.py --board` renders the taste board (every sample layout in every style, Love / Fine /
   No and a note on each); `SKILL.md` §8 "Training taste" turns the marks into `TASTE.md` and
   drafted styles. Brands train styles too (`BRANDING.md` §6b).

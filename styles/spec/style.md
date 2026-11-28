@@ -7,7 +7,7 @@ other. Section dividers are the terminal.
 - **Fits:** engineering reviews, architecture and platform talks, API and developer-tool
   launches, incident reviews, technical workshops; rooms that read code.
 - **Not for:** sales, leadership storytelling, anything for a non-technical audience.
-- **Like:** an RFC rendered nicely; a terminal; IBM's Plex specimen; a well-written README.
+- **Vibe:** an RFC rendered nicely; a terminal; a type specimen; a well-written README.
 - **Fonts:** IBM Plex Sans for headlines and text, IBM Plex Mono for labels, numbers and
   emphasis.
   `<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">`
@@ -16,7 +16,8 @@ other. Section dividers are the terminal.
 
 ## Treatments
 
-- **Cover:** plain ground, the title ending in the block cursor, the meta line in mono, no rule.
+- **Cover:** the ink ground (a terminal), the title at 1.2× display ending in the block cursor,
+  the meta line in mono, no rule.
 - **Section dividers:** the ink ground (a terminal), a `// 02` index in the accent, and the
   cursor.
 - **Cards:** dashed outlines, the number as `[01]` in mono.
@@ -31,11 +32,13 @@ other. Section dividers are the terminal.
 ## Rules
 
 Allowed:
-- `data-ground="ink"` on the cover or the close, and on a code slide that should look like a
+- A key milestone on a timeline: `data-key` on its `.step`, drawn larger and in the accent.
+- `data-ground="ink"` on the close, and on a code slide that should look like a
   terminal.
 - `code` slides as often as the content needs them.
 
 Never:
+- `data-ground` on the cover: the style paints it.
 - `data-ground="accent"`: the accent is for text and outlines.
 - `data-scale="xl"`: the style is a document, not a poster.
 - icons in cards: the bracketed number does that job.

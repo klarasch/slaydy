@@ -84,3 +84,25 @@
 [data-look="ink"] .slide--quote blockquote { font-weight: 300; letter-spacing: -.03em; }
 [data-look="ink"] .slide--code pre { border-radius: 0; box-shadow: none; }
 [data-look="ink"] .slide--code pre::before { border-radius: 0; }
+
+
+/* the cover: always on a contrasting ground (the ink ground), the title bigger and bolder than
+   any other slide's. A deck's own data-ground on the cover still wins. */
+[data-look="ink"] .slide--title:not([data-ground]) { background: var(--ink-ground); color: var(--ink-ground-fg); }
+[data-look="ink"] .slide--title:not([data-ground]) > * {
+  --fg: var(--ink-ground-fg); --bg: var(--ink-ground); --accent: var(--ink-ground-accent);
+  --muted: color-mix(in oklab, var(--ink-ground-fg) 84%, transparent);
+  --faint: color-mix(in oklab, var(--ink-ground-fg) 22%, transparent);
+  --surface: color-mix(in oklab, var(--ink-ground-fg) 10%, var(--ink-ground));
+  --eyebrow-color: var(--muted);
+}
+[data-look="ink"] .slide--title .display {
+  font-size: calc(var(--t-display, 92px) * 1.25 * var(--k, 1)); font-weight: 500; max-width: 14ch;
+}
+
+/* a key milestone: data-key on a .step. The marker scaled up in place, in the accent, the date and name in it */
+[data-look="ink"] .slide--timeline .step[data-key]::before {
+  transform: scale(1.75); background: var(--accent); border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+[data-look="ink"] .slide--timeline .step[data-key] :is(.caption, .h3) { color: var(--accent); }

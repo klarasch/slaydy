@@ -149,7 +149,7 @@ A style is a folder of four files:
 
 | file | what it holds | rules |
 |---|---|---|
-| `style.md` | name, a paragraph on the look, **Fits**, **Not for**, **Like**, **Fonts** (with the exact Google Fonts `<link>`), **Signature**, **Treatments**, **Variants** (optional), **Rules**, **Tweaks** | keep the section names: the skill and `preview.py` read them |
+| `style.md` | name, a paragraph on the look, **Fits**, **Not for**, **Vibe** (described, never a named brand to copy), **Fonts** (with the exact Google Fonts `<link>`), **Signature**, **Treatments**, **Variants** (optional), **Rules**, **Tweaks** | keep the section names: the skill and `preview.py` read them |
 | `light.css`, `dark.css` | tokens only, on `:root`, as a theme (`BRANDING.md` §1) | always both; each passes `slaydy.audit()`. A brand's style may leave them out (`BRANDING.md` §6b) |
 | `style.css` | the treatments: CSS for how layouts compose in this style | every selector starts `[data-look="<name>"]`; colours from tokens only |
 

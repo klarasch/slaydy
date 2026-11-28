@@ -6,7 +6,7 @@
   --muted: rgba(10, 10, 10, 0.6);
   --faint: rgba(10, 10, 10, 0.14);
   --surface: #f2f2f1;
-  --accent: #1f37ff;
+  --accent: #00875a;
   --accent-2: #ff4f00;
   --accent-fg: #ffffff;
   --wash-opacity: 0;
@@ -17,12 +17,12 @@
   --font-label: var(--font-mono);
   --font-serif: var(--font-display);
   --code-com: var(--muted);
-  --accent-ground: #1f37ff;
+  --accent-ground: #00704a;
   --accent-ground-fg: #ffffff;
   --accent-ground-accent: #ffffff;
   --ink-ground: #0a0a0a;
   --ink-ground-fg: #f4f4f2;
-  --ink-ground-accent: #9aa6ff;
+  --ink-ground-accent: #2bd99a;
   --heading-weight: 600;
   --heading-tracking: 1.2;
   --eyebrow-case: uppercase;

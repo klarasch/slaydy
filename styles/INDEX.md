@@ -28,10 +28,10 @@ keep.
 
 | style | in a line | fits |
 |---|---|---|
-| `clear` | The house default, Linear-grade: Inter semibold, hairline panels, quiet greys, one indigo | most decks |
-| `index` | A studio's case-study index: mono bracket labels, full-width hairline rows, one cobalt | strategy, investor updates, studio pitches, crits |
+| `clear` | The house default: Inter semibold, hairline panels, quiet greys, one electric blue, an ink cover | most decks |
+| `index` | A studio's case-study index: mono bracket labels, full-width hairline rows, one green | strategy, investor updates, studio pitches, crits |
 | `grid` | Swiss: bold type, everything hangs from heavy rules, red numerals | plans, roadmaps, operating reviews, recommendations |
-| `ink` | Dark first: hairline frames, light figures, champagne accent, crop marks | finance, fundraising, board, premium keynotes |
+| `ink` | Dark first: hairline frames, light figures, electric blue accent, crop marks | finance, fundraising, board, premium keynotes |
 | `spec` | Plex sans and mono, dashed outlines, `[01]`, compare as a diff, a block cursor | engineering, architecture, developer tools, incidents |
 | `block` | Three saturated colour fields as solid tiles, heavy wordmark type | launches, consumer products, all-hands, recruiting |
 | `poster` | Black weight, solid ink and orange blocks, giant cut numerals | launches, kick-offs, pitches, conference talks |

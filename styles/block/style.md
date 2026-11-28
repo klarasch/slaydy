@@ -7,8 +7,7 @@ gutters, lots of colour and no decoration. It reads as a brand people want to we
 - **Fits:** launches, consumer products, all-hands, recruiting, community and education decks;
   rooms you want to smile and remember.
 - **Not for:** a board pack, a security review, a sensitive message.
-- **Like:** a consumer-tech launch campaign; a kids' hardware brand; a museum shop's
-  wayfinding.
+- **Vibe:** a consumer launch campaign; a kids' hardware brand; wayfinding in a museum shop.
 - **Fonts:** Bricolage Grotesque, extra bold, for headlines and figures; Instrument Sans for
   text.
   `<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">`
@@ -17,7 +16,8 @@ gutters, lots of colour and no decoration. It reads as a brand people want to we
 
 ## Treatments
 
-- **Cover:** `data-ground="accent"` (the yellow field), the title at 1.3× display.
+- **Cover:** the yellow field (the style paints it), the title at 1.35× display, emphasis in
+  cobalt.
 - **Section dividers:** the yellow field, a heavy number, the name at 1.5× display.
 - **Cards:** three solid tiles, yellow, cobalt and coral, the number at headline size.
 - **Compare:** two halves with no gap: the plain side light grey, the argued side yellow.
@@ -29,11 +29,13 @@ gutters, lots of colour and no decoration. It reads as a brand people want to we
 ## Rules
 
 Allowed:
-- `data-ground="accent"` on the cover and the hero number; `data-ground="ink"` (cobalt in dark,
+- A key milestone on a timeline: `data-key` on its `.step`, drawn larger and in the accent.
+- `data-ground="accent"` on the hero number; `data-ground="ink"` (cobalt in dark,
   ink in light) on the close.
 - `data-scale` `l` and `xl` freely.
 
 Never:
+- `data-ground` on the cover: the style paints it.
 - pastel tints of the three colours, rounded corners or shadows.
 - more than three colours on a slide, or a fourth colour anywhere.
 - body text on a field narrower than a card.

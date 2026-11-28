@@ -443,6 +443,9 @@ These need no CSS and work at every tier from `polished` up:
   …
 </div>
 ```
+A key milestone takes `data-key` on its `.step` (`<div class="step" data-key>`): the deck's style
+draws its marker larger and in the accent. One or two per timeline; a deck without a style shows
+it as an ordinary step.
 
 ### Screenshot frames — `data-frame` on any `.media`
 `data-frame="browser"` puts a window bar above the picture; `data-frame="phone"` draws it as a
