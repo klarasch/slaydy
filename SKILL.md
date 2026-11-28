@@ -329,23 +329,60 @@ keynote on a dark stage; otherwise `base-light`, without asking. Set
 `data-ground="accent"`: the deck opens on the bright accent in either room, with the cover kept
 simple (the name of the deck, who it is for, when). Section dividers take the accent too.
 
-**Look, on a stock install only.** With no brand installed, the look is one more brief question,
-asked in the same message, default "stock":
+**Light and dark, always.** A deck is shown in rooms nobody has seen first, so every look is a
+pair, one on a light ground and one on a dark, both in `data-themes` so `T` flips them. Link the
+one the deck opens on: dark for a keynote on a dark stage or when the user asks for dark, light
+otherwise.
 
-- **stock** — the pair above.
-- **show me options** — write three looks as theme files in the deck folder
-  (`themes/look-1.css` … `look-3.css`), each a copy of `base-light.css` or `base-dark.css` with
-  only the tokens changed: accent, ground, heading face (fonts the skeleton loads), and the
-  optional shape and type tokens (`BRANDING.md` §1). Make them genuinely different (a quiet
-  one, a bold one, an editorial one), list them in `data-themes`, link the first, and say in
-  the hand-off that `T` flips between them. On the next pass, keep the one they chose and drop
-  the others.
-- **my references** — a site, a screenshot, a PDF: take the tokens from it as `BRANDING.md` §8
-  extracts them, into `themes/<name>.css` in the deck folder only.
+**Look, on a stock install only.** With no brand installed, the look is one of the brief's
+decisions (§2), asked as **"How should the deck look?"**, in this order:
 
-These theme files are the one CSS you write unasked, and they hold tokens only. When the user
-likes a look, offer to make it theirs for every deck: that is a brand setup (§8), with the
-theme file as its input.
+- **Made for this deck (Recommended)** — make three distinct looks for this content and let the
+  user flip through them. Each is a pair of token-only copies of `base-light.css` and
+  `base-dark.css` in the deck folder: `themes/look-1-light.css`, `look-1-dark.css`, …
+  `look-3-dark.css`. Change the accent and its contrast colours (`--accent-ground-accent`,
+  `--ink-ground-accent`), the grounds, the display and body faces (fonts the skeleton loads, or
+  add their link), and the shape and type tokens (`BRANDING.md` §1). Make them genuinely
+  different and fitted to the content and the room, for example an editorial one (warm paper,
+  ink, a serif headline face), a bold one (white, an electric colour, a tight grotesk, big
+  numbers) and a calm one (soft grey, a deep green, a rounded sans). List all six in
+  `data-themes`, in pairs, link `look-1-light`, and say in the hand-off that `T` steps through
+  them, each look in light, then dark. On the next pass, when the user names one, keep its pair,
+  delete the other four and set `data-themes` to it.
+- **Like something I've seen** — a site, a deck, a screenshot or a brand they like. Take colours,
+  fonts and feel from it as inspiration, not a copy: extract as `BRANDING.md` §8 does, into one
+  pair, `themes/<name>-light.css` and `-dark.css`, in the deck folder only. A reference that only
+  shows one ground still gets both.
+- **Just colour and font** — the user names an accent and a font ("teal and a serif"). Copy the
+  stock pair and change only those, as `CUSTOMIZING.md` "Quick tweaks" says; the rest stays
+  clean.
+- **Stock** — `base-light` and `base-dark`, below. The fallback, and the fastest.
+
+Every look theme holds tokens only, and every pair passes `slaydy.audit()` in both themes
+(load, run it, press `T`, run it again): no text under 4.5:1 on any ground. Emphasis on a dark
+ground is a saturated colour, never a pale tint of the light accent.
+
+**Signature touch.** The second look decision, asked as **"Signature touch"**. A touch is one idea
+Claude has for this deck, used on a pattern the audience can feel (the cover and every divider,
+or every key figure), never on every slide. The options are yours to write for this deck:
+
+- **Let Claude pick (Recommended)** — choose the one that suits the content.
+- **None, keep it clean.**
+- Up to two concrete touches you thought of for this content, each named in a few words: an
+  editorial masthead on the cover and dividers, photo-led dividers for a deck with real
+  pictures, oversized key figures, an act number that grows across the dividers.
+
+Build the touch from what slaydy already has before writing anything: layouts, `data-ground`,
+`data-scale`, `data-anchor`, `slide--full` and `slide--image` for photographs, transitions. When
+it needs more, it is custom styling the user chose: put a `data-style="<name>"` hook on the
+slides it applies to and scope one `<style data-deck>` block to it (§7, and the rules in
+`LAYOUTS.md` "Custom content"), with colours from tokens so it holds in both themes. Never
+restyle a layout class directly, and never add the touch to a theme file.
+
+**After the deck.** On a stock install, when the deck used a look other than stock, offer once,
+in one line, to keep it for every deck: "Want this look for every deck? I can save it as your
+own slaydy." On a yes, it is a brand setup (§8) with the look's pair as its only input, made as
+`BRANDING.md` "A personal look" describes. Never ask twice, never on a brand install.
 
 **Brand and surface.** A brand may ship more than one surface of itself — `acme-dark.css` and
 `acme-light.css`: same brand, different ground. `themes/default` may then name a surface
@@ -500,7 +537,7 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
   no `style=`. The exceptions, all narrow: `left`/`top` percentages on a callout `.pin` (see
   `LAYOUTS.md`), custom content the user explicitly asked for, under the contract in §7, and
   the scenes a `talk` or `keynote` format file allows, diagrams that are the content (§7), and
-  the look themes of §4.
+  the look themes and the signature touch of §4.
 - Never write a rule that targets a runtime class, even when the user asks for the look. Put a
   `data-style` or `data-custom` hook on the element and scope the rule to that (§7):
   `[data-style="orbit"] .display` is fine, a bare `.display` is not. A deck that

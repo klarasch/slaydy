@@ -19,6 +19,20 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### The brief's look decisions: made for this deck, and a signature touch
+**docs, feature**
+- `SKILL.md` §4 sets out the brief's look question: **made for this deck** (three token-only
+  looks, each a light and dark pair, flipped with `T`), **like something I've seen**, **just
+  colour and font**, or **stock**. Every look is a pair; the stock look is the fallback.
+- A second decision, **signature touch**: one idea Claude has for this deck, used on a pattern
+  (the cover and dividers, the key figures). It is built from existing layouts and attributes
+  first, otherwise as deck CSS scoped to a `data-style` hook. No new runtime.
+- After a deck with a non-stock look, the skill offers once to keep it as a personal fork
+  (`BRANDING.md` §8, "A personal look").
+
+**Forks:** check. A fork whose `SKILL.fork.md` or voice file settles the look keeps doing so;
+nothing to change otherwise.
+
 ### A colour cover and no pastel accents in the stock look
 **runtime, docs, feature**
 - The stock cover takes `data-ground="accent"`: the deck opens on a bright ultramarine

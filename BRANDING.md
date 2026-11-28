@@ -443,8 +443,8 @@ file. Read them before writing a theme.
 
 Inputs: a website URL, brand guidelines PDF, and/or a logo file. Any one is enough.
 
-**A look theme from a deck** (`themes/look-N.css` or a references theme, `SKILL.md` §4) is the
-cheapest input of all: the tokens are already resolved. Take its values as the user's stated
+**A look theme from a deck** (a `themes/look-N-light.css` and `-dark.css` pair, or a references
+pair, `SKILL.md` §4) is the cheapest input of all: the tokens are already resolved. Take its values as the user's stated
 choices and skip extraction; still show the tokens before writing, and ask for a logo and voice
 only if the user wants them. In chat the theme travels inside the standalone as a
 `<style data-theme>` block: read the tokens from there.
@@ -538,6 +538,20 @@ one message, then wait for the reply. Resolve the tokens like this:
   several surfaces. Never write the skeleton from memory: a deck without the exact wrappers
   renders black. Generation copies it exactly (`SKILL.md` §3), so nothing about the wiring is
   ever re-derived.
+
+**A personal look** (`SKILL.md` §4, "After the deck"). The user liked a deck's look and wants it
+for every deck. It is this runbook with the smallest input and output:
+
+- The input is the deck's look pair. Skip extraction; show the tokens as a list of what will be
+  saved.
+- The name is the user's, or `my-look`: the fork is `<name>-decks`, the themes
+  `themes/<name>-light.css` and `themes/<name>-dark.css`.
+- Write only the two themes, `themes/default` (the name) and `SKILL.fork.md`, whose standing
+  orders say: link `themes/<name>-light.css`, set `data-themes` to the pair, never ask about the
+  look. No voice file, logo or layouts unless the user asks. A signature touch stays in its deck;
+  it is not part of the look.
+- Then build and install as below, or the Chat install. Offer to turn off the generic slaydy
+  beside it, since two deck skills compete to trigger.
 
 **Build, commit, install.** In the fork:
 
