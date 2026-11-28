@@ -12,10 +12,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import standalone as S  # noqa: E402
 
-# business prose, a little longer than average (~6.3 letters a word), so a pass here holds for real copy
-VOCAB = ("platform the revenue for customers and onboarding grew quarterly in forecast our reliability "
-         "migration to retention a pipeline engineering of security throughput adoption with regional "
-         "analysis pricing strategy partners delivery").split()
+# plain business prose at ~5 letters a word, a little over real slide copy (the demo deck: 4.6)
+VOCAB = ("the platform grew and our customers stay longer than they did a year ago because the "
+         "new pricing made renewals simple for teams of every size so we invest in support quality "
+         "speed and pipeline coverage across regions").split()
 _w = itertools.cycle(VOCAB)
 
 
@@ -52,7 +52,7 @@ def deck(use, B, theme):
         + "".join(f'<article class="card"><p class="num">0{i}</p><h3 class="h3">{words(t)}</h3><p class="body">{words(w)}</p></article>'
                   for i in range(1, 4)) + "</div></section>")
     t, w = B["cell"]
-    cells = [f'<article class="cell cell--wide"><h3 class="h3">{words(t)}</h3><p class="body">{words(w)}</p></article>',
+    cells = [f'<article class="cell cell--wide"><h3 class="h3">{words(t)}</h3><p class="body">{words(w * 2)}</p></article>',
              f'<article class="cell"><p class="stat__num">{chars(6)}</p><p class="body">{words(w)}</p></article>'] + \
             [f'<article class="cell{" cell--accent" if i == 2 else ""}"><h3 class="h3">{words(t)}</h3><p class="body">{words(w)}</p></article>' for i in range(3)]
     add(f'<section class="slide slide--bento" data-title="bento"><div class="stack stack--sm"><p class="eyebrow">{words(3)}'

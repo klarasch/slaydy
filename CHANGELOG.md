@@ -19,6 +19,23 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Budgets retuned against real copy; appendix after the end card
+**docs, fix**
+- The per-use budgets were first tuned with long test words (6.6 letters); real slide copy runs
+  about 4.6. Retuned at 4.7: more room for cards, stats, timelines, splits, quotes and code;
+  less for bento cells, whose tiles overflowed unseen. A wide or tall bento cell gets twice a
+  plain cell's words.
+- A list's budget is now its total (bullets, compare columns, callout notes): one item may run
+  to half as long again when the others are short. Decks without `data-use` keep the old rule.
+- A line chart may carry 24 points; the row cap is for column and bar charts.
+- Slides after `slide--end` are the appendix: the lint no longer asks for the end card last, and
+  an appendix divider is exempt from the 4–7 rule.
+- `SKILL.md`: arithmetic on the user's numbers is not invention; a `both` deck keeps its takeaway
+  on the slide; the one-stats-per-10 rule is the `deck` format's; an unargued compare leaves both
+  panels plain.
+
+**Forks:** nothing.
+
 ### The Look panel: restyle a deck, download the look as a theme
 **runtime, docs, feature**
 - Edit mode has a Look button: ground (the deck's themes), accent (six swatches or any colour,

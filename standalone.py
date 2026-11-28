@@ -223,20 +223,20 @@ BUDGETS = {
     "presented": _budget(
         headline={"title": 8, "statement": 8, "bullets": 7, "split": 7, "full": 7, "gallery": 7,
                   "end": 7, "callout": 5, "callout-full": 4},
-        h1=6, lead=14, bullets=(4, 8), agenda=(8, 5), card=(3, 10), cell=(3, 8), stat=(5, 6), number=6,
-        compare=(3, 3, 7), table=(4, 4, 3, 2), timeline=(3, 4, 2, 3, 5), callout=(5, 7),
-        **{"callout-full": (4, 7)}, split=20, quote=(20, 10), credit=10, code=(10, 50), chart=(8, 14)),
+        h1=6, lead=16, bullets=(4, 8), agenda=(8, 5), card=(3, 10), cell=(3, 4), stat=(5, 9), number=6,
+        compare=(3, 3, 7), table=(4, 4, 3, 2), timeline=(3, 4, 2, 3, 8), callout=(5, 8),
+        **{"callout-full": (4, 7)}, split=26, quote=(26, 10), credit=10, code=(10, 60), chart=(8, 14)),
     "both": _budget(
         headline={"statement": 9, "bullets": 8, "callout": 6, "callout-full": 5},
-        h1=8, lead=14, bullets=(5, 8), agenda=(10, 6), card=(4, 10), cell=(3, 12), stat=(6, 7), number=7,
-        compare=(3, 4, 8), table=(5, 4, 3, 2), timeline=(3, 5, 3, 3, 5), callout=(5, 8),
-        **{"callout-full": (5, 8)}, split=34, quote=(22, 12), credit=12, code=(12, 56), chart=(10, 24)),
+        h1=8, lead=18, bullets=(5, 9), agenda=(10, 6), card=(4, 14), cell=(3, 6), stat=(6, 11), number=7,
+        compare=(3, 4, 7), table=(5, 4, 3, 2), timeline=(3, 5, 3, 3, 9), callout=(5, 10),
+        **{"callout-full": (5, 8)}, split=44, quote=(30, 12), credit=12, code=(12, 68), chart=(10, 24)),
     "read": _budget(
         headline={"title": 10, "section": 5, "statement": 10, "bullets": 10, "split": 10, "full": 10,
                   "gallery": 10, "end": 10, "callout": 8, "callout-full": 6},
-        h1=10, lead=22, bullets=(5, 13), agenda=(12, 7), card=(5, 20), cell=(4, 20), stat=(7, 16), number=7,
-        compare=(4, 4, 10), table=(5, 5, 3, 3), timeline=(3, 6, 3, 4, 8), callout=(6, 8),
-        **{"callout-full": (5, 12)}, split=70, quote=(30, 14), credit=14, code=(14, 64), chart=(12, 40)),
+        h1=10, lead=26, bullets=(5, 14), agenda=(12, 7), card=(5, 26), cell=(4, 16), stat=(7, 18), number=7,
+        compare=(4, 4, 11), table=(5, 5, 3, 3), timeline=(3, 6, 3, 4, 12), callout=(6, 10),
+        **{"callout-full": (5, 12)}, split=85, quote=(40, 14), credit=14, code=(14, 76), chart=(12, 40)),
 }
 USES = ("presented", "both", "read")
 REVEALS = {"bullets": ("ul", "ol"), "cards": ("cards",), "stats": ("stats",), "bento": ("bento",),
@@ -395,6 +395,14 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
                     quote = quote if len(quote) <= 44 else quote[:42] + "…"
                     fix(f'{at}: {what} "{quote}" is {plural(size, unit)}, limit {limit}')
 
+        def items_cap(nodes, n_max, w, what="item"):
+            """A list's budget is its total: n_max items of w words. One item may run to half as
+            long again when the others are short; the total is what decides whether it fits."""
+            cap(nodes, -(-w * 3 // 2), what)
+            total = sum(words(n) for n in nodes)
+            if total > n_max * w:
+                fix(f"{at}: the {what}s come to {total} words, limit {n_max * w} ({n_max} × {w})")
+
         def count(nodes, lo, hi, what):
             if not lo <= len(nodes) <= hi:
                 want = str(lo) if lo == hi else f"{lo}–{hi}"
@@ -425,13 +433,18 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
             items = by_tag("li")
             nums = by_cls("stat__num")
             if k == "bullets":
-                n_max, w = B["bullets"]; count(items, 1, n_max, "item"); cap(items, w, "item")
+                n_max, w = B["bullets"]; count(items, 1, n_max, "item")
+                (cap(items, w, "item") if use is None else items_cap(items, n_max, w))
             elif k == "agenda":
                 n_max, w = B["agenda"]; count(items, 1, n_max, "item"); cap(by_cls("t") or items, w, "item")
             elif k == "cards":
                 t, w = B["card"]; unit("card"); cap(by_cls("h3"), t, "card title"); cap(by_cls("body"), w, "card body")
             elif k == "bento":
-                t, w = B["cell"]; unit("cell"); cap(by_cls("h3"), t, "cell title"); cap(by_cls("body"), w, "cell body")
+                t, w = B["cell"]; unit("cell"); cap(by_cls("h3"), t, "cell title")
+                # a wide or tall cell has twice the room of a plain one
+                for c in by_cls("cell"):
+                    big = use is not None and bool({"cell--wide", "cell--tall"} & set(c.cls))
+                    cap([n for n in c.walk(_ignored) if "body" in n.cls], w * 2 if big else w, "cell body")
                 cap(nums, 6, "number", "character")
             elif k == "stats":
                 c, w = B["stat"]; unit("figure"); cap(nums, c, "number", "character"); cap(by_cls("body"), w, "stat body")
@@ -440,11 +453,15 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
             elif k == "compare":
                 t, n_max, w = B["compare"]
                 cols = unit("column")
-                cap(by_cls("h3"), t, "column title"); cap(items, w, "item")
+                cap(by_cls("h3"), t, "column title")
+                if use is None:
+                    cap(items, w, "item")
                 for c in cols:
                     n_items = [n for n in c.walk(_ignored) if n.tag == "li"]
                     if len(n_items) > n_max:
                         fix(f"{at}: a column has {len(n_items)} items, limit {n_max}")
+                    elif use is not None:
+                        items_cap(n_items, n_max, w)
             elif k == "table":
                 c_max, r_max, w, hw = B["table"]
                 rows = by_tag("tr")
@@ -473,7 +490,7 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
                     fix(f"{at}: {len(pins)} pins, limit {p_max}")
                 if len(pins) != len(items):
                     fix(f"{at}: {plural(len(pins), 'pin')} but {plural(len(items), 'note')} — they pair by order")
-                cap(items, w, "note")
+                (cap(items, w, "note") if use is None else items_cap(items, p_max, w, "note"))
             elif k == "split":
                 body = by_cls("split__body")
                 total = sum(words(p) for b in body for p in b.walk(_ignored) if p.tag == "p")
@@ -493,8 +510,9 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
                     if f.attrs.get("data-chart", "column") not in ("column", "bar", "line"):
                         fix(f'{at}: data-chart="{f.attrs.get("data-chart")}" — the kinds are column, bar and line')
                     n_rows = [r for r in f.walk(_ignored) if r.tag == "tr" and r.parent and r.parent.tag == "tbody"]
-                    if len(n_rows) > r_max:
-                        fix(f"{at}: {len(n_rows)} data rows, limit {r_max} — group the small ones")
+                    limit = 24 if f.attrs.get("data-chart") == "line" else r_max
+                    if len(n_rows) > limit:
+                        fix(f"{at}: {len(n_rows)} data rows, limit {limit} — group the small ones")
                 notes = by_cls("chart__note")
                 total = sum(words(n) for n in notes)
                 if total > w:
@@ -561,8 +579,10 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
     real = [k for k in kinds if k not in ("placeholder", "blank")]
     if is_deck and real and real[0] != "title":
         fix(f"the deck opens with a {real[0]} slide — open with slide--title")
-    if is_deck and real and real[-1] != "end":
+    # slides after the end card are the appendix (SKILL.md §3): reference, not the talk
+    if is_deck and real and "end" not in real:
         fix(f"the deck closes with a {real[-1]} slide — close with slide--end")
+    appendix_from = len(kinds) - kinds[::-1].index("end") if "end" in kinds else len(kinds)
     if n > 40:
         fix(f"{n} slides — cap is 40")
     body = next((x for x in every if x.tag == "body"), None)
@@ -580,8 +600,8 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
     content = [k for k in kinds if k not in ("title", "agenda", "section", "end")]
     if "agenda" in kinds and len(content) <= 8:
         check(f"an agenda for {plural(len(content), 'content slide')} — add one only above 8")
-    dividers = [i for i, k in enumerate(kinds) if k == "section"]
-    for d, nxt in zip(dividers, dividers[1:] + [n]):
+    dividers = [i for i, k in enumerate(kinds) if k == "section" and i < appendix_from]
+    for d, nxt in zip(dividers, dividers[1:] + [appendix_from]):
         group = [k for k in kinds[d + 1:nxt] if k != "end"]
         if len(group) < 4:
             check(f"slide {d + 1} (section) opens a group of {plural(len(group), 'slide')} — "

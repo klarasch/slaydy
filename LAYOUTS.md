@@ -58,29 +58,30 @@ type sizes, only what you write. Words unless marked.
 | | eyebrow, meta | 6 words, ≤ 4 spans | same | same |
 | `section` | name | 4 | 4 | 5 |
 | `statement` | `.display` | 8 | 9 | 10 |
-| | `.lead` | 14 | 14 | 22 |
+| | `.lead` | 16 | 18 | 26 |
 | any other layout | `.h1` headline | 6 | 8 | 10 |
-| `bullets` | items × words | 4 × 8 | 5 × 8 | 5 × 13 |
+| `bullets` | items, words in all (one item ≤ 1.5× its share) | 4, 32 | 5, 45 | 5, 70 |
 | | headline | 7 | 8 | 10 |
 | `agenda` | items × words | 8 × 5 | 10 × 6 | 12 × 7 |
-| `cards` | exactly 3: `.h3`, `.body` | 3, 10 | 4, 10 | 5, 20 |
-| `bento` | 5 cells, first `cell--wide`: `.h3`, `.body` | 3, 8 | 3, 12 | 4, 20 |
-| | a `.stat__num` cell | 6 characters | 6 | 6 |
-| `stats` | exactly 3: `.stat__num` characters, `.body` | 5, 6 | 6, 7 | 7, 16 |
-| `number` | `.stat__num` characters, `.lead` | 6, 14 | 7, 14 | 7, 22 |
-| `compare` | exactly 2 cols: `.h3`, items × words | 3, 3 × 7 | 3, 4 × 8 | 4, 4 × 10 |
+| `cards` | exactly 3: `.h3`, `.body` | 3, 10 | 4, 14 | 5, 26 |
+| `bento` | 5 cells: `.h3`, `.body` (a wide or tall cell: twice) | 3, 4 | 3, 6 | 4, 16 |
+| | a `.stat__num` cell | 6 characters | 6 characters | 6 characters |
+| `stats` | exactly 3: `.stat__num` characters, `.body` | 5, 9 | 6, 11 | 7, 18 |
+| `number` | `.stat__num` characters, `.lead` | 6, 16 | 7, 18 | 7, 26 |
+| `compare` | 2 cols: `.h3`, items and words in all per col | 3, 3 / 21 | 3, 4 / 28 | 4, 4 / 44 |
 | `table` | columns × body rows × words per cell | 4 × 4 × 3 | 5 × 4 × 3 | 5 × 5 × 3 |
 | | header words | 2 | 2 | 3 |
-| `timeline` | steps: `.caption`, `.h3`, `.body` | 3–4: 2, 3, 5 | 3–5: 3, 3, 5 | 3–6: 3, 4, 8 |
-| `callout` | pins × note words, headline | 5 × 7, 5 | 5 × 8, 6 | 6 × 8, 8 |
-| `callout-full` | pins × note words, headline | 4 × 7, 4 | 5 × 8, 5 | 5 × 12, 6 |
-| `split` | `.split__body` paragraphs in all, headline | 20, 7 | 34, 8 | 70, 10 |
-| `quote` | quotation, attribution | 20, 10 | 22, 12 | 30, 14 |
-| `full` | headline, `.lead` | 7, 14 | 8, 14 | 10, 22 |
+| `timeline` | steps: `.caption`, `.h3`, `.body` | 3–4: 2, 3, 8 | 3–5: 3, 3, 9 | 3–6: 3, 4, 12 |
+| `callout` | pins, note words in all, headline | 5, 40, 5 | 5, 50, 6 | 6, 60, 8 |
+| `callout-full` | pins, note words in all, headline | 4, 28, 4 | 5, 40, 5 | 5, 60, 6 |
+| `split` | `.split__body` paragraphs in all, headline | 26, 7 | 44, 8 | 85, 10 |
+| `quote` | quotation, attribution | 26, 10 | 30, 12 | 40, 14 |
+| `full` | headline, `.lead` | 7, 16 | 8, 18 | 10, 26 |
 | `image` | `.credit`, or omit it | 10 | 12 | 14 |
 | `gallery` | 2–4 images, headline | 7 | 8 | 10 |
-| `code` | lines × characters | 10 × 50 | 12 × 56 | 14 × 64 |
-| `end` | `.display`, `.lead` | 7, 14 | 8, 14 | 10, 22 |
+| `code` | lines × characters | 10 × 60 | 12 × 68 | 14 × 76 |
+| `chart` | bars (a line: 24 points), `.chart__note` words | 8, 14 | 10, 24 | 12, 40 |
+| `end` | `.display`, `.lead` | 7, 16 | 8, 18 | 10, 26 |
 
 A deck without `data-use` was written for the older, smaller type and keeps its older budgets
 (`standalone.py`, `_LEGACY`). Write every new deck with `data-use`.
@@ -225,7 +226,8 @@ Variants: `cell--tall` (spans both rows — pair it with four normal cells),
   <article class="col col--accent"><h3 class="h3">After</h3><ul><li>…</li></ul></article>
 </div>
 ```
-Put the option you are arguing for in the `col--accent` panel. A panel can hold a
+Put the option you are arguing for in the `col--accent` panel; when neither side is argued
+(two risks, two teams), leave both plain. A panel can hold a
 `<figure class="media">` instead of the list — before/after screenshots side by side —
 and the slot takes the leftover height of the column.
 

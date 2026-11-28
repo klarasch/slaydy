@@ -166,7 +166,8 @@ own files.
   option × criterion grid — not to escape a long list. Reach for `chart` when the point is a
   trend, a ranking or a gap between numbers: write the numbers as a table and the runtime draws
   it. Never draw a chart by hand in SVG when `chart` covers it. At most one `stats`, one `number` and
-  one `quote` per 10 slides.
+  one `quote` per 10 slides. (This list is the `deck` format's; `talk` and `keynote` pace
+  themselves.)
 - Close with `slide--end`.
 - One idea per slide. If a slide needs two headlines, it is two slides.
 
@@ -182,30 +183,31 @@ one, make it a statement ("We stopped designing in Figma"), not a label ("Our pr
 keep `data-title`: it names the slide in the overview and is never shown on it.
 
 **Density budgets — hard, and set by use.** Over these, the slide overflows: the type scale of
-a deck with `data-use` never shrinks to fit. Words unless marked; "4 × 8" is items × words each.
+a deck with `data-use` never shrinks to fit. Words unless marked. A list's budget is its total: one item may run to half as long again
+as its share when the others are short.
 
 | layout | presented | both | read |
 |---|---|---|---|
 | title | headline ≤ 8 | headline ≤ 8 | headline ≤ 10 |
 | section | name ≤ 4 | name ≤ 4 | name ≤ 5 |
-| statement | display ≤ 8, lead ≤ 14 | display ≤ 9, lead ≤ 14 | display ≤ 10, lead ≤ 22 |
+| statement | display ≤ 8, lead ≤ 16 | display ≤ 9, lead ≤ 18 | display ≤ 10, lead ≤ 26 |
 | any other slide headline (`.h1`) | ≤ 6 | ≤ 8 | ≤ 10 |
-| bullets | 4 × 8 | 5 × 8 | 5 × 13 |
+| bullets | 4 items, ≤ 32 words in all | 5 items, ≤ 45 words in all | 5 items, ≤ 70 words in all |
 | agenda | 8 × 5 | 10 × 6 | 12 × 7 |
-| cards (3) | title 3, body 10 | title 4, body 10 | title 5, body 20 |
-| bento (5) | title 3, body 8 | title 3, body 12 | title 4, body 20 |
-| stats (3) | number 5 ch, body 6 | number 6 ch, body 7 | number 7 ch, body 16 |
-| number | number 6 ch, lead ≤ 14 | number 7 ch, lead ≤ 14 | number 7 ch, lead ≤ 22 |
-| compare (2 cols) | title 3, 3 × 7 | title 3, 4 × 8 | title 4, 4 × 10 |
+| cards (3) | title 3, body 10 | title 4, body 14 | title 5, body 26 |
+| bento (5) | title 3, body 4 (wide cell 8) | title 3, body 6 (wide cell 12) | title 4, body 16 (wide cell 32) |
+| stats (3) | number 5 ch, body 9 | number 6 ch, body 11 | number 7 ch, body 18 |
+| number | number 6 ch, lead ≤ 16 | number 7 ch, lead ≤ 18 | number 7 ch, lead ≤ 26 |
+| compare (2 cols) | title 3, each col 3 items, ≤ 21 words in all | title 3, each col 4 items, ≤ 28 words in all | title 4, each col 4 items, ≤ 44 words in all |
 | table | 4 cols × 4 rows × 3 | 5 cols × 4 rows × 3 | 5 cols × 5 rows × 3 |
-| timeline | 3–4 steps, body 5 | 3–5 steps, body 5 | 3–6 steps, body 8 |
-| callout | 5 pins × 7 | 5 pins × 8 | 6 pins × 8 |
-| callout-full | 4 pins × 7 | 5 pins × 8 | 5 pins × 12 |
-| split | body ≤ 20 | body ≤ 34 | body ≤ 70 |
-| quote | ≤ 20 | ≤ 22 | ≤ 30 |
-| code | 10 lines × 50 ch | 12 lines × 56 ch | 14 lines × 64 ch |
-| chart | 8 rows, note ≤ 14 | 10 rows, note ≤ 24 | 12 rows, note ≤ 40 |
-| full, end | headline ≤ 7, lead ≤ 14 | headline ≤ 8, lead ≤ 14 | headline ≤ 10, lead ≤ 22 |
+| timeline | 3–4 steps, body 8 | 3–5 steps, body 9 | 3–6 steps, body 12 |
+| callout | 5 pins, notes ≤ 40 in all | 5 pins, notes ≤ 50 in all | 6 pins, notes ≤ 60 in all |
+| callout-full | 4 pins, notes ≤ 28 in all | 5 pins, notes ≤ 40 in all | 5 pins, notes ≤ 60 in all |
+| split | body ≤ 26 | body ≤ 44 | body ≤ 85 |
+| quote | ≤ 26 | ≤ 30 | ≤ 40 |
+| code | 10 lines × 60 ch | 12 lines × 68 ch | 14 lines × 76 ch |
+| chart | 8 bars (a line: 24 points), note ≤ 14 | 10 bars (a line: 24 points), note ≤ 24 | 12 bars (a line: 24 points), note ≤ 40 |
+| full, end | headline ≤ 7, lead ≤ 16 | headline ≤ 8, lead ≤ 18 | headline ≤ 10, lead ≤ 26 |
 
 `LAYOUTS.md`, "Density budgets", spells out every sub-element. These are ceilings, not targets.
 The lint counts every slide against them.
@@ -222,9 +224,14 @@ The lint counts every slide against them.
 - **Build it when both are true.** In a `both` deck, a dense slide that is presented gets
   `data-reveal`: it builds step by step in the room, and the PDF, the overview and the
   forwarded file show it complete.
+- **A `both` deck carries its takeaway on the slide.** The forwarded copy has no speaker, so
+  the "so what" goes in the headline or a `.lead`, never only in the notes; the notes hold what
+  you would add out loud.
 - **A `read` deck carries its argument on the slide.** Action titles that state the finding
   ("Churn fell 4 points after the pricing change", not "Churn"), a takeaway on every chart and
-  table, sources in a `.caption`, an appendix after `slide--end` for the reference material.
+  table, sources in a `.caption`, an appendix after `slide--end` for the reference material:
+  open it with a `section` divider named "Appendix" (exempt from the 4–7 rule) or an
+  "Appendix" eyebrow on each slide. Slides after the end card are the appendix to the lint.
   Speaker notes are optional.
 
 **Tier → motion.**
@@ -477,7 +484,9 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
 - Never ask more than one round of questions.
 - Never invent a layout class, a theme name, or an image path.
 - Never invent a fact: no number, result, customer claim or quote the user did not give. Where
-  their facts stop, keep the copy general.
+  their facts stop, keep the copy general. Arithmetic on the user's own numbers is not invention:
+  a change between two figures, a share of a total, a duration between two times. Say it in the
+  headline when it is the point, and keep it exact.
 - Never type a separator character to join two phrases — no `·`, `•`, `|`, `—` or `/` in a
   `.meta` line, eyebrow, chip or caption. The middle dot in particular is the loudest tell
   that a deck was machine-written. `.meta` holds bare `<span>`s; the runtime draws the
