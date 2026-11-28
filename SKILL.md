@@ -76,7 +76,7 @@ Ask about use only when the request leaves it genuinely open and the answer chan
 ("a deck for the board" could be a pre-read or a talk).
 
 **Slide count from minutes.** Keynote and pitch: ~1 slide/minute. Dense internal material:
-1.5–2 slides/minute. Cap at 40 regardless. State the number you landed on. A format file may
+1.5–2 slides/minute. Cap at 40 for an hour or less; a longer session (a lecture, a workshop) may run to two slides for every three minutes. State the number you landed on. A format file may
 set its own pace.
 
 **Tiers.**

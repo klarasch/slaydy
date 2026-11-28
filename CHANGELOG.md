@@ -19,6 +19,14 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Long sessions may have more than 40 slides
+**docs, fix**
+- The 40-slide cap is for an hour or less; a longer session (a lecture, a workshop) may run to
+  two slides for every three minutes of its brief's `minutes=`. A 3-hour lecture had to drop a
+  divider to fit 40.
+
+**Forks:** nothing.
+
 ### A layout for one figure; ink slides keep their accent and eyebrows readable
 **runtime, docs, feature, fix**
 - New layout `slide--figure`: a headline and one figure that takes the rest of the slide, the

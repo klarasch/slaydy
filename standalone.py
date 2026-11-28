@@ -583,8 +583,11 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
     if is_deck and real and "end" not in real:
         fix(f"the deck closes with a {real[-1]} slide — close with slide--end")
     appendix_from = len(kinds) - kinds[::-1].index("end") if "end" in kinds else len(kinds)
-    if n > 40:
-        fix(f"{n} slides — cap is 40")
+    # 40 for an hour or less; a longer session (a lecture, a workshop day) scales with its minutes
+    minutes = int((re.search(r"minutes=(\d+)", brief) or [None, "0"])[1])
+    cap_n = max(40, minutes * 2 // 3)
+    if n > cap_n:
+        fix(f"{n} slides — cap is {cap_n}" + ("" if minutes > 60 else " (more for a session over an hour: set minutes= in the brief)"))
     body = next((x for x in every if x.tag == "body"), None)
     offered = (body.attrs.get("data-themes") or "").split() if body else []
     for i, s in enumerate(slides, 1):
