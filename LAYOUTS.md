@@ -302,6 +302,7 @@ A figure is how a `polished` or `bespoke` deck shows a relationship a layout can
 |---|---|
 | a process with branches, a hand-off between teams | boxes left to right, arrows between, the branch dropping below; the step the headline is about in the accent |
 | a cycle, a feedback loop | four to six nodes on a circle, arrows along it, the one that breaks the loop marked |
+| a hub: one owner, platform or customer and what depends on it | the hub as one solid accent circle with a soft halo, four to six nodes around it as icon tiles with labels on their outer side, light dotted curves between |
 | a funnel, a drop-off | stacked bars narrowing, the number on each, the biggest drop in the accent |
 | options on a range (cheap to costly, manual to automated) | one horizontal line, a tick and a label per option, the recommended one in the accent with its label larger. Only on a dimension the user's material states; without one, the options in a row with the recommended one raised |
 | a 2×2 | two axes with their poles labelled at the ends, items placed as dots with short labels, the quadrant that matters tinted |
