@@ -19,6 +19,15 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Chart labels thin out; continued words easier to read
+**runtime, docs, fix**
+- A line chart with many points shows every nth category label, so labels never overprint.
+- The earlier words of a `data-continue` sentence are drawn at 45% instead of 30%.
+- `formats/keynote.md`: `data-continue` carries a line over the 12-word cap. `SKILL.md` §10
+  shows what a scoped rule looks like.
+
+**Forks:** nothing.
+
 ### Budgets retuned against real copy; appendix after the end card
 **docs, fix**
 - The per-use budgets were first tuned with long test words (6.6 letters); real slide copy runs

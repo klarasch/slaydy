@@ -230,7 +230,15 @@
         el("text", { x: padL - lab * .6, y: yy, class: "chart__tick", "text-anchor": "end", "dominant-baseline": "middle" },
           label(Math.round(v * 100) / 100));
       }
-      rows.forEach((r, i) => el("text", { x: x(i), y: H - lab * .4, class: "chart__cat", "text-anchor": "middle" }, r[0]));
+      // as many category labels as fit without touching: every nth, always the last
+      const gap = rows.length > 1 ? (W - padL - endW) / (rows.length - 1) : W;
+      const widest = Math.max(...rows.map(r => r[0].length)) * lab * .62 + lab;
+      const every = Math.max(1, Math.ceil(widest / gap));
+      rows.forEach((r, i) => {
+        if (i % every && i !== rows.length - 1) return;
+        if (i !== rows.length - 1 && rows.length - 1 - i < every && i % every === 0 && i) return;   // would crowd the last
+        el("text", { x: x(i), y: H - lab * .4, class: "chart__cat", "text-anchor": "middle" }, r[0]);
+      });
       const hot = key ? key - 1 : 0;
       const order = series.map((_, j) => j).sort((a, b) => (a === hot) - (b === hot));   // the accent on top
       const ends = [];

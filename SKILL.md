@@ -475,7 +475,8 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
   the scenes a `talk` or `keynote` format file allows. In a `deck`, never offer custom content
   as an option — build it when it is asked for, not before.
 - Never write a rule that targets a runtime class, even when the user asks for the look. Put a
-  `data-style` or `data-custom` hook on the element and scope the rule to that (§7). A deck that
+  `data-style` or `data-custom` hook on the element and scope the rule to that (§7):
+  `[data-style="orbit"] .display` is fine, a bare `.display` is not. A deck that
   restyles `.timeline` breaks on the next runtime update; a scoped rule cannot.
 - Never edit `runtime.js`, `runtime.css`, or a theme file to make one deck work.
 - Never inline images as base64. Relative paths or empty slots.

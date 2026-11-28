@@ -95,7 +95,10 @@ Motion):
 - `data-morph="name"` on the same element in two slides makes it travel between them: a number
   that moves to the corner and shrinks, a logo that becomes a heading, a shape that grows into
   the next scene's ground. Use it where one thing becomes another.
-- `data-continue` lets one sentence run across several slides, each adding a few words.
+- `data-continue` lets one sentence run across several slides, each adding a few words. It is
+  also how a line over the 12-word cap stays one line. It continues the first `.display`,
+  `.h1`, `.h2` or blockquote, inline, so a scene that positions that text must leave it room
+  for the earlier words too.
 - `data-after="ms"` on a beat or a reveal list plays it on a clock, for a build that should land
   without a click. Keep the clock on short sequences; the speaker still owns the pace.
 
