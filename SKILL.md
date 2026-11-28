@@ -132,7 +132,8 @@ rather than stated. It has three parts, in this order.
 3. **Up to four decisions, each with a default,** so "go" accepts them all. Only these, and
    only the ones still open:
    - **use** — `presented`, `both` or `read` (default `both` for a deck)
-   - **look** — as §4 sets it out; its options are §4's
+   - **look**, and the **signature touch** that goes with it — both as §4 sets them out; their
+     options are §4's
    - **tier** — `template`, `polished` or `bespoke`, with what each adds to *this* deck
      ("polished: the launch track as a drawn figure, charts keyed to the headline")
    - **at most one content question** that is genuinely open and changes the deck: which
