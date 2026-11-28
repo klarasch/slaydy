@@ -57,6 +57,17 @@ cover; a dark brand theme whose ink slides show a pale accent can set `--ink-gro
 any theme whose dividers fill with the accent should set `--accent-ground-accent`.
 Nothing breaks if you do nothing.
 
+### Tables, agendas and code windows centre in the room under the headline
+**runtime, feature**
+- In a deck with `data-use`, `slide--table`, `slide--agenda` and `slide--code` take their own height
+  and sit in the middle of the room the headline leaves, as bullets, cards, compare and timeline
+  already did. Content taller than the room still starts under the headline and runs down; a code
+  window still shrinks and clips. Chart, figure, gallery, stats, split, callout and bento keep
+  filling or aligning as before. Decks without `data-use` are unchanged.
+
+**Forks:** nothing. The rule is in `runtime.css`; a fork that overrides these layouts' margins can
+delete the override.
+
 ### Grounds are theme tokens, so dark decks aren't inverted
 **runtime, docs, feature**
 - `--accent-ground` / `--accent-ground-fg` set the accent as a fill (section dividers,

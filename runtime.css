@@ -1040,13 +1040,17 @@ body[data-use] .slide--stats .stat__num { margin: 0; }
 
 /* In a deck with a type scale, short content sits in the middle of the room the headline leaves
    instead of stretching from it to the footer: lists, cards, compare panels and timelines take
-   their own height and centre there. Stats line their figures up on one line, however their
-   labels wrap. Icons scale with the type. Older decks keep the stretched layouts. */
+   their own height and centre there, and so do tables, agendas and code windows (which still shrink
+   and clip when the code is taller than the room). Stats line their figures up on one line, however
+   their labels wrap. Icons scale with the type. Older decks keep the stretched layouts. */
 body[data-use] .slide--bullets > :is(ul, ol) { margin-block: auto; }
 body[data-use] .slide--cards .cards,
 body[data-use] .slide--compare .compare:not(:has(.media)),
 body[data-use] .slide--timeline .timeline { flex: none; margin-block: auto; }
 body[data-use] .slide--cards .card { justify-content: flex-start; }
+body[data-use] .slide--table > table,
+body[data-use] .slide--agenda > ol { margin-block: auto; }
+body[data-use] .slide--code pre { flex: 0 1 auto; margin-block: auto; }
 body[data-use] .slide--stats .stats { align-content: center; align-items: start; }
 body[data-use] :is(.slide--cards, .slide--bento, .slide--stats, .slide--compare) .glyph {
   width: calc(var(--t-h3) * 1.15); height: calc(var(--t-h3) * 1.15);
