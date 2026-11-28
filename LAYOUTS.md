@@ -620,7 +620,7 @@ falls back to system fonts.
 <meta name="slaydy-brief" content="format=…; use=…; occasion=…; audience=…; minutes=…; tone=…; tier=…">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="runtime.css">
 <link rel="stylesheet" href="themes/<name>.css" id="theme">
 </head>
@@ -640,8 +640,13 @@ falls back to system fonts.
 After writing the file, confirm: it contains `<div class="deck">`, the theme `<link>` comes
 **after** `runtime.css`, and the last thing in `<body>` is the `runtime.js` script.
 
+A deck in a catalogue style (`SKILL.md` §4, "Using a style") changes three things in this
+shell: the Google Fonts `<link>` becomes the style's own, `<link rel="stylesheet"
+href="styles/<style>.css">` goes directly after the theme `<link>`, and `<body>` gains
+`data-look="<style>"` and `data-themes="<style>-light <style>-dark"`.
+
 If the install ships an extension layer (`SKILL.md` §3): `custom.css` and then every
-`custom/*.css` in name order go right after the theme `<link>`; `custom.js` and then every
+`custom/*.css` in name order go right after the theme `<link>` (and the style's); `custom.js` and then every
 `custom/*.js` in name order go right after the `runtime.js` `<script>`, still inside `<body>`.
 
 ## Deck-level markup
@@ -665,6 +670,9 @@ If the install ships an extension layer (`SKILL.md` §3): `custom.css` and then 
 - `data-deck-label` — the footer label, left of the slide number. Also supplies the logo's
   `alt` text when `data-logo` is set, so keep it even then.
 - `data-transition` — deck default, above.
+- `data-look` — the catalogue style whose treatments the deck wears (`SKILL.md` §4). It goes
+  with the style's stylesheet, `styles/<name>.css`, linked after the theme; the attribute is what
+  switches its rules on. Never write it without the stylesheet, and never change it on one slide.
 - `data-themes` — space-separated theme names `T` cycles through. **Omit it** on a
   brand-locked install so the deck can't be reskinned away from the brand.
 - `data-ground="accent|ink"` on a `<section>` — paints that slide in the accent colour (text in
@@ -803,5 +811,6 @@ The runtime writes these itself. They are diagnostics, not inputs.
 ## Themes
 
 `<link id="theme" href="themes/base-light.css">` — whichever themes exist in `themes/`. The stock
-pair is `base-light` and `base-dark`: one neutral look on two grounds.
+pair is `base-light` and `base-dark`: one neutral look on two grounds. A deck in a catalogue style
+links its own pair, copied from `styles/<name>/` (`SKILL.md` §4).
 A new brand theme is a copy of one of these with the nine colour tokens changed, plus any of the optional shape and type tokens (`BRANDING.md` §1). See `BRANDING.md`.

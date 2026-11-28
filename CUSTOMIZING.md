@@ -19,6 +19,8 @@ themes/base-light|base-dark.css (stock)         fonts/               your font f
                                                 custom.js            bespoke behaviour (optional)
                                                 custom/              the same, as a folder (optional)
                                                 skeleton.html        your deck.html shell: links, fonts, body attrs
+                                                styles/              the style catalogue: the looks on offer
+                                                styles/default       one style to use without asking (optional)
 ```
 
 Taking an update = overwriting the left column with the new release. If the folder is a git
@@ -113,8 +115,54 @@ See `BRANDING.md`. This is the right tool for "make it look like us".
   hue made bright enough to hold 4.5:1 on the dark ground, kept saturated, never a pastel tint.
 - **Font:** `--font-display` for headlines and big numbers, `--font-body` for everything else.
   Setting only `--font-display` gives the deck a second typeface for its headlines.
-- **Serif:** the stock look sets `--font-serif` to the display face, so quotes stay in Geist. A
-  look that wants a serif for quotes sets `--font-serif` to it, and loads the font.
+- **Serif:** the runtime and every stock theme and style set `--font-serif` to the display
+  face, so quotes stay sans. A look that wants a serif for quotes sets `--font-serif` to it,
+  and loads the font. No serif loads unless something names one.
+
+## The style catalogue — `styles/`
+
+On a stock install the look of a deck is a style from `styles/`, and only from there
+(`SKILL.md` §4). The catalogue is the guardrail: whatever a user asks for, the deck stays
+inside a look someone chose to offer. It ships with seven styles (`styles/INDEX.md`) and is
+yours to curate from then on.
+
+A style is a folder of four files:
+
+| file | what it holds | rules |
+|---|---|---|
+| `style.md` | name, a paragraph on the look, **Fits**, **Not for**, **Like**, **Fonts** (with the exact Google Fonts `<link>`), **Signature**, **Treatments**, **Rules**, **Tweaks** | keep the section names: the skill and `preview.py` read them |
+| `light.css`, `dark.css` | tokens only, on `:root`, as a theme (`BRANDING.md` §1) | always both; each passes `slaydy.audit()` |
+| `style.css` | the treatments: CSS for how layouts compose in this style | every selector starts `[data-look="<name>"]`; colours from tokens only |
+
+What `style.css` may do, and why it is safe across updates:
+
+- **Scope everything** under `[data-look="<name>"]`. The deck carries that attribute on
+  `<body>`; a deck without it renders the plain layouts, and two styles can never collide.
+- **Restyle layouts, not content.** Cards as boxes, as ruled columns or as open text; compare
+  as two panels, a diff or two halves; dividers filled, plain or with a giant numeral. Use the
+  layout classes `LAYOUTS.md` documents, which are a stable contract.
+- **Colours from tokens** (`var(--fg)`, `var(--accent)`, `var(--ink-ground)`…), so `T` flips the
+  pair and `data-ground` keeps working. When an element gets its own fill, re-declare the
+  tokens its children read on that element (`--fg`, `--muted`, `--accent`), the way the
+  runtime's grounds do.
+- **Leave alone** a slide with `data-ground` (`:not([data-ground])`), and the user's
+  `data-list` choice (`:not([data-list])`), so explicit markup still wins.
+- **Declare no tokens with `var()` on `body`**: a custom property resolves where it is
+  declared, so `--x: var(--fg)` on `body` keeps the body's ink inside a ground. Declare it on
+  `.slide` and `.slide > *` instead, or write the property on the element.
+- **No JavaScript.** Styles are CSS keyed off tokens and attributes. A treatment that needs
+  script is a runtime feature: report it upstream.
+- **Sans by default.** A style names its fonts; a serif only in a style made for one.
+
+Curating:
+
+- **Remove** a style: delete its folder and its row in `styles/INDEX.md`.
+- **Add** one: copy the closest folder, rename it, change the four files, add its row. Check
+  it on a deck with a cover, a divider, cards, compare, a list, stats, a timeline, a number on
+  a ground and a close, in both grounds, with `slaydy.audit()` clean on each. `python3 preview.py <deck> <style> …` shows it beside others.
+- **Pin** one: write its name into `styles/default` and the skill stops asking about the look.
+- **Replace** the catalogue in a fork: delete upstream's styles you don't offer. Updates never
+  add, change or remove anything in `styles/`; to take a new upstream style, copy its folder.
 
 `themes/<yours>.md` is the other half, and it is not limited to tone. It is the per-brand
 instruction override: anything you would be tempted to change in `SKILL.md` for this brand —
@@ -267,6 +315,9 @@ came to implement an asset-baking hook locally after upstream had already shippe
 | `SKILL.fork.md` | the install's name, description, standing orders | frontmatter + markdown, Layer 0 |
 | `themes/<brand>.md` | the brand's voice and behaviour rules, read before every slide | markdown, Layer 1 |
 | `themes/default` | which theme, or which surface, to use without asking | one line |
+| `styles/<name>/` | a look on offer: tokens for both grounds, treatments, rules | folder, "The style catalogue" |
+| `styles/default` | the one style to use without asking | one line |
+| `data-look` | switches a style's treatments on, deck-wide | `<body>` attribute |
 | `custom.css` `custom.js` `custom/` | CSS after the theme, JS after the runtime, assets alongside | files, Layer 3 |
 | `--slide-bg` `--section-fg` | a slide's ground; the divider's text colour when its fill isn't the accent | CSS tokens |
 | `--wash-base` `--wash-opacity` | what the gradient wash flattens against in print; `0` turns it off | CSS tokens |

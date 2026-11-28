@@ -142,8 +142,8 @@ rather than stated. It has three parts, in this order.
 3. **Up to four decisions, each with a default,** so "go" accepts them all. Only these, and
    only the ones still open:
    - **use** — `presented`, `both` or `read` (default `both` for a deck)
-   - **look**, and the **signature touch** that goes with it — both as §4 sets them out; their
-     options are §4's
+   - **look** — on a stock install, a style from the catalogue: two that fit this room, five
+     previews, or a style described in words. The options are §4's, and only §4's
    - **tier** — `template`, `polished` or `bespoke`, with what each adds to *this* deck
      ("polished: the launch track as a drawn figure, charts keyed to the headline")
    - **at most one content question** that is genuinely open and changes the deck: which
@@ -167,9 +167,10 @@ list with "(default: …)" on each, and "Reply go to accept all."
 whole brief. Then make the calls yourself, and the outline goes in the hand-off instead (§3).
 
 - Never ask about colour or brand details. Branding comes from the installed themes (§4) —
-  but when §4 says the theme choice itself is open, that is the look decision; never pick a
-  theme silently.
-- Never ask a second round. After the reply (or "go"), make defensible calls and generate.
+  but when §4 says the look is open, that is the look decision; never pick one silently. When
+  you skipped the round, pick the catalogue style that fits best and name it in the hand-off.
+- Never ask a second round. After the reply (or "go"), make defensible calls and generate. The
+  one exception is the user choosing "Show me 5 previews" (§4).
   Answers that change the outline (another lead story, a dropped section) are applied, not
   re-proposed.
 
@@ -203,11 +204,16 @@ the working directory. One file reaches the user, every time.
 
 - the `.md` docs — they are for you, not the deck
 - `formats/` — also for you
-- `standalone.py`, `standalone_hook.py`, `lint.json` and `skeleton.html` — tools, not deck files
+- `standalone.py`, `standalone_hook.py`, `preview.py`, `lint.json` and `skeleton.html` — tools,
+  not deck files
+- `styles/` — not copied as a folder. The chosen style goes in as three files (§4): its
+  `light.css` and `dark.css` as `themes/<style>-light.css` and `themes/<style>-dark.css`, and its
+  `style.css` as `styles/<style>.css`
 - `icons/` — not copied as a folder; the symbols a deck uses are embedded into it as a sprite
   (`LAYOUTS.md`, Icons), so they travel inside `deck.html`
 - `themes/` — copy only the stylesheet(s) the deck links: the chosen theme, or every surface
-  named in `data-themes` (§4). Never the `.md` files.
+  named in `data-themes` (§4). Never the `.md` files. A deck in a catalogue style takes no
+  file from `themes/`: its pair comes from the style.
 
 Everything else is there because a deck needs it: `runtime.js`, `runtime.css`, `runtime.min.*`
 when present, `fonts/`, `images/`, `custom.css`, `custom.js`, `custom/` — and any folder or
@@ -496,11 +502,123 @@ every shortcut, P makes a PDF. Edits live in that tab until you press D ("Downlo
 **When you skipped the brief round** (§2), the outline goes under those four lines, as it
 would have been proposed: sections, one line per slide with its point and treatment. It is
 the user's one view of the structure you chose, and the quickest thing for them to correct.
-Nothing else goes under it.
+Above it, one line names the style you picked and the one you would try next ("Style: Grid. For
+something warmer, ask for Soft."). Nothing else goes under it.
 
 ---
 
-## 4. Brand selection
+## 4. Look and brand
+
+Work out which install this is, in this order, and stop at the first that holds:
+
+1. **A brand.** `themes/` holds a stylesheet besides `base-light.css` and `base-dark.css`, or the
+   standing orders at the top of this file name a theme. The brand decides the look: "Brand
+   selection" below. Offer nothing from the catalogue unless the brand's own files say to.
+2. **A settled look.** `styles/default` exists (a one-line text file naming a style). Use that
+   style, as "Using a style" says, and ask nothing about the look.
+3. **A stock install with a catalogue.** `styles/INDEX.md` exists. The look is one of the brief's
+   decisions (§2), and its options come from the catalogue only: "The look question".
+4. **No catalogue.** The stock pair, below.
+
+### The look question
+
+`styles/` is the style catalogue: a short list of looks the user curated, each a folder with
+its tokens for both grounds, its treatments (how cards, compare, lists, sections, stats, the
+cover and the dividers render) and its rules. Read `styles/INDEX.md`, then the `style.md` of
+every style that could fit, for its **Fits** and **Not for**. Ask **"How should the deck look?"**
+through the question tool, with these options in this order:
+
+- **Two styles from the catalogue** that suit this audience and occasion, the better one first
+  and labelled "(Recommended)". The label is the style's name; the description is one line of
+  how it would look for *this* deck, naming a real slide from the outline: "Grid: the three bets
+  as ruled columns under red numerals, each divider a huge 02". Where an option takes a preview,
+  put that line there with the style's signature.
+- **Show me 5 previews** — "This deck's cover and one slide in five styles, side by side."
+- **Describe a style you like** — "In your own words, or a site, deck or brand you like." The
+  answer comes in the tool's free-text field or the next message.
+
+Offer nothing outside the catalogue, and never make up a style for one deck. A user who names a
+colour or a font in the brief ("teal, and a serif") has described a style: map it (below).
+
+**Show me 5 previews.** The one case where the brief takes a second exchange, because the user
+asked to see before choosing.
+
+1. Write `deck.html` with only the cover and the first content slide of the outline, in the
+   skeleton, set up in the first style you offered (below), and copy the install as §3 says.
+2. Pick five styles: the two you offered and the three next best for the room, cleaner ones
+   first. Run `python3 <this skill's folder>/preview.py <deck folder>/deck.html <five style names>`.
+   It writes `_preview.html` beside the deck: one row per style, the cover and the content slide
+   on the light ground and then the dark. It is one self-contained page.
+3. Show it. In Claude Code add `--png <deck folder>/_preview.png` and show the image (in the
+   desktop app, send the file; in a terminal, give its path and the page's). With the `Artifact`
+   tool, publish `_preview.html` as an artifact, no capabilities needed, and give the link.
+   Otherwise hand over the page itself.
+4. Ask one open question in text, not the question tool: "Which one, and anything you'd
+   change?" They answer in their own words ("the third, but warmer", "Grid with Soft's colours").
+   Apply it as "Describe a style" does and build the deck. Render the previews again only when
+   they ask to see the change first.
+5. Delete `_preview.html` and the image before building the share file.
+
+**Describe a style you like.** Map the description onto the closest style in the catalogue, then
+change only what that style's **Tweaks** section allows: the accent and ground colours, the fonts,
+the shape and type tokens (`BRANDING.md` §1), in the deck's copies of its `light.css` and
+`dark.css`. Never touch the style's `style.css` for a deck: composition belongs to the
+catalogue. A site, a deck, a screenshot or a brand is a description too: take colours, fonts
+and feel from it as `BRANDING.md` §8 extracts them, as inspiration, never a copy. Say in one
+line which style you mapped to and what you changed ("Broadsheet, with oxblood for cobalt").
+When nothing in the catalogue is close, say so, use the closest, and mention that a new style
+is theirs to add to the catalogue (`styles/INDEX.md`, "Curating it").
+
+**Fonts.** Every style sets plain, modern sans serifs. Use a serif only when the user asks for
+one, and never a condensed or hairline display face; the change is `--font-display` (and
+`--font-serif`, which quotes use) in both token files, plus the font in the deck's font link.
+
+### Using a style
+
+A deck in style `<s>`:
+
+- copies `styles/<s>/light.css` to `themes/<s>-light.css`, `styles/<s>/dark.css` to
+  `themes/<s>-dark.css`, and `styles/<s>/style.css` to `styles/<s>.css` in the deck folder.
+  Tweaks (above) change the two token copies, and nothing else.
+- links the theme as usual, `themes/<s>-light.css` (or `-dark` for a dark room) with
+  `id="theme"`, and then `<link rel="stylesheet" href="styles/<s>.css">` directly after it,
+  before any `custom.css`.
+- swaps the skeleton's Google Fonts `<link>` for the style's own, from the **Fonts** line of its
+  `style.md`.
+- sets `<body data-look="<s>" data-themes="<s>-light <s>-dark">`: `data-look` switches the
+  treatments on, and `T` flips the pair.
+- follows the style's **Rules** like a brand's: grounds where it puts them, nothing it forbids.
+  Where they disagree with §3's defaults (a cover on ink, grounds in a pattern), the style wins.
+- takes the brand's theme in place of the pair when the style's folder has no `light.css` and
+  `dark.css`: a brand's own style (`BRANDING.md` §6b). Link the brand theme as `id="theme"`,
+  and set `data-themes` only as the brand allows.
+- gets its **signature** from the style itself. It is drawn by `style.css` from ordinary
+  markup (a `<strong>` in a headline, the section index), so write the markup and add nothing.
+
+Each pair already passes `slaydy.audit()` on both grounds. A tweaked pair must too: load the
+deck, run it, press `T`, run it again. No text under 4.5:1 on any ground, and emphasis on a dark
+ground is a saturated colour, never a pale tint of the light accent.
+
+**Light and dark, always.** A deck is shown in rooms nobody has seen first, so every look is a
+pair, one on a light ground and one on a dark, both in `data-themes` so `T` flips them. Link the
+one the deck opens on: dark for a keynote on a dark stage or when the user asks for dark, light
+otherwise. One pair per deck: never list two looks in `data-themes` for the user to choose from.
+
+**The stock pair.** Upstream slaydy also ships one neutral look on two grounds, `base-light` and
+`base-dark`: the fallback with no catalogue, and the base a brand is cut from. Link `base-dark`
+when the user asks for dark, or for a keynote on a dark stage; otherwise `base-light`, without
+asking. Set `<body data-themes="base-light base-dark">` so `T` flips it. In the stock look the
+cover takes `data-ground="accent"`, with the cover kept simple (the name of the deck, who it is
+for, when). Section dividers take the accent too.
+
+### After the deck
+
+On a stock install, offer once, in one line, to keep the look for every deck: "Want this look
+for every deck? I can save it as your own slaydy." On a yes, it is a brand setup (§8) with the
+style and its tweaked pair as its only input, made as `BRANDING.md` "A personal look" describes.
+Never ask twice, never on a brand install or a settled look.
+
+### Brand selection
 
 List `themes/*.css` in this skill's folder.
 
@@ -510,68 +628,6 @@ List `themes/*.css` in this skill's folder.
   silently**, even when everything else was inferable.
 
 Set `<link rel="stylesheet" href="themes/<name>.css" id="theme">`.
-
-**The stock pair.** Upstream slaydy ships one neutral look on two grounds, `base-light` (the
-default) and `base-dark`, and no brand. Use `base-dark` when the user asks for dark, or for a
-keynote on a dark stage; otherwise `base-light`, without asking. Set
-`<body data-themes="base-light base-dark">` so `T` flips it. In the stock look the cover takes
-`data-ground="accent"`: the deck opens on the bright accent in either room, with the cover kept
-simple (the name of the deck, who it is for, when). Section dividers take the accent too.
-
-**Light and dark, always.** A deck is shown in rooms nobody has seen first, so every look is a
-pair, one on a light ground and one on a dark, both in `data-themes` so `T` flips them. Link the
-one the deck opens on: dark for a keynote on a dark stage or when the user asks for dark, light
-otherwise.
-
-**Look, on a stock install only.** With no brand installed, the look is one of the brief's
-decisions (§2), asked as **"How should the deck look?"**, in this order:
-
-- **Made for this deck (Recommended)** — make three distinct looks for this content and let the
-  user flip through them. Each is a pair of token-only copies of `base-light.css` and
-  `base-dark.css` in the deck folder: `themes/look-1-light.css`, `look-1-dark.css`, …
-  `look-3-dark.css`. Change the accent and its contrast colours (`--accent-ground-accent`,
-  `--ink-ground-accent`), the grounds, the display and body faces (fonts the skeleton loads, or
-  add their link), and the shape and type tokens (`BRANDING.md` §1). Make them genuinely
-  different and fitted to the content and the room, for example an editorial one (warm paper,
-  ink, a serif headline face), a bold one (white, an electric colour, a tight grotesk, big
-  numbers) and a calm one (soft grey, a deep green, a rounded sans). List all six in
-  `data-themes`, in pairs, link `look-1-light`, and say in the hand-off that `T` steps through
-  them, each look in light, then dark. On the next pass, when the user names one, keep its pair,
-  delete the other four and set `data-themes` to it.
-- **Like something I've seen** — a site, a deck, a screenshot or a brand they like. Take colours,
-  fonts and feel from it as inspiration, not a copy: extract as `BRANDING.md` §8 does, into one
-  pair, `themes/<name>-light.css` and `-dark.css`, in the deck folder only. A reference that only
-  shows one ground still gets both.
-- **Just colour and font** — the user names an accent and a font ("teal and a serif"). Copy the
-  stock pair and change only those, as `CUSTOMIZING.md` "Quick tweaks" says; the rest stays
-  clean.
-- **Stock** — `base-light` and `base-dark`, below. The fallback, and the fastest.
-
-Every look theme holds tokens only, and every pair passes `slaydy.audit()` in both themes
-(load, run it, press `T`, run it again): no text under 4.5:1 on any ground. Emphasis on a dark
-ground is a saturated colour, never a pale tint of the light accent.
-
-**Signature touch.** The second look decision, asked as **"Signature touch"**. A touch is one idea
-Claude has for this deck, used on a pattern the audience can feel (the cover and every divider,
-or every key figure), never on every slide. The options are yours to write for this deck:
-
-- **Let Claude pick (Recommended)** — choose the one that suits the content.
-- **None, keep it clean.**
-- Up to two concrete touches you thought of for this content, each named in a few words: an
-  editorial masthead on the cover and dividers, photo-led dividers for a deck with real
-  pictures, oversized key figures, an act number that grows across the dividers.
-
-Build the touch from what slaydy already has before writing anything: layouts, `data-ground`,
-`data-scale`, `data-anchor`, `slide--full` and `slide--image` for photographs, transitions. When
-it needs more, it is custom styling the user chose: put a `data-style="<name>"` hook on the
-slides it applies to and scope one `<style data-deck>` block to it (§7, and the rules in
-`LAYOUTS.md` "Custom content"), with colours from tokens so it holds in both themes. Never
-restyle a layout class directly, and never add the touch to a theme file.
-
-**After the deck.** On a stock install, when the deck used a look other than stock, offer once,
-in one line, to keep it for every deck: "Want this look for every deck? I can save it as your
-own slaydy." On a yes, it is a brand setup (§8) with the look's pair as its only input, made as
-`BRANDING.md` "A personal look" describes. Never ask twice, never on a brand install.
 
 **Brand and surface.** A brand may ship more than one surface of itself — `acme-dark.css` and
 `acme-light.css`: same brand, different ground. `themes/default` may then name a surface
@@ -775,7 +831,7 @@ under its hook. Say once what it costs.
 
 ## 8. Setup — training a brand
 
-Inputs: a website URL, brand guidelines PDF, a logo file, or a look theme from a deck (§4).
+Inputs: a website URL, brand guidelines PDF, a logo file, or a deck's style and its tweaks (§4).
 Any one is enough.
 
 **Read `BRANDING.md` in this skill's folder, then follow its "Setup runbook" section step by
@@ -797,7 +853,8 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
   no `style=`. The exceptions, all narrow: `left`/`top` percentages on a callout `.pin` (see
   `LAYOUTS.md`), custom content the user explicitly asked for, under the contract in §7, and
   the scenes a `talk` or `keynote` format file or the `bespoke` tier allows, figures that are
-  the content (§7), and the look themes and the signature touch of §4.
+  the content (§7), and the tweaks to a style's two token files that §4 allows. A style's
+  `style.css` is copied as it is, never edited for a deck.
 - Never write a rule that targets a runtime class, even when the user asks for the look. Put a
   `data-style` or `data-custom` hook on the element and scope the rule to that (§7):
   `[data-style="orbit"] .display` is fine, a bare `.display` is not. A deck that
@@ -807,9 +864,10 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
 - Never exceed the density budgets. Cut words instead.
 - Never regenerate a deck that carries `data-note` or hand edits. Edit in place.
 - Never ask more than one round of questions, and ask it through the host's question tool when
-  there is one (§2).
+  there is one (§2). Five previews the user asked for are the one exception (§4).
 - Never make a deck that is mostly bullet slides, at any tier (§3, "Compose, don't list").
-- Never invent a layout class, a theme name, or an image path.
+- Never invent a layout class, a theme name, a style, or an image path. A look comes from the
+  catalogue (§4) or the brand, and a style's rules hold like a brand's.
 - Never invent a fact: no number, result, customer claim or quote the user did not give. Where
   their facts stop, keep the copy general. Arithmetic on the user's own numbers is not invention:
   a change between two figures, a share of a total, a duration between two times. Say it in the

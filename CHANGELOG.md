@@ -17,6 +17,35 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-11-28 (style catalogue)
+
+### A curated style catalogue replaces the look onboarding
+**runtime, docs, skeleton, attribute, feature**
+- New `styles/`: seven styles (`air`, `grid`, `soft`, `spec`, `broadsheet`, `poster`, `brut`),
+  each a folder with `style.md` (description, fit, inspiration, fonts, signature, rules, tweaks),
+  a `light.css`/`dark.css` token pair, and `style.css`: treatments scoped to
+  `<body data-look="<name>">` that change composition, not only colour (cards as boxes, ruled
+  columns or open text; compare as panels, a diff or two halves; dividers filled, plain or with
+  a giant numeral). `styles/INDEX.md` lists them; the user curates it.
+- New attribute `data-look` on `<body>`, always with `<link rel="stylesheet"
+  href="styles/<name>.css">` after the theme. The lint fixes one without the other.
+- `SKILL.md` §4: the look question offers two fitting catalogue styles, "Show me 5 previews"
+  and "Describe a style you like", and nothing outside the catalogue. Gone: three looks × light
+  and dark in one deck's `data-themes`, and the separate "Signature touch" question (each style
+  carries its own signature). A style's rules are guardrails, like a brand's. `styles/default`
+  pins one style. Saving a look for every deck now saves a style (`BRANDING.md` "A personal look").
+- New `preview.py`: a deck's cover and one content slide in up to five styles, light and dark,
+  as one self-contained `_preview.html` (and a PNG with `--png`).
+- Fonts: sans serif everywhere by default. The skeleton no longer loads Instrument Serif, and
+  `runtime.css` defaults `--font-serif` to the display face. A serif appears only where a theme,
+  style or brand names one.
+
+**Forks:** check — a fork whose theme relies on the runtime's old serif default for quotes sets
+`--font-serif` itself and loads the font; a fork whose `skeleton.html` loads Instrument Serif
+without using it may drop it. `styles/` is not part of a release: `take-update.sh` never copies
+it. `preview.py` is upstream-owned and comes with the update. A stock-look fork that wants the
+catalogue copies `styles/` from upstream once; a brand fork may ship its own styles without token files (`BRANDING.md` §6b), or none.
+
 ## 2026-11-28 (serve branch)
 
 ### `serve.py`: run a deck from localhost, Save writes `deck.html`

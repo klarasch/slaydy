@@ -618,6 +618,15 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
         if pinned and pinned not in offered:
             fix(f'slide {i}: data-theme="{pinned}" is not in <body data-themes> — list it there, '
                 f"or the single file won't carry it")
+    # a catalogue style is the attribute and its stylesheet together (SKILL.md §4, "Using a style")
+    look = body.attrs.get("data-look") if body else None
+    style_sheets = [h for h in local if re.match(r"styles/[\w-]+\.css$", h)]
+    if look and f"styles/{look}.css" not in style_sheets:
+        fix(f'<body data-look="{look}"> without <link rel="stylesheet" href="styles/{look}.css"> '
+            "after the theme — copy the style's style.css into the deck and link it")
+    for h in style_sheets:
+        if h != f"styles/{look}.css":
+            fix(f'{h} is linked but <body data-look> does not name it — set data-look to the style')
     for i, (a, b) in enumerate(zip(kinds, kinds[1:]), 1):
         if a == b == "bullets":
             fix(f"slides {i} and {i + 1} are both bullets — vary the layout (bento, compare, timeline)")

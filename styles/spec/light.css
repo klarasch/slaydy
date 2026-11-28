@@ -1,0 +1,37 @@
+/* style: spec, light. Tokens only; the composition is in style.css. */
+:root {
+  --app-bg: #e4e4df;
+  --bg: #f6f6f2;
+  --fg: #121412;
+  --muted: rgba(18, 20, 18, 0.62);
+  --faint: rgba(18, 20, 18, 0.12);
+  --surface: #ecece6;
+  --accent: #0b7a4b;
+  --accent-2: #1f5fbf;
+  --accent-fg: #ffffff;
+  --deck-shadow: 0 30px 80px -44px rgba(18, 20, 18, 0.3);
+
+  --wash-opacity: 0;
+  --font-display: "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-label: var(--font-mono);
+  --font-serif: var(--font-display);
+  --code-com: var(--muted);
+  --accent-ground: #0b7a4b;
+  --accent-ground-fg: #ffffff;
+  --accent-ground-accent: #d6ff7a;
+  --ink-ground: #121412;
+  --ink-ground-fg: #e9f2ec;
+  --ink-ground-accent: #4ade80;
+  --heading-weight: 600;
+  --heading-tracking: .6;
+  --eyebrow-case: none;
+  --eyebrow-tracking: 0;
+  --eyebrow-color: var(--muted);
+  --chrome-tracking: .02em;
+  --card-radius: 0;
+  --media-radius: 2px;
+  --slide-radius: 6px;
+  --sep: "/";
+}

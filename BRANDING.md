@@ -424,6 +424,17 @@ file is shared across every brand installed in the folder.
 
 ---
 
+## 6b. A brand's own styles
+
+A brand can offer more than one composition of itself: the same colours and fonts, but cards
+as ruled columns for the board and as tiles for onboarding. Put each in the fork's `styles/`
+catalogue (`CUSTOMIZING.md`, "The style catalogue") **without** `light.css` and `dark.css`:
+a style folder with no token files takes its tokens from the brand's theme. Its `style.md`
+says which audiences it is for, and `themes/<brand>.md` says to offer them ("Ask the look
+question from the catalogue: `board` or `workshop`"), since a brand install offers no style
+unless its own rules say so (`SKILL.md` §4). Delete upstream's styles from the fork: their
+colours are not the brand's.
+
 ## 7. Sharing a brand
 
 Give the install its own skill first: `SKILL.fork.md` with a `name:` and a `description:` that
@@ -443,11 +454,11 @@ file. Read them before writing a theme.
 
 Inputs: a website URL, brand guidelines PDF, and/or a logo file. Any one is enough.
 
-**A look theme from a deck** (a `themes/look-N-light.css` and `-dark.css` pair, or a references
-pair, `SKILL.md` §4) is the cheapest input of all: the tokens are already resolved. Take its values as the user's stated
-choices and skip extraction; still show the tokens before writing, and ask for a logo and voice
-only if the user wants them. In chat the theme travels inside the standalone as a
-`<style data-theme>` block: read the tokens from there.
+**A deck's style** (its `data-look` and the `themes/<style>-light.css` and `-dark.css` pair,
+tweaked or not, `SKILL.md` §4) is the cheapest input of all: the tokens are already resolved.
+Take its values as the user's stated choices and skip extraction; still show the tokens before
+writing, and ask for a logo and voice only if the user wants them. In chat the pair travels
+inside the standalone as `<style data-theme>` blocks: read the tokens from there.
 
 **Decide where the brand goes, before extracting anything.** A brand lives in a fork: its own
 git repo, a sibling of an upstream slaydy checkout, so `take-update.sh` can update it later
@@ -542,14 +553,17 @@ one message, then wait for the reply. Resolve the tokens like this:
 **A personal look** (`SKILL.md` §4, "After the deck"). The user liked a deck's look and wants it
 for every deck. It is this runbook with the smallest input and output:
 
-- The input is the deck's look pair. Skip extraction; show the tokens as a list of what will be
-  saved.
-- The name is the user's, or `my-look`: the fork is `<name>-decks`, the themes
-  `themes/<name>-light.css` and `themes/<name>-dark.css`.
-- Write only the two themes, `themes/default` (the name) and `SKILL.fork.md`, whose standing
-  orders say: link `themes/<name>-light.css`, set `data-themes` to the pair, never ask about the
-  look. No voice file, logo or layouts unless the user asks. A signature touch stays in its deck;
-  it is not part of the look.
+- The input is the deck's style and its pair. Skip extraction; show the tokens that differ
+  from the catalogue's as a list of what will be saved.
+- The name is the user's, or `my-look`: the fork is `<name>-decks`.
+- An untweaked style needs one file: `styles/default`, holding the style's name. A tweaked one
+  becomes a style of its own: copy `styles/<style>/` to `styles/<name>/`, put the deck's pair in
+  as its `light.css` and `dark.css`, rename the scope in its `style.css`
+  (`[data-look="<style>"]` to `[data-look="<name>"]`), say what changed in its `style.md`, add
+  its row to `styles/INDEX.md`, and write `<name>` into `styles/default`.
+- Write `SKILL.fork.md` with the name and description only: `styles/default` already tells the
+  skill never to ask about the look. No theme, voice file, logo or layouts unless the user asks.
+  The rest of the catalogue stays, so deleting `styles/default` brings the look question back.
 - Then build and install as below, or the Chat install. Offer to turn off the generic slaydy
   beside it, since two deck skills compete to trigger.
 

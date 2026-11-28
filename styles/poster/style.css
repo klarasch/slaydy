@@ -1,0 +1,75 @@
+/* style: poster — composition. Scoped to <body data-look="poster">; colours from the token pair.
+   Loud and flat: black weight, solid blocks of ink and orange, square corners, uppercase kickers.
+   Emphasis in a headline is a solid block, not a colour. The signature is the divider numeral:
+   set huge and cut off by the slide's edge. */
+
+[data-look="poster"] .eyebrow { font-weight: 800; }
+[data-look="poster"] :is(.display, .h1) { line-height: .94; }
+[data-look="poster"] .h3 { font-weight: 800; letter-spacing: -.02em; }
+
+/* emphasis: a solid block in the slide's ink, the words in the slide's ground */
+[data-look="poster"] :is(.display, .h1, .h2) :is(strong, .accent) {
+  background: var(--fg); color: var(--bg); padding: 0 .1em; margin: 0 -.02em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+[data-look="poster"] .slide--title .meta { border-top: 0; padding-top: 0; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--fg); }
+
+/* the signature: the divider number, huge and cut by the edge */
+[data-look="poster"] .slide--section { justify-content: flex-end; }
+[data-look="poster"] .slide--section .index {
+  position: absolute; right: -.06em; top: -.2em; margin: 0;
+  font: 900 calc(var(--t-display, 92px) * 5.2)/1 var(--font-display); letter-spacing: -.07em;
+  opacity: 1; color: inherit; pointer-events: none;
+}
+[data-look="poster"] .slide--section .display { position: relative; max-width: 11ch; }
+
+/* cards: solid ink blocks, the number large in the accent */
+[data-look="poster"] .slide--cards .cards { gap: 14px; }
+[data-look="poster"] .slide--cards .card {
+  background: var(--ink-ground); color: var(--ink-ground-fg); border: 0; border-radius: 0; padding: 30px;
+  --fg: var(--ink-ground-fg); --muted: color-mix(in oklab, var(--ink-ground-fg) 76%, transparent);
+  --accent: var(--ink-ground-accent);
+}
+[data-look="poster"] .slide--cards .card .num { font: 900 calc(var(--t-h1, 56px) * 1.1)/.9 var(--font-display); letter-spacing: -.05em; color: var(--accent); }
+
+/* compare: two halves with no gap; the argued half is solid orange */
+[data-look="poster"] .slide--compare .compare { gap: 0; }
+[data-look="poster"] .slide--compare .col { background: var(--surface); border: 0; border-radius: 0; padding: 34px; }
+[data-look="poster"] .slide--compare .col--accent {
+  background: var(--accent-ground); color: var(--accent-ground-fg);
+  --fg: var(--accent-ground-fg); --muted: var(--accent-ground-fg); --accent: var(--accent-ground-fg);
+}
+[data-look="poster"] .slide--compare .col .h3 { font-size: calc(var(--t-h3, 24px) * 1.35); font-weight: 900; text-transform: uppercase; letter-spacing: -.01em; }
+[data-look="poster"] .slide--compare .col li { color: var(--fg); font-weight: 500; }
+[data-look="poster"] .slide--compare .col li::before { height: 4px; width: 14px; }
+
+/* lists: big numerals in the accent, no rules */
+[data-look="poster"] .slide--bullets li { border-bottom: 0; padding-bottom: 0; padding-left: 80px; font-weight: 500; }
+[data-look="poster"]:not([data-list]) .slide--bullets:not([data-list]) li::before {
+  font: 900 calc(var(--t-item, 25px) * 1.4)/1 var(--font-display); letter-spacing: -.04em;
+}
+
+/* stats: huge figures over a thick accent bar */
+[data-look="poster"] .slide--stats .stats { gap: 28px; }
+[data-look="poster"] .slide--stats .stat,
+[data-look="poster"] .slide--stats .stat:first-child { border: 0; border-top: 12px solid var(--accent-ground); padding: 22px 0 0; }
+[data-look="poster"] .slide--stats .stat__num { font-weight: 900; }
+[data-look="poster"] .slide--stats .body { color: var(--fg); font-weight: 500; }
+
+/* timeline: a thick bar with square blocks */
+[data-look="poster"] .slide--timeline .timeline::before { height: 8px; top: 4px; background: var(--fg); left: 0; right: 0; }
+[data-look="poster"] .slide--timeline .step::before { width: 16px; height: 16px; border-radius: 0; box-shadow: none; background: var(--accent-ground); top: -38px; }
+[data-look="poster"] .slide--timeline .step .caption { font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--fg); }
+
+/* bento: flat grey blocks, the accent cell orange */
+[data-look="poster"] .slide--bento .bento { gap: 10px; }
+[data-look="poster"] .slide--bento .cell { border: 0; border-radius: 0; }
+[data-look="poster"] .slide--bento .cell .stat__num { font-weight: 900; }
+
+[data-look="poster"] .slide--table thead th { color: var(--fg); font-family: var(--font-body); font-weight: 800; border-bottom: 4px solid var(--fg); }
+[data-look="poster"] .slide--table td { color: var(--fg); }
+[data-look="poster"] .slide--quote blockquote { font-family: var(--font-display); font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+[data-look="poster"] .slide--code pre { border-radius: 0; box-shadow: none; border: 0; }
+[data-look="poster"] .slide--code pre::before { border-radius: 0; }
+[data-look="poster"] .slide--number .stat__num { font-weight: 900; }

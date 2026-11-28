@@ -1,0 +1,39 @@
+/* style: brut, light. Tokens only; the composition is in style.css. */
+:root {
+  --app-bg: #e3dfd4;
+  --bg: #f4f1ea;
+  --fg: #111111;
+  --muted: rgba(17, 17, 17, 0.62);
+  --faint: rgba(17, 17, 17, 0.12);
+  --surface: #ffffff;
+  --accent: #4b1fff;
+  --accent-2: #e5197a;
+  --accent-fg: #ffffff;
+  --deck-shadow: 0 30px 80px -44px rgba(17, 17, 17, 0.3);
+
+  --wash-opacity: 0;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+  --font-label: var(--font-mono);
+  --font-serif: var(--font-display);
+  --code-com: var(--muted);
+  --accent-ground: #4b1fff;
+  --accent-ground-fg: #ffffff;
+  --accent-ground-accent: #c6ff3d;
+  --ink-ground: #111111;
+  --ink-ground-fg: #f4f1ea;
+  --ink-ground-accent: #c6ff3d;
+  --heading-weight: 700;
+  --heading-tracking: .9;
+  --eyebrow-case: uppercase;
+  --eyebrow-tracking: .04em;
+  --eyebrow-color: var(--fg);
+  --chrome-tracking: .02em;
+  --card-radius: 10px;
+  --media-radius: 10px;
+  --slide-radius: 10px;
+  --hi: #c6ff3d;
+  --hi-fg: #111111;
+  --font-pixel: "Pixelify Sans", "Space Mono", monospace;
+}

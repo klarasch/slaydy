@@ -1,0 +1,81 @@
+/* style: spec — composition. Scoped to <body data-look="spec">; colours from the token pair.
+   An engineering document: mono labels, dashed outlines, bracketed numbers, diff markers.
+   The signature is a block cursor after the cover and divider titles. */
+
+[data-look="spec"] .eyebrow { font-family: var(--font-mono); font-weight: 500; }
+[data-look="spec"] .eyebrow::before { content: "// "; color: var(--accent); }
+[data-look="spec"] .h3 { font-weight: 600; }
+[data-look="spec"] :is(.display, .h1, .h2) :is(strong, .accent) { font-family: var(--font-mono); font-weight: 500; letter-spacing: -.04em; }
+
+/* the signature: a block cursor in the accent after the cover and divider titles */
+[data-look="spec"] :is(.slide--title, .slide--section) .display::after {
+  content: ""; display: inline-block; width: .42em; height: .74em; margin-left: .12em;
+  vertical-align: -.04em; background: var(--accent);
+}
+[data-look="spec"] .slide--title .meta { border-top: 1px dashed var(--faint); font-family: var(--font-mono); letter-spacing: 0; }
+
+/* section dividers: the terminal. Ink ground, a // index in the accent */
+[data-look="spec"] .slide--section:not([data-ground]) { background: var(--ink-ground); color: var(--ink-ground-fg); }
+[data-look="spec"] .slide--section:not([data-ground]) > * {
+  --fg: var(--ink-ground-fg); --bg: var(--ink-ground); --accent: var(--ink-ground-accent);
+  --muted: color-mix(in oklab, var(--ink-ground-fg) 66%, transparent);
+}
+[data-look="spec"] .slide--section .index {
+  font: 500 calc(var(--t-label, 13px) + 4px)/1 var(--font-mono); letter-spacing: 0; opacity: 1; color: var(--accent);
+}
+[data-look="spec"] .slide--section .index::before { content: "// "; }
+
+/* cards: dashed outlines, the number in brackets */
+[data-look="spec"] .slide--cards .cards { gap: 18px; }
+[data-look="spec"] .slide--cards .card { background: none; border: 1px dashed color-mix(in oklab, var(--fg) 34%, transparent); border-radius: 0; padding: 26px 28px; }
+[data-look="spec"] .slide--cards .card .num { font-family: var(--font-mono); font-weight: 500; letter-spacing: 0; }
+[data-look="spec"] .slide--cards .card .num::before { content: "["; }
+[data-look="spec"] .slide--cards .card .num::after { content: "]"; }
+
+/* compare: a diff. Minus lines on the plain side, plus lines on the argued side */
+[data-look="spec"] .slide--compare .compare { gap: 18px; }
+[data-look="spec"] .slide--compare .col { background: none; border: 1px dashed color-mix(in oklab, var(--fg) 34%, transparent); border-radius: 0; padding: 26px 28px; }
+[data-look="spec"] .slide--compare .col--accent { border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 6%, var(--bg)); }
+[data-look="spec"] .slide--compare .col .h3 { font-family: var(--font-mono); font-weight: 500; font-size: calc(var(--t-h3, 24px) * .85); letter-spacing: 0; }
+[data-look="spec"] .slide--compare .col li { font-family: var(--font-mono); font-size: calc(var(--t-small, 19px) * .92); padding-left: 30px; }
+[data-look="spec"] .slide--compare .col li::before {
+  content: "\2212"; width: auto; height: auto; background: none; top: 0;
+  font: 500 1em/1.5 var(--font-mono); color: var(--muted);
+}
+[data-look="spec"] .slide--compare .col--accent li { color: var(--fg); }
+[data-look="spec"] .slide--compare .col--accent li::before { content: "+"; color: var(--accent); }
+
+/* lists: a prompt arrow in mono, dashed rules */
+[data-look="spec"] .slide--bullets li { border-bottom-style: dashed; }
+[data-look="spec"]:not([data-list]) .slide--bullets:not([data-list]) li::before {
+  content: "\2192"; font: 500 var(--t-item, 25px)/1.4 var(--font-mono); color: var(--accent);
+}
+
+/* stats: figures in mono inside dashed cells */
+[data-look="spec"] .slide--stats .stats { gap: 18px; }
+[data-look="spec"] .slide--stats .stat,
+[data-look="spec"] .slide--stats .stat:first-child { border: 1px dashed color-mix(in oklab, var(--fg) 34%, transparent); padding: 28px; }
+[data-look="spec"] .slide--stats .stat__num { font-family: var(--font-mono); font-weight: 500; letter-spacing: -.06em; }
+[data-look="spec"] .slide--number .stat__num { font-family: var(--font-mono); font-weight: 500; letter-spacing: -.07em; }
+
+/* timeline: a dashed line with square markers */
+[data-look="spec"] .slide--timeline .timeline::before { height: 0; background: none; border-top: 2px dashed color-mix(in oklab, var(--fg) 30%, transparent); }
+[data-look="spec"] .slide--timeline .step::before { border-radius: 0; box-shadow: none; }
+[data-look="spec"] .slide--timeline .step .caption { font-family: var(--font-mono); }
+
+/* bento: dashed cells, the accent cell outlined solid */
+[data-look="spec"] .slide--bento .cell:not(.cell--media) { background: none; border: 1px dashed color-mix(in oklab, var(--fg) 34%, transparent); border-radius: 0; }
+[data-look="spec"] .slide--bento .cell--accent:not(.cell--media) {
+  border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 6%, var(--bg)); color: var(--fg);
+}
+[data-look="spec"] .slide--bento .cell--accent :is(.body, .caption) { color: var(--muted); }
+[data-look="spec"] .slide--bento .cell--accent :is(.stat__num, .glyph) { color: var(--accent); }
+[data-look="spec"] .slide--bento .cell .stat__num { font-family: var(--font-mono); font-weight: 500; }
+
+/* table: mono, dashed */
+[data-look="spec"] .slide--table :is(th, td) { border-bottom-style: dashed; }
+[data-look="spec"] .slide--table thead th { font-family: var(--font-mono); text-transform: none; letter-spacing: 0; }
+[data-look="spec"] .slide--table td { font-family: var(--font-mono); font-size: calc(var(--t-small, 19px) * .9); }
+[data-look="spec"] .slide--code pre { border-radius: 2px; box-shadow: none; }
+[data-look="spec"] .slide--code pre::before { border-radius: 0; }
+[data-look="spec"] .slide--quote blockquote { font-weight: 500; }

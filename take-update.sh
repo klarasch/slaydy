@@ -56,7 +56,7 @@ say() { printf '%s\n' "$*"; }
 CORE=(runtime.js runtime.css runtime.min.js runtime.min.css
       SKILL.md LAYOUTS.md BRANDING.md CUSTOMIZING.md UPDATING.md
       formats/talk.md formats/keynote.md
-      standalone.py serve.py build.sh)
+      standalone.py serve.py preview.py build.sh)
 
 # Refreshed only if the fork still carries them. A fork that deleted the stock
 # themes deleted them on purpose; an update is not the place to resurrect one.

@@ -1,0 +1,85 @@
+/* style: grid — composition. Scoped to <body data-look="grid">; colours from the token pair.
+   Swiss typography: everything hangs from rules. No boxes, no fills, no rounded corners;
+   a heavy ink rule opens each column, and the accent is a single red used for numbers. */
+
+[data-look="grid"] .eyebrow { font-weight: 700; }
+[data-look="grid"] .h3 { font-weight: 700; }
+
+/* cover: the meta line sits under a heavy rule */
+[data-look="grid"] .slide--title .meta { border-top: 4px solid currentColor; padding-top: 22px; }
+[data-look="grid"] .slide--title .meta { color: var(--fg); font-weight: 600; letter-spacing: 0; }
+
+/* the signature: section dividers on the plain ground, the number set huge in red */
+[data-look="grid"] .slide--section:not([data-ground]) {
+  background: var(--slide-bg, var(--bg)); color: var(--fg);
+  justify-content: flex-end; gap: 0;
+}
+[data-look="grid"] .slide--section:not([data-ground]) > * { --accent: var(--g-sec-accent); }
+[data-look="grid"] .slide--section:not([data-ground]) .eyebrow { color: var(--fg); }
+[data-look="grid"] .slide--section .index {
+  font: 700 calc(var(--t-display, 92px) * 2.4)/.8 var(--font-display);
+  letter-spacing: -.06em; opacity: 1; color: var(--accent);
+  margin: 0 0 28px -.04em;
+}
+[data-look="grid"] .slide--section .display {
+  border-top: 4px solid currentColor; padding-top: 22px; width: 100%; max-width: none;
+}
+
+/* cards: three columns opened by a heavy rule, the number in red at headline weight */
+[data-look="grid"] .slide--cards .cards { gap: 40px; }
+[data-look="grid"] .slide--cards .card {
+  background: none; border: 0; border-top: 4px solid var(--fg); border-radius: 0;
+  padding: 22px 0 0; gap: 14px;
+}
+[data-look="grid"] .slide--cards .card .num {
+  font: 700 var(--t-h3, 24px)/1 var(--font-display); letter-spacing: -.02em; color: var(--accent);
+}
+
+/* compare: two ruled columns; the argued side's rule and heading in red */
+[data-look="grid"] .slide--compare .compare { gap: 48px; }
+[data-look="grid"] .slide--compare .col,
+[data-look="grid"] .slide--compare .col--accent {
+  background: none; border: 0; border-top: 4px solid var(--fg); border-radius: 0; padding: 22px 0 0;
+}
+[data-look="grid"] .slide--compare .col--accent { border-top-color: var(--accent); }
+[data-look="grid"] .slide--compare .col--accent .h3 { color: var(--accent); }
+[data-look="grid"] .slide--compare .col li { color: var(--fg); padding-bottom: 12px; border-bottom: 1px solid var(--faint); }
+[data-look="grid"] .slide--compare .col li:last-child { border-bottom: 0; }
+
+/* lists: red numbers at the size of the text, hairlines kept */
+[data-look="grid"]:not([data-list]) .slide--bullets:not([data-list]) li::before {
+  font: 700 var(--t-item, 25px)/1.4 var(--font-display); letter-spacing: -.02em;
+}
+[data-look="grid"] .slide--bullets li { padding-left: 64px; }
+
+/* stats: a heavy rule over each figure instead of dividers between them */
+[data-look="grid"] .slide--stats .stats { gap: 40px; }
+[data-look="grid"] .slide--stats .stat,
+[data-look="grid"] .slide--stats .stat:first-child { border-left: 0; padding: 22px 0 0; border-top: 4px solid var(--fg); }
+
+/* timeline: no dots; each step is a ruled column, the date in red */
+[data-look="grid"] .slide--timeline .timeline { padding-top: 0; gap: 28px; }
+[data-look="grid"] .slide--timeline .timeline::before { display: none; }
+[data-look="grid"] .slide--timeline .step { border-top: 4px solid var(--fg); padding-top: 18px; }
+[data-look="grid"] .slide--timeline .step::before { display: none; }
+[data-look="grid"] .slide--timeline .step .caption { font-weight: 700; }
+
+/* bento: ruled cells, no fills; the accent cell's rule and figure go red */
+[data-look="grid"] .slide--bento .bento { gap: 28px 32px; }
+[data-look="grid"] .slide--bento .cell:not(.cell--media) {
+  background: none; border: 0; border-top: 4px solid var(--fg); border-radius: 0;
+  padding: 18px 0 0; justify-content: flex-start; color: var(--fg);
+}
+[data-look="grid"] .slide--bento .cell--accent:not(.cell--media) { border-top-color: var(--accent); }
+[data-look="grid"] .slide--bento .cell--accent :is(.body, .caption) { color: var(--muted); }
+[data-look="grid"] .slide--bento .cell--accent :is(.stat__num, .h3, .glyph) { color: var(--accent); }
+
+/* table: a heavy rule under the head, ink not red */
+[data-look="grid"] .slide--table thead th { color: var(--fg); border-bottom: 3px solid var(--fg); }
+[data-look="grid"] .slide--table td { color: var(--fg); }
+
+/* code, quote: square and ruled */
+[data-look="grid"] .slide--code pre { border-radius: 0; box-shadow: none; }
+[data-look="grid"] .slide--code pre::before { border-radius: 0; }
+[data-look="grid"] .slide--quote blockquote { font-weight: 700; letter-spacing: -.035em; border-left: 6px solid var(--accent); padding-left: 36px; }
+[data-look="grid"] .slide--quote figcaption { padding-left: 42px; }

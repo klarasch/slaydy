@@ -1,0 +1,85 @@
+/* style: broadsheet — composition. Scoped to <body data-look="broadsheet">; colours from the pair.
+   A newspaper page in a grotesk: heavy headlines, column rules between parallel things, small
+   capital kickers. The signature is the masthead: a thick-and-thin double rule on the cover and
+   every divider. */
+
+[data-look="broadsheet"] .eyebrow { font-weight: 700; }
+[data-look="broadsheet"] .h3 { font-weight: 800; letter-spacing: -.015em; }
+[data-look="broadsheet"] :is(.display, .h1, .h2) :is(strong, .accent) { font-style: italic; font-weight: inherit; }
+
+/* the masthead: thick rule over thin, across the content width */
+[data-look="broadsheet"] :is(.slide--title, .slide--section)::after {
+  content: ""; position: absolute; left: var(--pad); right: var(--pad); top: 56px; height: 10px;
+  border-top: 5px solid currentColor; border-bottom: 1px solid currentColor;
+}
+[data-look="broadsheet"] .slide--title .meta { border-top: 1px solid currentColor; color: var(--fg); font-weight: 600; letter-spacing: .02em; }
+
+/* section dividers on the paper, under the masthead */
+[data-look="broadsheet"] .slide--section:not([data-ground]) { background: var(--slide-bg, var(--bg)); color: var(--fg); }
+[data-look="broadsheet"] .slide--section:not([data-ground]) > * { --accent: var(--g-sec-accent); }
+[data-look="broadsheet"] .slide--section:not([data-ground]) .eyebrow { color: var(--accent); }
+[data-look="broadsheet"] .slide--section .index {
+  font: 700 calc(var(--t-label, 13px) + 4px)/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase;
+  opacity: 1; color: var(--accent);
+}
+[data-look="broadsheet"] .slide--section .index::before { content: "Part "; }
+[data-look="broadsheet"] .slide--section .display { padding-bottom: 26px; border-bottom: 1px solid currentColor; width: 100%; max-width: none; }
+
+/* cards: newspaper columns, a rule between them */
+[data-look="broadsheet"] .slide--cards .cards { gap: 0; }
+[data-look="broadsheet"] .slide--cards .card { background: none; border: 0; border-radius: 0; padding: 4px 36px; gap: 12px; }
+[data-look="broadsheet"] .slide--cards .card:first-child { padding-left: 0; }
+[data-look="broadsheet"] .slide--cards .card:last-child { padding-right: 0; }
+[data-look="broadsheet"] .slide--cards .card + .card { border-left: 1px solid var(--faint); }
+[data-look="broadsheet"] .slide--cards .card .num {
+  font: 800 calc(var(--t-h3, 24px) * 1.6)/1 var(--font-display); letter-spacing: -.03em; color: var(--accent);
+}
+[data-look="broadsheet"] .slide--cards .card .body { color: var(--fg); }
+
+/* compare: two columns of text with a column rule; the argued side's head in the accent */
+[data-look="broadsheet"] .slide--compare .compare { gap: 0; }
+[data-look="broadsheet"] .slide--compare .col,
+[data-look="broadsheet"] .slide--compare .col--accent { background: none; border: 0; border-radius: 0; padding: 0 44px 0 0; }
+[data-look="broadsheet"] .slide--compare .col + .col { border-left: 1px solid var(--faint); padding: 0 0 0 44px; }
+[data-look="broadsheet"] .slide--compare .col .h3 { padding-bottom: 14px; border-bottom: 3px solid currentColor; }
+[data-look="broadsheet"] .slide--compare .col--accent .h3 { color: var(--accent); }
+[data-look="broadsheet"] .slide--compare .col li { color: var(--fg); }
+
+/* lists: heavy numerals without the leading zero */
+[data-look="broadsheet"]:not([data-list]) .slide--bullets:not([data-list]) li::before {
+  content: counter(li); font: 800 var(--t-item, 25px)/1.4 var(--font-display); color: var(--accent);
+}
+
+/* stats: column rules between the figures, heavy weight */
+[data-look="broadsheet"] .slide--stats .stat { border-left-color: var(--faint); }
+[data-look="broadsheet"] .slide--stats .stat__num { font-weight: 800; }
+[data-look="broadsheet"] .slide--stats .body { color: var(--fg); }
+
+/* timeline: a thick-and-thin rule instead of the hairline, no dots */
+[data-look="broadsheet"] .slide--timeline .timeline { padding-top: 26px; }
+[data-look="broadsheet"] .slide--timeline .timeline::before {
+  left: 0; right: 0; top: 0; height: 8px; background: none;
+  border-top: 4px solid var(--fg); border-bottom: 1px solid var(--fg);
+}
+[data-look="broadsheet"] .slide--timeline .step::before { display: none; }
+[data-look="broadsheet"] .slide--timeline .step + .step { border-left: 1px solid var(--faint); padding-left: 24px; }
+[data-look="broadsheet"] .slide--timeline .step .caption { font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+
+/* bento: ruled boxes, no fill; the accent cell inverts to ink */
+[data-look="broadsheet"] .slide--bento .cell:not(.cell--media) { background: none; border: 0; border-top: 3px solid var(--fg); border-radius: 0; padding: 16px 0 0; justify-content: flex-start; }
+[data-look="broadsheet"] .slide--bento .cell--accent:not(.cell--media) {
+  background: var(--ink-ground); color: var(--ink-ground-fg); border-top-color: var(--ink-ground); padding: 18px 22px;
+  --muted: color-mix(in oklab, var(--ink-ground-fg) 72%, transparent); --accent: var(--ink-ground-accent);
+}
+[data-look="broadsheet"] .slide--bento .cell--accent :is(.body, .caption) { color: var(--muted); }
+
+/* table: a heavy rule under the head, the kicker style for labels */
+[data-look="broadsheet"] .slide--table thead th { color: var(--fg); border-bottom: 3px solid var(--fg); font-family: var(--font-body); letter-spacing: .12em; }
+
+/* quote: a hanging quotation mark in the accent */
+[data-look="broadsheet"] .slide--quote blockquote { font-weight: 700; letter-spacing: -.025em; position: relative; }
+[data-look="broadsheet"] .slide--quote blockquote::before {
+  content: "\201C"; position: absolute; left: -.55em; top: -.08em; color: var(--accent); font-weight: 800;
+}
+[data-look="broadsheet"] .slide--code pre { border-radius: 0; box-shadow: none; }
+[data-look="broadsheet"] .slide--code pre::before { border-radius: 0; }

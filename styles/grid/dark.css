@@ -1,0 +1,35 @@
+/* style: grid, dark. Tokens only; the composition is in style.css. */
+:root {
+  --app-bg: #000000;
+  --bg: #111111;
+  --fg: #f5f5f5;
+  --muted: rgba(245, 245, 245, 0.62);
+  --faint: rgba(245, 245, 245, 0.12);
+  --surface: #1c1c1c;
+  --accent: #ff4d57;
+  --accent-2: #7aa2ff;
+  --accent-fg: #111111;
+
+  --wash-opacity: 0;
+  --font-display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-label: var(--font-body);
+  --font-serif: var(--font-display);
+  --code-com: var(--muted);
+  --accent-ground: #c0001c;
+  --accent-ground-fg: #ffffff;
+  --accent-ground-accent: #ffffff;
+  --ink-ground: #f5f5f5;
+  --ink-ground-fg: #111111;
+  --ink-ground-accent: #c8001d;
+  --heading-weight: 700;
+  --heading-tracking: 1.25;
+  --eyebrow-case: uppercase;
+  --eyebrow-tracking: .08em;
+  --eyebrow-color: var(--fg);
+  --chrome-tracking: .02em;
+  --card-radius: 0;
+  --media-radius: 0;
+  --sep: "/";
+}
