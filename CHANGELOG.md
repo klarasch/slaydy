@@ -17,6 +17,27 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-11-28 (optical-preview branch)
+
+### Optical alignment of big type; the Quick Look cover shows for every deck
+**runtime, feature, fix**
+- `.display`, `.h1` and every `.stat__num` (stats, bento, number slides) are pulled left by
+  `--optical-inset` (stock .035em, Geist's average side bearing) and their line box is cut to the cap
+  height at the top (`text-box: trim-start cap alphabetic`, tokens `--optical-trim`; a margin
+  estimate where unsupported, `--optical-top`). First letters now sit within about 1px of the eyebrow
+  above on average (was up to 9px at the 220px hero figure; D, E, P stay ~3px proud, T ~3px shy:
+  one constant can't follow the letter, use `style="--optical-inset:.08"` on a slide). The top of the letters meets the top of the
+  neighbouring image or column. Nothing is measured or stored; centred and right-anchored slides take no inset.
+  Budget fixtures: no new overflow (bento 39 to 27, table 15 to 6 px).
+- Quick Look and thumbnails: the no-JS cover rule used `.slide:first-child`, so a deck with its icon
+  `<svg>` inside `.deck` previewed as a blank page; it is now `:first-of-type`. A cover with its own
+  `--slide-bg` fills the whole thumbnail instead of sitting as a card in the page colour.
+- Looked at a baked PNG poster: not needed, the CSS cover already renders in Quick Look (no JS runs
+  there), so it would cost 50-150 KB a deck and go stale on edit for little gain.
+**Forks:** check. A theme with a serif or other face may set `--optical-inset` (BRANDING.md §1) or
+`--optical-trim: normal`; a fork that restyles `.display` margins should look at the new top trim.
+Nothing to delete.
+
 ## 2026-11-28 (serve branch)
 
 ### `serve.py`: run a deck from localhost, Save writes `deck.html`

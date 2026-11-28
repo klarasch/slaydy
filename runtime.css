@@ -220,9 +220,12 @@ html:fullscreen .deck { box-shadow: none; }
    shared file previews as its cover rather than a blank page. Quick Look
    imposes its own canvas aspect, so paint the whole page in the slide's
    background and drop the card corners/shadow: any crop reads as a
-   full-bleed cover instead of a small card on a tall document. */
+   full-bleed cover instead of a small card on a tall document. The outline
+   carries a cover that has its own surface (a section-coloured one)
+   out to the canvas edges. :first-of-type, not :first-child: a deck that
+   embeds its icon <svg> inside .deck has the svg first, and the cover stayed hidden. */
 body:not(.is-ready) { background: var(--bg); }
-body:not(.is-ready) .deck .slide:first-child { opacity: 1; visibility: visible; border-radius: 0; }
+body:not(.is-ready) .deck .slide:first-of-type { opacity: 1; visibility: visible; border-radius: 0; outline: 200vmax solid var(--slide-bg, var(--bg)); outline-offset: -4px; }
 body:not(.is-ready) .deck {
   left: 50%; top: 50%;
   transform: translate(-50%, -50%) scale(min(100vw / 1280px, 100vh / 720px));
@@ -1379,6 +1382,27 @@ body.is-editing .chart :is(th, td) { padding: 8px 12px; border-bottom: 1px solid
 :is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full)[data-anchor^="bottom"] { justify-content: flex-end; }
 :is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full):is([data-anchor="top"], [data-anchor="center"], [data-anchor="bottom"]) { align-items: center; text-align: center; }
 :is(.slide--title, .slide--section, .slide--statement, .slide--quote, .slide--number, .slide--end, .slide--full)[data-anchor$="right"] { align-items: flex-end; text-align: right; }
+/* --- optical alignment of big type ---
+   A big glyph carries a side bearing in proportion to its size, so left-aligned display type
+   looks indented against the small text above it, and its line box carries empty room above the
+   caps, so its top never meets the image or column next to it. Two tokens (a theme with another
+   face retunes them) and no measuring, nothing the deck stores:
+   --optical-inset  em the first glyph is pulled left; Geist's average, set 0 to switch off.
+                    Per slide: style="--optical-inset: .08" for a wide-bearing capital (D, E, P).
+   --optical-trim   the text-box the line box is cut to: its top meets the cap height, so the letters
+                    start where the column or the image beside them starts. The bottom stays, so the
+                    gaps under big type keep their size. `normal` keeps the full box; `trim-both cap
+                    alphabetic` cuts the baseline too.
+   Centred and right-aligned text takes no inset (below). Where text-box isn't supported
+   (Firefox) a margin estimates the same cut for Geist's metrics: --optical-top. */
+:is(.display, .h1, .slide .stat__num) {
+  translate: calc(var(--optical-inset, .035) * -1em) 0;
+  text-box: var(--optical-trim, trim-start cap alphabetic);
+}
+@supports not (text-box: trim-start cap alphabetic) {
+  .slide :is(.display, .h1, .stat__num) { margin-top: calc(var(--optical-top, .12em) * -1); }
+}
+.slide:is(.slide--end, .slide--placeholder, [data-anchor]):not([data-anchor$="left"]) { --optical-inset: 0; }
 /* the title's meta row and the quote's attribution follow the text, not the left edge */
 .slide[data-anchor]:is([data-anchor="top"], [data-anchor="center"], [data-anchor="bottom"]) :is(.meta, figcaption) { justify-content: center; }
 .slide[data-anchor$="right"] :is(.meta, figcaption) { justify-content: flex-end; }

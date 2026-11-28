@@ -141,6 +141,9 @@ is the worked example; `themes/base-light.css` uses the eyebrow, label and card 
 --heading-size-adjust: 0.5;      /* font-size-adjust. A small-x-height face (most serifs) sets
                                     small next to Inter Tight; ~.5 brings it back to size */
 --heading-em-style:    italic;   /* .accent and <strong> inside a heading */
+--optical-inset:       0.05;     /* em the first glyph of display type is pulled left to cancel its side
+                                    bearing; stock .035 is Geist's. A serif with wide capitals wants more; 0 is off */
+--optical-trim:        normal;   /* stock `trim-start cap alphabetic`: big type's top meets its cap height */
 --quote-style:         italic;   /* the quote layout's blockquote */
 
 /* small text */
