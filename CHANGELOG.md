@@ -29,7 +29,7 @@ the named thing has something to do or to delete), **port** (every fork has to a
 - `--chrome-tracking` sets the footer's letter-spacing; the base themes tighten it to .01em.
 - In the stock look the cover takes `data-ground="ink"` (`SKILL.md` §4).
 - Section dividers lose the stock "Section" eyebrow; the lint flags an eyebrow that only names
-  the slide type.
+  the slide type (a fix in decks with `data-use`, a check in older ones).
 
 **Forks:** check. A dark brand theme can set `--accent-ground` and `--ink-ground` to keep its
 fills saturated; a theme that set nothing renders as before.
