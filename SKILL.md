@@ -694,6 +694,7 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
 - Never type a separator character to join two phrases — no `·`, `•`, `|`, `—` or `/` in a
   `.meta` line, eyebrow, chip or caption. The middle dot in particular is the loudest tell
   that a deck was machine-written. `.meta` holds bare `<span>`s; the runtime draws the
-  divider (`data-sep`, see `LAYOUTS.md`).
+  divider (`data-sep`, see `LAYOUTS.md`). A `·` or `•` anywhere on a slide (a headline, a
+  figure label, a `data-title`) is a lint `fix`; only code and speaker notes may hold one.
 - For emphasis, use `<strong>` — not an ad-hoc `<span style>` or a stray `<b>`. It renders
   accent-coloured in titles and semibold in body text automatically (see `LAYOUTS.md`).

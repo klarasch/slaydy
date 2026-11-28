@@ -372,6 +372,18 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
 
     for i, (s, k) in enumerate(zip(slides, kinds), 1):
         at = f"slide {i} ({k})"
+        # a typed middle dot or bullet anywhere a slide shows text — headlines, body, figure
+        # labels inside a drawn SVG, the overview title — reads as machine-written (SKILL.md §10).
+        # Code is exempt (a · can be real syntax), so are speaker notes and the user's stickers.
+        dot = re.compile(r"[·•∙‧]")
+        hidden = lambda n: (n.tag in ("pre", "code", "style", "script") or "sticker" in n.cls
+                            or (n.tag == "aside" and "notes" in n.cls))
+        shown = s.text(hidden) + " " + " ".join(n.attrs.get(a) or "" for n in [s, *s.walk(hidden)]
+                                                for a in ("data-title", "aria-label", "alt"))
+        for m in list(dot.finditer(shown))[:1]:
+            near = " ".join(shown[max(0, m.start() - 24):m.end() + 24].split())
+            fix(f'{at}: a typed "{m.group()}" in "…{near}…" — never join phrases with a dot; '
+                f"write two phrases, use bare <span>s in .meta, or let space do it (SKILL.md §10)")
         if fmt == "keynote" and words(s) > 12:
             check(f"{at}: {words(s)} words on screen — a keynote slide holds 12 at most; "
                   f"move the rest to the notes")

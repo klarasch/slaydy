@@ -19,6 +19,16 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### The lint catches a typed middle dot anywhere on a slide
+**fix**
+- `standalone.py` used to look for typed separators only in `.meta`, eyebrows, chips and
+  captions. A `·`, `•`, `∙` or `‧` now fails the lint anywhere a slide shows text: headlines,
+  body, labels inside a drawn SVG, `data-title`, `aria-label` and `alt`. Code (`pre`, `code`),
+  speaker notes and the user's stickers are exempt.
+
+**Forks:** check. A fork's own layouts or brand rules that put a typed dot on slides will now
+fail the lint; render the divider with `data-sep` instead.
+
 ### Decks are planned as an outline and composed, not listed
 **docs, feature**
 - The brief round (`SKILL.md` §2) now proposes the structure first: an outline of 3–6 sections,
