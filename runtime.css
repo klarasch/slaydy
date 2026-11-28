@@ -776,8 +776,22 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
   --muted: color-mix(in oklab, var(--g-bg) 66%, transparent);
   --faint: color-mix(in oklab, var(--g-bg) 16%, transparent);
   --surface: color-mix(in oklab, var(--g-bg) 9%, var(--g-fg));
+  --eyebrow-color: var(--muted);   /* a theme's eyebrow colour was resolved against the old ground */
+  /* the accent was chosen for the old ground; pull it toward the new ink so it keeps contrast */
+  --accent: color-mix(in oklab, var(--g-accent) 62%, var(--g-bg));
 }
 .slide[data-ground] .slide__wash { display: none; }
+
+/* --- figure: a headline and one wide picture or diagram that takes the rest of the slide ---
+   For the custom diagrams of SKILL.md §7 and anything else that is one figure: an architecture,
+   a process, an annotated chart image. The figure is a data-custom figure or a .media slot. */
+.slide--figure { gap: 30px; }
+.slide--figure > figure { flex: 1; min-height: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.slide--figure > figure > :is(svg, img, .media) { flex: 1; min-height: 0; width: 100%; }
+.slide--figure > figure > svg { height: auto; max-height: 100%; }
+.slide--figure > figure > figcaption {
+  font: 500 var(--t-label, 13px)/1.4 var(--font-label, var(--font-mono)); color: var(--muted);
+}
 
 /* --- statement / big idea --- */
 .slide--statement { justify-content: center; align-items: flex-start; gap: 28px; }

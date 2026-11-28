@@ -19,6 +19,17 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### A layout for one figure; ink slides keep their accent and eyebrows readable
+**runtime, docs, feature, fix**
+- New layout `slide--figure`: a headline and one figure that takes the rest of the slide, the
+  home for the custom diagrams `SKILL.md` §7 now allows.
+- On `data-ground="ink"`, the accent is pulled toward the new ink so it keeps contrast, and the
+  eyebrow colour is re-resolved (a theme's eyebrow colour was computed against the old ground).
+- `SKILL.md`: never dense on a slide the room acts on (exercise, instructions); a reference slide
+  may keep a plain label instead of a statement headline.
+
+**Forks:** nothing.
+
 ### Looks are a brief question; calmer layouts; diagrams allowed in decks
 **runtime, docs, feature**
 - On a stock install the look is a brief question: stock, "show me options" (Claude writes three

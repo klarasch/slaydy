@@ -180,7 +180,9 @@ No decorative wash in the base themes.
 
 **Titles are optional, in every format.** Drop the heading and eyebrow when the content speaks for
 itself: a diagram, code, a picture, a list the speaker introduces aloud. When a slide does have
-one, make it a statement ("We stopped designing in Figma"), not a label ("Our process"). Always
+one, make it a statement ("We stopped designing in Figma"), not a label ("Our process"), when the
+slide argues something; a reference slide (a reading list, the steps of a method) may keep a
+plain label. Always
 keep `data-title`: it names the slide in the overview and is never shown on it.
 
 **Density budgets — hard, and set by use.** Over these, the slide overflows: the type scale of
@@ -220,6 +222,8 @@ The lint counts every slide against them.
   picture, and splitting them destroys the picture. If it is over budget, give that one slide
   `data-density="dense"`: it takes the read scale and the read budgets. In a `presented` deck,
   about one slide in eight at most; more than that, and the deck is really `both` or `read`.
+  Never dense on a slide the room has to act on (an exercise, instructions, a question): those
+  stay large, and split instead.
 - **Split it when it is a sequence of points** the speaker walks through one after another.
   Five arguments are five slides, or two slides of a few each, not one slide of five.
 - **Build it when both are true.** In a `both` deck, a dense slide that is presented gets
@@ -453,7 +457,8 @@ Do not screenshot every slide by default. One overview screenshot, if the user w
 
 The layouts cover most slides. Some content is a picture by nature: an architecture, a process
 with branches, a funnel, a 2×2, an org chart, a value chain, a comparison with more than two
-sides. **Draw that as a custom figure, in any format, without being asked**, when no layout
+sides. **Draw that as a custom figure, in any format, without being asked** (on
+`slide--figure`, `LAYOUTS.md`), when no layout
 says it and a list would lose the structure. That is most of what makes a business deck clear.
 Keep it to one idea, draw it from the user's facts, colours from tokens, labels at the deck's
 label size or larger, and every word the user may want to change outside the figure.

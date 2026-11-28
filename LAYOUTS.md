@@ -276,6 +276,18 @@ numbers; a cell like `$4.2M` or `12 days` is shown as written. A `<figcaption>` 
 `.chart__note` is optional: the takeaway, beside the chart. Use real numbers only; never
 invent data to fill a chart.
 
+### `slide--figure` — a headline and one wide figure
+The home for a custom diagram (`SKILL.md` §7) or any one picture that needs the whole width: a
+headline stack, then a `<figure>` that takes the rest of the slide, with an optional
+`<figcaption>` for the source or the takeaway.
+```html
+<section class="slide slide--figure" data-title="Checkout architecture">
+  <h2 class="h1">Every payment goes through one queue</h2>
+  <figure data-custom="arch" aria-label="…"><svg viewBox="0 0 1112 420">…</svg><figcaption>Source: …</figcaption></figure>
+</section>
+```
+Budget: the headline (`.h1`), and labels inside the figure at the deck's label size or larger.
+
 ### `slide--timeline` — 3–5 horizontal steps on a hairline
 ```html
 <div class="stack stack--sm"><p class="eyebrow">…</p><h2 class="h1">…</h2></div>
