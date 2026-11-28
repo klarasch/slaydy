@@ -69,37 +69,98 @@ Format is how you write it; use is how much fits on a slide.
 - `read` — read on a screen without a speaker: a pre-read, a board pack, a leave-behind,
   something sent instead of a meeting. Smaller type that still never drops under 16px, more on
   each slide, action titles, the detail on the slide rather than in the notes.
-- `both` — presented once, then forwarded and read later. Most business decks are this.
-  Default for `deck`, and for a `talk` that is a lecture or workshop people will come back to.
+- `both` — presented once, then sent round as "what got presented". Most business decks are
+  this. Default for `deck`, and for a `talk` that is a lecture or workshop people will come
+  back to. It means two things at once: **the main points read from the back of the room, and
+  someone who wasn't there can follow the slides alone.** So every content slide has a headline
+  that states its point, and a short supporting line or a labelled visual carries the rest, never
+  a paragraph. There is no separate reading view and no prose version: the slides are the
+  document (§3, "A `both` deck").
 
-Ask about use only when the request leaves it genuinely open and the answer changes the deck
-("a deck for the board" could be a pre-read or a talk).
+Use is one of the brief's decisions (below). Its default is `both` for a deck; ask when the
+request leaves it open and the answer changes the deck ("a deck for the board" could be a
+pre-read or a talk).
 
-**Slide count from minutes.** Keynote and pitch: ~1 slide/minute. Dense internal material:
-1.5–2 slides/minute. Cap at 40 for an hour or less; a longer session (a lecture, a workshop) may run to two slides for every three minutes. State the number you landed on. A format file may
+**Slide count from minutes.** Keynote and pitch: ~1 slide/minute. Dense internal material walked
+through slide by slide: 1.5–2 slides/minute. A review or a decision meeting where the room
+talks: one slide per one and a half to two minutes (25 minutes, about 15 slides). Cap at 40 for an hour or less; a longer session (a lecture, a workshop) may run to two slides for every three minutes. State the number you landed on. A format file may
 set its own pace.
 
 **Tiers.**
 
-- `template` — internal, colleagues, throwaway. No motion beyond the default `rise`. No speaker
+Each tier composes as well as moves (§3, "Compose, don't list"); none of them is a stack of
+bullet slides.
+
+- `template` — internal, colleagues, throwaway. Stock layouts only, but chosen for what each
+  slide's content is and varied: a process as a `timeline`, two options as `compare`, the
+  numbers as a `chart`, one figure as `number`. No motion beyond the default `rise`. No speaker
   notes unless asked.
-- `polished` — external or leadership. Progressive reveal on lists and card grids, `wipe` on
-  section dividers, count-up stats, speaker notes throughout.
-- `bespoke` — a keynote someone rehearses. Per-slide transitions chosen for content, kenburns on
-  full-bleeds, staged builds, notes required, plus the verify step in §6.
+- `polished` — external or leadership. Adds drawn content diagrams on `slide--figure`, charts
+  keyed to their headline, `data-scale`/`data-anchor` variety on the hero slides, and grounds
+  in a pattern. Progressive reveal on lists and card grids, `wipe` on section dividers,
+  count-up stats, speaker notes throughout, and the critique pass in §6.
+- `bespoke` — a keynote someone rehearses, or a pitch that has to land. Adds free composition:
+  scenes built for this deck (`formats/keynote.md` §4), `data-morph`, `data-continue`, staged
+  builds. Per-slide transitions chosen for content, kenburns on full-bleeds, notes required,
+  plus the verify and critique steps in §6.
 
-**Rules for gathering it.**
+**The brief round.** One round, before any markup, whenever two or more fields were inferred
+rather than stated. It has three parts, in this order.
 
-1. Infer what the request already implies, and **state your assumptions in one line**.
-   "Assuming: sales pitch, 20 min ≈ 18 slides, direct tone, polished tier."
-2. **Send one brief message before generating** whenever two or more fields were inferred
-   rather than stated: your assumptions plus a question for each genuinely open field, each
-   with a default so the user can reply "go". Skip this only when the request pins down
-   essentially the whole brief, or the user says to just go.
-3. Never ask about colour or brand details. Branding comes from the installed themes (§4) —
-   but when §4 says the theme choice itself is open, that question rides along in the same
-   message; never pick a theme silently.
-4. Never ask a second round. After the reply (or "go"), make defensible calls and generate.
+1. **Assumptions, in one line.** "Assuming: sales pitch, 20 min, about 18 slides, direct tone."
+2. **The outline: propose the structure before asking anything.** 3–6 sections, one line per
+   slide: the point the slide makes, in the words its headline would use, and its treatment —
+   a layout (`chart`, `compare`, `number`…), a figure (a diagram on `slide--figure`), or a
+   scene (a composed slide: a ground, a scale and anchor, an image, a morph). End with the slide
+   count. Pick treatments by §3, "Compose, don't list": an outline that is mostly "bullets" is
+   the template look before a slide exists, and this is the cheapest place to fix it.
+
+   ```
+   Q3 business review, 14 slides
+
+   Opening
+     Cover: Q3 business review — title on ink
+     ARR up 9% to $48.2M, churn down to 4.1% — number, xl, accent ground
+   What moved
+     Churn fell 4 points the quarter pricing shipped — chart, Q3 keyed
+     Enterprise is now over half of ARR — chart, bar
+     Three launches, one of them behind schedule — figure, launch track
+   …
+   ```
+
+   Write it as plain lines, never a table, and never join parts with `·`.
+3. **Up to four decisions, each with a default,** so "go" accepts them all. Only these, and
+   only the ones still open:
+   - **use** — `presented`, `both` or `read` (default `both` for a deck)
+   - **look** — as §4 sets it out; its options are §4's
+   - **tier** — `template`, `polished` or `bespoke`, with what each adds to *this* deck
+     ("polished: the launch track as a drawn figure, charts keyed to the headline")
+   - **at most one content question** that is genuinely open and changes the deck: which
+     story leads, whether the pricing slide goes in. Never one you could answer yourself, and
+     never one made up to fill the round.
+
+   When nothing else is open, the one question is the outline itself: "Go with this
+   structure?", default "Go (Recommended)" carrying the outline as its preview.
+
+**Ask through the host's question tool when it has one.** In Claude Code that is
+`AskUserQuestion`; claude.ai, Cowork and other hosts may have their own structured question
+tool. One question per decision, two to four options each, the default first and labelled
+"(Recommended)". The tool shows only the questions, so write the assumptions line and the
+outline as your message text first, then call the tool in the same turn; where an option
+can carry a preview (`AskUserQuestion` can), put the outline in the preview of the first
+question's default option as well, because the dialog may cover the text above it. Fall back
+to prose only when no such tool exists: the outline, then the decisions as a short numbered
+list with "(default: …)" on each, and "Reply go to accept all."
+
+**Skip the round** when the user says to just go, or the request pins down essentially the
+whole brief. Then make the calls yourself, and the outline goes in the hand-off instead (§3).
+
+- Never ask about colour or brand details. Branding comes from the installed themes (§4) —
+  but when §4 says the theme choice itself is open, that is the look decision; never pick a
+  theme silently.
+- Never ask a second round. After the reply (or "go"), make defensible calls and generate.
+  Answers that change the outline (another lead story, a dropped section) are applied, not
+  re-proposed.
 
 Store the settled brief in `<head>`:
 
@@ -162,15 +223,55 @@ own files.
 - Add `slide--agenda` only if there are more than 8 content slides.
 - A `slide--section` divider opens each group of 4–7 content slides, never fewer: a 15-slide
   deck has two, a deck of 10 or under has none.
-- Vary layouts. Never two `bullets` in a row — reach for `bento`, `compare` or `timeline`
-  instead of a second list. Reach for `table` when the content is genuinely a matrix — an
-  option × criterion grid — not to escape a long list. Reach for `chart` when the point is a
-  trend, a ranking or a gap between numbers: write the numbers as a table and the runtime draws
-  it. Never draw a chart by hand in SVG when `chart` covers it. At most one `stats`, one `number` and
-  one `quote` per 10 slides. (This list is the `deck` format's; `talk` and `keynote` pace
-  themselves.)
+- Give each content slide the treatment its content calls for (below), and never two `bullets`
+  in a row. At most one `stats`, one `number` and one `quote` per 10 slides. (This list is
+  the `deck` format's; `talk` and `keynote` pace themselves.)
 - Close with `slide--end`.
 - One idea per slide. If a slide needs two headlines, it is two slides.
+
+**Compose, don't list.** A deck looks like a template when every slide is a headline over a
+block of text. Before any markup, go through the outline and decide, slide by slide, what the
+content *is*, then give it the treatment that shows that:
+
+| the content is | template | polished adds | bespoke adds |
+|---|---|---|---|
+| a process, a flow, a cycle, a funnel | `timeline` | a figure: boxes and arrows, the loop drawn as a loop | the steps built one beat at a time |
+| two options, before and after | `compare`, the argued side `col--accent` | screenshots in the panels, `data-frame` | the old state morphing into the new |
+| more than two options, or a position on a range | `table` with `data-key` | a figure: a scale with the options placed on it, a 2×2 | |
+| a trend, a ranking, a gap between numbers | `chart` keyed to the headline, with a `.chart__note` | | |
+| one number that matters | `number` | `data-scale="xl"`, an accent or ink ground | the number as a scene, `data-morph` into the next slide |
+| a handful of figures | `stats` | `bento` with one `cell--accent` | |
+| a quote, a customer's words | `quote` | on a ground, `data-anchor` off centre | |
+| a sequence in time, a roadmap | `timeline` | a figure: now / next / later lanes, time laid out in space | |
+| a claim to land | `statement` | `data-scale`, `data-anchor` | `data-continue` across slides |
+| three to five parallel things | `cards`, `bento` with icons | | |
+| a product, a screen | `callout`, `split` | `data-frame`, `callout-full` | |
+| a decision you need, an ask | `statement` naming the ask, or numbered `cards` for two or three | the deck's one accent moment | |
+| an exercise, an instruction to the room | `number` with the time as the figure, or `statement` with the task; never dense | a ground shared by every exercise, so the room learns the pattern | |
+| points the speaker walks through | `bullets`, the exception | | |
+
+A table's empty cell means the tier to its left still holds. (Never draw a chart by hand in
+SVG: `chart` draws it from the numbers.)
+
+Rough targets, checked on the outline and again in the critique (§6):
+
+- **Bullets are the exception:** at most one content slide in six is `bullets`, and a list
+  that is really a sequence, a comparison or a set of parallel things becomes that layout.
+- **No two neighbouring slides share a composition.** The same layout on the same ground at the
+  same scale and anchor is the same composition; change one of them, or the layout. A
+  `data-continue` chain is one composition on purpose and counts once.
+- **No layout carries more than a quarter of the content slides, or three, whichever is more**
+  (in a `talk` or `keynote`, `statement` may). Five timelines in sixteen slides is a template
+  with one layout.
+- **Every section has at least one slide that is a picture** (a chart, a figure, a `number`,
+  a `quote`, a timeline, an image) rather than words under a headline.
+- **Grounds and scale go in a pattern or on one moment:** the cover on ink, the number that
+  matters on the accent, the close on ink. About a quarter of the slides on a ground at most,
+  dividers included; past that, the ground stops meaning anything.
+
+Not every slide has to be visual; a well-made `split` or `statement` is fine. The target is a
+deck where the slides that carry a relationship (a process, a comparison, a trend, a place in
+time) show it, and the rest are varied.
 
 **Decoration is off unless it carries something.** An eyebrow earns its place when it tells
 the reader where they are (a section number in a long `read` deck, the customer's name on a
@@ -182,7 +283,8 @@ No decorative wash in the base themes.
 itself: a diagram, code, a picture, a list the speaker introduces aloud. When a slide does have
 one, make it a statement ("We stopped designing in Figma"), not a label ("Our process"), when the
 slide argues something; a reference slide (a reading list, the steps of a method) may keep a
-plain label. Always
+plain label. In a `both` or `read` deck, every content slide that argues something keeps its
+headline: it is what the reader who wasn't there follows. Always
 keep `data-title`: it names the slide in the overview and is never shown on it.
 
 **Density budgets — hard, and set by use.** Over these, the slide overflows: the type scale of
@@ -229,9 +331,14 @@ The lint counts every slide against them.
 - **Build it when both are true.** In a `both` deck, a dense slide that is presented gets
   `data-reveal`: it builds step by step in the room, and the PDF, the overview and the
   forwarded file show it complete.
-- **A `both` deck carries its takeaway on the slide.** The forwarded copy has no speaker, so
-  the "so what" goes in the headline or a `.lead`, never only in the notes; the notes hold what
-  you would add out loud.
+- **A `both` deck reads from the back of the room and on its own.** The forwarded copy has no
+  speaker, and nobody wants a prose PDF of it. So: a headline on every content slide that
+  states the point ("Churn fell 4 points after the pricing change"), readable in one glance;
+  under it, a short supporting line (a `.lead`, a `.chart__note`, a `.caption` with the
+  source) or a visual whose labels say what it shows. Never a paragraph, never the "so what"
+  only in the notes. Test each slide twice: could the back row get the point in five seconds,
+  and could a colleague who missed the meeting follow the deck from the headlines alone? The
+  notes hold what you would add out loud.
 - **A `read` deck carries its argument on the slide.** Action titles that state the finding
   ("Churn fell 4 points after the pricing change", not "Churn"), a takeaway on every chart and
   table, sources in a `.caption`, an appendix after `slide--end` for the reference material:
@@ -249,6 +356,7 @@ The lint counts every slide against them.
 | `data-reveal` on `.cards` / `.stats` / `.bento` / `.compare` / `.timeline` / `tbody` | — | yes | yes |
 | `data-animate="count"` on `.stat__num` | — | yes | yes |
 | `data-kenburns` on full-bleed `figure.media` | — | — | yes |
+| `data-morph`, `data-continue`, `data-after`, scene beats | — | — | where a slide earns it (§7) |
 | `<aside class="notes">` | only if asked | every content slide | every slide, required |
 
 Content-tailored (bespoke): stats and big numbers → `zoom`, section dividers → `wipe`,
@@ -302,6 +410,11 @@ Source: ./q3-platform-review/deck.html — I edit this for revisions; you don't 
 It opens in any browser and stays editable — press E (or click Edit) to change any text, ? shows
 every shortcut, P makes a PDF. Edits live in that tab until you press D ("Download copy").
 ```
+
+**When you skipped the brief round** (§2), the outline goes under those four lines, as it
+would have been proposed: sections, one line per slide with its point and treatment. It is
+the user's one view of the structure you chose, and the quickest thing for them to correct.
+Nothing else goes under it.
 
 When no folder outlives the session (chat), skip the Source line — the workspace is in `/tmp`
 and the standalone is the file revisions start from. Don't mention `/tmp`, `deck.html`, the
@@ -408,6 +521,11 @@ markup into `deck.html`, then revise as usual.
    its `fix` lines on slides you wrote or rewrote; slides the user wrote are theirs, leave them.
    Delete any old export left under a previous title.
 
+"Less templaty", "more visual", "too many bullets" is a request about every slide it names, or
+the whole deck when it names none: re-treat those slides by §3, "Compose, don't list", at the
+deck's tier (or the tier the user now asks for, updating the brief), keep their words where the
+new treatment holds them, and run the critique pass (§6).
+
 If the user asks for something that needs a new asset (a new theme, a new layout), say so rather
 than writing per-deck CSS.
 
@@ -427,48 +545,101 @@ deck's title.
 
 ---
 
-## 6. Verify (opt-in)
+## 6. Verify and critique
 
-Run only for `bespoke` tier, or when the user asks for a check. Skip it otherwise — speed matters
-more than certainty at the lower tiers.
+| tier | what runs after the lint is clean |
+|---|---|
+| `template` | nothing more; speed matters more than certainty here |
+| `polished` | the critique pass below |
+| `bespoke` | the critique pass, plus stepping through every scene's beats (`formats/keynote.md` §6) |
+
+Run it at any tier when the user asks for a check.
+
+**Render a contact sheet and the audit.** One headless Chrome run screenshots the runtime's own
+overview grid (every slide complete, reveals shown, no toolbar); a second reads
+`slaydy.audit()`. Both load a throwaway `_sheet.html` beside the deck:
 
 ```bash
-cd <deck folder> && python3 -m http.server 8765 >/dev/null 2>&1 &
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-  --headless --disable-gpu --virtual-time-budget=5000 \
-  --dump-dom http://localhost:8765/deck.html > /tmp/dom.html
-grep -o '<section[^>]*data-overflow[^>]*>' /tmp/dom.html
+cd <deck folder>
+PORT=$((8700 + RANDOM % 200)); OUT=/tmp/<deck slug>-sheet.png   # a port and file of this run's own
+python3 -m http.server $PORT >/dev/null 2>&1 & SRV=$!; sleep 1
+N=$(grep -c '<section class="slide' deck.html); H=$(( 160 + (N + 3) / 4 * 250 ))
+cat > _sheet.html <<'EOF'
+<!doctype html><body style="margin:0"><iframe id="f" src="deck.html" style="border:0;width:1600px;height:100vh"></iframe><pre id="audit"></pre>
+<script>f.onload = () => setTimeout(() => {
+  audit.textContent = JSON.stringify(f.contentWindow.slaydy.audit({ log: false }));
+  f.contentDocument.getElementById("btn-ov").click();
+}, 800)</script>
+EOF
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"   # Linux: google-chrome or chromium
+"$CHROME" --headless --hide-scrollbars --window-size=1600,$H --virtual-time-budget=6000 \
+  --screenshot=$OUT http://localhost:$PORT/_sheet.html 2>/dev/null
+"$CHROME" --headless --virtual-time-budget=6000 --dump-dom http://localhost:$PORT/_sheet.html 2>/dev/null \
+  | grep -o '<pre id="audit">.*</pre>'
+rm _sheet.html; kill $SRV
 ```
 
-(`file:///abs/path/deck.html` works too and skips the server; use it if `python3` is unavailable.)
+Look at the screenshot (four slides to a row, numbered), and read the audit: one row per slide
+with the smallest text, words on screen, `overflow`, and the lowest text contrast. Any
+`overflow` is fixed by **cutting words, splitting the slide, or (for a slide whose parts belong
+together) `data-density="dense"`**, never by editing `runtime.css`; any `tooSmall` is custom
+content under the 16px floor; any contrast under 4.5 needs a look, except the dimmed earlier
+words of a `data-continue` slide, which are dim on purpose. Delete `_sheet.html` before
+building the share file.
 
-In a deck with `data-use`, an overflowing slide is flagged as it is; an older deck without it is
-first auto-shrunk by up to 20%. Either way, fix anything carrying `data-overflow` by **cutting
-words, splitting the slide, or (for a slide whose parts belong together) `data-density="dense"`**.
-Never by editing `runtime.css`. Kill the server when done.
+**Critique each slide against six questions,** with the outline beside you:
 
-For a fuller check, load the deck in a browser and run `slaydy.audit()` in the console: one row
-per slide with the smallest text size, words on screen, overflow and the lowest text contrast.
-Any `tooSmall` row is custom content under the 16px floor; any contrast under 4.5 needs a look.
+1. **One focal point.** Where does the eye land first? If two things compete, or nothing does,
+   the slide has no point yet.
+2. **A clear hierarchy.** Headline, then support, then detail, in visibly different sizes.
+   A slide of equal-weight text is a list, whatever its layout. In a `both` deck, supporting
+   text over two lines is a paragraph: cut it or move it to the notes.
+3. **Neighbours differ.** No two slides side by side in the sheet share a composition (§3,
+   "Compose, don't list"). A run of white slides with a headline at top left is the template
+   look, even when the layouts differ.
+4. **The headline says the point.** A label ("Revenue") fails in a `both` or `read` deck; a
+   statement ("Enterprise is now over half of ARR") passes. In a `presented` deck the slide as
+   a whole must say it.
+5. **Readable as a thumbnail.** In the sheet, the point is legible and the shape of the slide
+   (a rising line, a scale, two columns) reads. If you have to zoom in to know what a slide
+   says, it says too much or says it too small.
+6. **It matches its outline line,** point and treatment. A slide that drifted back to a list
+   is the commonest failure.
 
-Do not screenshot every slide by default. One overview screenshot, if the user wants to see it.
+Then revise the slides that failed, in `deck.html`, and render again. **Two revision rounds at
+most;** after the second, stop and hand off. Say nothing about the critique in the hand-off
+unless something the user would notice is still open.
 
 ---
 
-## 7. Custom content — diagrams when the content is one, the rest when asked
+## 7. Figures and scenes — drawn when the content is one, the rest when asked
 
-The layouts cover most slides. Some content is a picture by nature: an architecture, a process
-with branches, a funnel, a 2×2, an org chart, a value chain, a comparison with more than two
-sides. **Draw that as a custom figure, in any format, without being asked** (on
-`slide--figure`, `LAYOUTS.md`), when no layout
-says it and a list would lose the structure. That is most of what makes a business deck clear.
-Keep it to one idea, draw it from the user's facts, colours from tokens, labels at the deck's
-label size or larger, and every word the user may want to change outside the figure.
+The layouts cover most slides. Some content is a picture by nature, and a list loses it: an
+architecture, a process with branches, a funnel, a cycle, a 2×2, an org chart, a value chain,
+options placed on a scale, a roadmap laid out in lanes. **Draw that as a figure on
+`slide--figure`, in any format and from `polished` up, without being asked** (`LAYOUTS.md`,
+"Figure patterns"). At `template`, use the nearest layout instead (§3, "Compose, don't list").
+That is most of what makes a business deck clear.
+
+- One idea per figure, drawn from the user's facts. Colours from tokens, labels at the deck's
+  `.caption` size or larger, never under 16px.
+- The headline and any sentence the user may want to change stay outside the figure, as text
+  primitives; labels inside it are short nouns and numbers.
+- Reuse one figure as it evolves (the same funnel with one stage highlighted on each of three
+  slides) rather than drawing a new one each time.
+
+**Scenes, at `bespoke`.** Choosing the `bespoke` tier is the request for composed slides: a
+number as a scene, a statement against an image, a figure that builds beat by beat, an element
+that morphs into the next slide. Build them as `formats/keynote.md` §4 describes, on the terms
+it sets, and only where the slide is one the audience must remember: a third of the deck at
+most in a `deck`, fewer when it is `both`, since the forwarded copy has to read without the
+motion.
 
 Everything else custom (a widget, an off-brand card, a restyled layout, decoration) still waits
 for the user to ask. Wanting the slide to look better is not a request, and neither is a layout
-that almost fits: use the layout. Choosing the `talk` or `keynote` format is that request, on
-the terms its file sets.
+that almost fits: use the layout, then vary it with `data-scale`, `data-anchor` and
+`data-ground`. Choosing the `talk` or `keynote` format is that request, on the terms its file
+sets.
 
 When it is asked for, read `LAYOUTS.md`, "Custom content", first and follow its contract:
 `data-style` to restyle an element, `data-custom` to hand a subtree over, every rule scoped
@@ -499,8 +670,8 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
 - Never write CSS or JavaScript for a deck on your own initiative. No `<style>`, no `<script>`,
   no `style=`. The exceptions, all narrow: `left`/`top` percentages on a callout `.pin` (see
   `LAYOUTS.md`), custom content the user explicitly asked for, under the contract in §7, and
-  the scenes a `talk` or `keynote` format file allows, diagrams that are the content (§7), and
-  the look themes of §4.
+  the scenes a `talk` or `keynote` format file or the `bespoke` tier allows, figures that are
+  the content (§7), and the look themes of §4.
 - Never write a rule that targets a runtime class, even when the user asks for the look. Put a
   `data-style` or `data-custom` hook on the element and scope the rule to that (§7):
   `[data-style="orbit"] .display` is fine, a bare `.display` is not. A deck that
@@ -509,7 +680,9 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
 - Never inline images as base64. Relative paths or empty slots.
 - Never exceed the density budgets. Cut words instead.
 - Never regenerate a deck that carries `data-note` or hand edits. Edit in place.
-- Never ask more than one round of questions.
+- Never ask more than one round of questions, and ask it through the host's question tool when
+  there is one (§2).
+- Never make a deck that is mostly bullet slides, at any tier (§3, "Compose, don't list").
 - Never invent a layout class, a theme name, or an image path.
 - Never invent a fact: no number, result, customer claim or quote the user did not give. Where
   their facts stop, keep the copy general. Arithmetic on the user's own numbers is not invention:

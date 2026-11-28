@@ -15,8 +15,9 @@ carries `data-use="presented"`.
 Scenes are the expensive part of slaydy. Do not build one until the idea behind it is approved.
 
 1. **Story.** The talk in words: the opening tension, the turn, the ending, and one line per
-   beat. Name the **motif**, one visual idea that recurs and changes as the story moves. Stop
-   and get a reply.
+   beat with its scene. Name the **motif**, one visual idea that recurs and changes as the story
+   moves. This is the outline of the brief round (`SKILL.md` §2), and its decisions go through
+   the host's question tool with it. Stop and get a reply.
 2. **Hero scene.** Build the single most important scene for real, with motion. Stop and get a
    reply. This is where the look gets decided, while changing it is still cheap.
 3. **The rest.** Build the remaining scenes from what the hero established.
@@ -56,7 +57,9 @@ A scene is a blank slide with art you own and text the user can still edit:
 ```
 
 - **Text stays outside `data-custom`,** as a text primitive, so edit mode reaches it. Position
-  it with a rule scoped to the scene's `data-style`.
+  it with a rule scoped to the scene's `data-style`: a blank slide stacks its children in a
+  column from the top, so place scene text and art with `position: absolute`, and the beats
+  too (below), or they take up room.
 - **Art goes inside `data-custom`.** Colours come from tokens.
 - **Beats drive the motion, with no JavaScript.** Each `<i class="beat" data-reveal>` is one
   keypress. **Style the finished scene as the default**, then hide each part only while its beat

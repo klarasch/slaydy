@@ -17,8 +17,9 @@ Before any markup, work out what the speaker wants the room to think or do after
 that decide the shape. Write the talk as one line per slide, in the words the speaker might say,
 and read it as a story. If the lines don't pull you forward, fix them before building anything.
 
-Show that outline in the brief message when the talk is still open. It costs a few lines, and it
-is the cheapest place to get the talk wrong.
+That is the outline of the brief round (`SKILL.md` §2): show it before the questions when the
+talk is still open, with each line's treatment. It costs a few lines, and it is the cheapest
+place to get the talk wrong.
 
 ## 2. Slides follow the speaker
 
