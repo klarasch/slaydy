@@ -27,8 +27,7 @@ the side being argued is filled with the accent. Warm without being childish.
 ## Rules
 
 Allowed:
-- `data-ground="accent"` on the cover or the close (one of the two), and once more for a hero
-  number.
+- `data-ground="accent"` on either the cover or the close, never both, and on one hero number.
 - `data-scale` `l` on statements; `data-anchor` centred or left.
 
 Never:

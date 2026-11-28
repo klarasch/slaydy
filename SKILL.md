@@ -594,6 +594,8 @@ A deck in style `<s>`:
   and set `data-themes` only as the brand allows.
 - gets its **signature** from the style itself. It is drawn by `style.css` from ordinary
   markup (a `<strong>` in a headline, the section index), so write the markup and add nothing.
+  A signature on section dividers needs a deck long enough to have them (§3): a shorter deck
+  goes without it rather than gaining a divider for its sake.
 
 Each pair already passes `slaydy.audit()` on both grounds. A tweaked pair must too: load the
 deck, run it, press `T`, run it again. No text under 4.5:1 on any ground, and emphasis on a dark

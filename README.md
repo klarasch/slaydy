@@ -107,8 +107,10 @@ stays selectable and gradients stay smooth.
 
 A deck generated from a company install ships one theme and omits `data-themes`, so `T` does
 nothing — nobody reskins the company deck to someone else's palette halfway through a talk.
-Upstream ships one neutral look on two grounds, `base-light` and `base-dark`, and `T` flips
-between them. The older `midnight`, `paper` and `mint` live in `examples/themes/` as references.
+Without a brand, a deck takes a style from the catalogue in `styles/` (seven to start: `air`,
+`grid`, `soft`, `spec`, `broadsheet`, `poster`, `brut`), each a light and dark pair that `T` flips,
+with its own treatments of cards, comparisons, lists and dividers. The catalogue is yours to
+curate (`styles/INDEX.md`). Under it sits one neutral fallback pair, `base-light` and `base-dark`. The older `midnight`, `paper` and `mint` live in `examples/themes/` as references.
 See `BRANDING.md`.
 
 ## Files
@@ -125,6 +127,8 @@ runtime.js         nav, overview, edit, presenter, save   (fixed asset)
 themes/*.css       nine design tokens each         (one per brand)
 themes/*.md        that brand's writing voice
 themes/default     one line: which theme to use without asking
+styles/            the style catalogue: tokens, treatments and rules per look
+preview.py         one deck's cover and a slide in several styles, side by side
 images/            deck assets
 standalone.py      builds the single shareable file (named from <title>); --explode reverses it
 build.sh           assembles the installable skill into dist/<name>/ (repo = dev source)

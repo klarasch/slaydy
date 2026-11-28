@@ -93,6 +93,8 @@ def build(deck: Path, styles: list[str], wanted: list[int] | None) -> Path:
         sys.exit(f"no slides in {deck}")
     slides = pick_slides(sections, wanted)
     rows = []
+    thumbs = len(slides) * 2                      # each slide on both grounds
+    tall = 40 + -(-thumbs // 4) * 250             # four thumbnails to a row
     for style in styles:
         src = HERE / "styles" / style
         with tempfile.TemporaryDirectory() as tmp:
@@ -114,26 +116,26 @@ def build(deck: Path, styles: list[str], wanted: list[int] | None) -> Path:
         name, about, _ = style_info(style)
         rows.append(f'<section><h2>{html_lib.escape(name)} <code>{style}</code></h2>'
                     f'<p>{html_lib.escape(about)}</p>'
-                    f'<iframe srcdoc="{html_lib.escape(built, quote=True)}" loading="eager"></iframe></section>')
+                    f'<iframe style="height:{tall}px" srcdoc="{html_lib.escape(built, quote=True)}" loading="eager"></iframe></section>')
     page = ("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Style previews</title><style>"
             ":root{color-scheme:dark}body{margin:0;padding:28px 32px;background:#0b0b0d;color:#ececef;"
             "font:15px/1.45 system-ui,sans-serif}section{margin:0 0 30px}h2{margin:0;font-size:20px}"
             "code{font-size:14px;color:#9a9aa3;margin-left:8px}p{margin:4px 0 10px;max-width:90ch;color:#b6b6bd}"
-            "iframe{display:block;width:1600px;height:300px;border:0;border-radius:10px;background:#0b0b0d}"
+            "iframe{display:block;width:1600px;border:0;border-radius:10px;background:#0b0b0d}"
             "</style></head><body>\n" + "\n".join(rows) + "\n</body></html>\n")
     out = deck.parent / "_preview.html"
     out.write_text(page, encoding="utf-8")
-    return out
+    return out, 80 + len(styles) * (tall + 120)
 
 
-def screenshot(page: Path, png: Path, n: int) -> None:
+def screenshot(page: Path, png: Path, height: int) -> None:
     chrome = next((c for c in CHROME if shutil.which(c) or Path(c).is_file()), None)
     if not chrome:
         print("no Chrome found: open _preview.html and screenshot it, or publish it")
         return
     with tempfile.TemporaryDirectory() as profile:   # its own profile, so an open Chrome can't hang it
         subprocess.run([chrome, f"--user-data-dir={profile}", "--headless", "--hide-scrollbars",
-                        f"--window-size=1680,{60 + n * 400}", "--virtual-time-budget=9000",
+                        f"--window-size=1680,{height}", "--virtual-time-budget=9000",
                         f"--screenshot={png}", page.resolve().as_uri()],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
     print(png)
@@ -146,7 +148,7 @@ def main(argv: list[str]) -> None:
         if a == "--png":
             png = Path(next(it))
         elif a == "--slides":
-            wanted = [int(x) for x in next(it).split(",")]
+            wanted = [int(x) for x in next(it).split(",") if x.strip()]
         else:
             names.append(a)
     if not names or not names[0].endswith(".html"):
@@ -155,10 +157,10 @@ def main(argv: list[str]) -> None:
     unknown = [s for s in styles if not (HERE / "styles" / s / "style.css").is_file()]
     if unknown:
         sys.exit(f"not in the catalogue: {', '.join(unknown)} (styles/INDEX.md lists what is)")
-    out = build(deck, styles, wanted)
+    out, height = build(deck, styles, wanted)
     print(f"{out}  ({len(styles)} styles)")
     if png:
-        screenshot(out, png, len(styles))
+        screenshot(out, png, height)
 
 
 if __name__ == "__main__":
