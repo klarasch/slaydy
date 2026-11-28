@@ -15,8 +15,8 @@ reads as decisive and organised.
 
 ## Treatments
 
-- **Cover:** the ink ground (black, or white in a dark deck), the title bottom-left at 1.25×
-  display, extra bold, the emphasis in red, no rule.
+- **Cover:** the red field, white type bottom-left at 1.25× display, extra bold, the emphasis in
+  yellow, no rule.
 - **Section dividers:** plain ground; the number at nearly 2.5× display size in red; the name
   beneath it, no rule.
 - **Cards:** three columns, each opened by a faint hairline; the number in red at headline size.

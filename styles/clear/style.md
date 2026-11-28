@@ -14,8 +14,8 @@ decorates; the type and the spacing carry it. It reads as precise, current and e
 
 ## Treatments
 
-- **Cover:** the ink ground (near-black, or near-white in a dark deck), the title at 1.3× display,
-  bold and tight, the emphasis in blue, no rule anywhere.
+- **Cover:** the electric blue field, white type at 1.3× display, the emphasis in warm yellow,
+  no rule anywhere.
 - **Section dividers:** the plain ground, the number in a chip over a big semibold name.
 - **Cards:** hairline panels on a light grey, soft corners, a small mono number.
 - **Compare:** two hairline panels; the argued side outlined and headed in blue.

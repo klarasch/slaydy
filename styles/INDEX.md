@@ -28,7 +28,7 @@ keep.
 
 | style | in a line | fits |
 |---|---|---|
-| `clear` | The house default: Inter semibold, hairline panels, quiet greys, one electric blue, an ink cover | most decks |
+| `clear` | The house default: Inter semibold, hairline panels, quiet greys, one electric blue, a blue cover | most decks |
 | `index` | A studio's case-study index: mono bracket labels, full-width hairline rows, one green | strategy, investor updates, studio pitches, crits |
 | `grid` | Swiss: bold type, everything hangs from heavy rules, red numerals | plans, roadmaps, operating reviews, recommendations |
 | `ink` | Dark first: hairline frames, light figures, electric blue accent, crop marks | finance, fundraising, board, premium keynotes |

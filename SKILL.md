@@ -820,7 +820,7 @@ content under the 16px floor; any contrast under 4.5 needs a look, except the di
 words of a `data-continue` slide, which are dim on purpose. Delete `_sheet.html` before
 building the share file.
 
-**Critique each slide against six questions,** with the outline beside you:
+**Critique each slide against seven questions,** with the outline beside you:
 
 1. **One focal point.** Where does the eye land first? If two things compete, or nothing does,
    the slide has no point yet.
@@ -838,6 +838,17 @@ building the share file.
    says, it says too much or says it too small.
 6. **It matches its outline line,** point and treatment. A slide that drifted back to a list
    is the commonest failure.
+7. **It looks made by a person with taste, not by a tool.** A deck that looks generated has
+   tells; find them in the sheet and remove them, whatever the style:
+   - every slide in the same rhythm: headline top left, a block under it, the same ground;
+   - an eyebrow on every slide, or one that restates the headline;
+   - `01 02 03` numbering on things that are not a sequence;
+   - an icon on every card, or icons chosen for being on-topic rather than for meaning;
+   - a signature or accent used on every slide instead of on its pattern;
+   - the same emphasis in every headline (a coloured last word, deck after deck);
+   - pastel or default-looking colour, a cream-and-serif or neon-on-black look nobody asked for;
+   - filler copy: a generic subtitle, "Key takeaways", "Let's dive in", a closing "Thank you".
+   The taste profile's **Never** lines are the user's own list of tells; check those too.
 
 Then revise the slides that failed, in `deck.html`, and render again. **Two revision rounds at
 most;** after the second, stop and hand off. Say nothing about the critique in the hand-off
