@@ -446,6 +446,11 @@ If the install ships an extension layer (`SKILL.md` §3): `custom.css` and then 
 - `data-use` — `presented`, `both` or `read`, the brief's use (`SKILL.md` §2). It picks the
   type scale and the budgets. `data-density="dense"` on one `<section>` gives that slide the
   read scale.
+- `data-footer` — `none`, `number`, `label` or `full`: what the footer shows on every slide.
+  Leave it unset: a `presented` deck then has no footer, every other deck has label and number.
+  Set it only when the user asks. `data-bare` still hides it on one slide.
+- `data-eyebrows="none"` — hides every `.eyebrow` in the deck, for a user who wants them gone
+  without rewriting slides.
 - `data-deck-label` — the footer label, left of the slide number. Also supplies the logo's
   `alt` text when `data-logo` is set, so keep it even then.
 - `data-transition` — deck default, above.

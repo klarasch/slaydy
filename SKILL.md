@@ -168,6 +168,12 @@ own files.
 - Close with `slide--end`.
 - One idea per slide. If a slide needs two headlines, it is two slides.
 
+**Decoration is off unless it carries something.** An eyebrow earns its place when it tells
+the reader where they are (a section number in a long `read` deck, the customer's name on a
+pitch) or sorts the slide (a category); a kicker that restates the headline is noise, and a
+`presented` deck rarely needs one. The footer follows the use (`LAYOUTS.md`, `data-footer`).
+No decorative wash in the base themes.
+
 **Titles are optional, in every format.** Drop the heading and eyebrow when the content speaks for
 itself: a diagram, code, a picture, a list the speaker introduces aloud. When a slide does have
 one, make it a statement ("We stopped designing in Figma"), not a label ("Our process"). Always

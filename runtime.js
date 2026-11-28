@@ -130,6 +130,7 @@
       }
       chrome.innerHTML = "";
       const left = document.createElement("span");
+      left.className = "slide__label";
       const logo = document.body.dataset.logo;
       if (logo) {
         left.innerHTML = `<img class="slide__logo" src="${escapeHtml(logo)}" alt="${escapeHtml(document.body.dataset.deckLabel || document.title)}">`;
@@ -137,6 +138,7 @@
         left.textContent = document.body.dataset.deckLabel || document.title;
       }
       const right = document.createElement("span");
+      right.className = "slide__num";
       right.textContent = String(i + 1).padStart(2, "0");
       chrome.append(left, right);
 

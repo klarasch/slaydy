@@ -19,6 +19,18 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-28
 
+### Decoration follows the deck's use, and can be switched off
+**runtime, docs, attribute, feature**
+- `<body data-footer="none|number|label|full">` sets what the footer shows. Unset, a
+  `data-use="presented"` deck has no footer and every other deck keeps label and number.
+- `<body data-eyebrows="none">` hides every eyebrow in the deck.
+- The footer's two spans now carry `slide__label` and `slide__num`.
+- `SKILL.md` §3: an eyebrow only when it tells the reader where they are or sorts the slide.
+
+**Forks:** check. A fork whose theme styles the footer with `.slide__chrome > span:first-child`
+can use the new classes. A presented deck from a fork loses its footer unless the fork's
+`skeleton.html` sets `data-footer`.
+
 ### One neutral base, light and dark, replaces the three stock themes
 **docs, feature**
 - `themes/base-light.css` (the default, named in `themes/default`) and `themes/base-dark.css`:

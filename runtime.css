@@ -404,6 +404,15 @@ body:not(.is-editing):not(.is-overview) .slide.is-active figure[data-kenburns] i
   pointer-events: none;
 }
 .slide[data-bare] .slide__chrome { display: none; }
+/* what the footer shows, deck-wide: <body data-footer="none|number|label|full">. Unset, a deck
+   made to be presented (data-use="presented") shows none, every other deck the label and the
+   number: a deck that gets read or forwarded needs page numbers to be talked about. */
+body[data-footer="none"] .slide__chrome,
+body[data-use="presented"]:not([data-footer]) .slide__chrome { display: none; }
+body[data-footer="number"] .slide__label,
+body[data-footer="label"] .slide__num { visibility: hidden; }
+/* eyebrows are content, but a deck can turn them all off at once */
+body[data-eyebrows="none"] .slide .eyebrow { display: none; }
 
 /* =========================================================================
    Typography primitives
