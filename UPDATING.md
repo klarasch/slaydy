@@ -28,7 +28,14 @@ your fonts, your logo, `custom.css`, `custom.js`, `custom/` or whatever your bra
 called, `themes/default`, `styles/` (styles, `TASTE.md`, `INDEX.md`, `default`), `standalone_hook.py`,
 `lint.json`, your own icons — is yours, and no update touches it, and all of it
 ships. One duty comes with `skeleton.html`: when the changelog says the skeleton changed, port
-the change into yours by hand.
+the change into yours by hand. The skeleton upstream is the "Deck skeleton" block in
+`LAYOUTS.md`, and `take-update.sh` prints that block's diff when it changed.
+
+**What a fork doesn't need.** Upstream's development files — `CHANGELOG.md`, `HANDOFF.md`,
+`CLAUDE.md`, `README.md`, `site/`, `.github/`, `.claude/`, `examples/`, `deck.html` and
+`take-update.sh` — are never copied into a fork, and a fork made with `git clone` should drop
+them: the script and the changelog are read from upstream's checkout, and the rest goes stale.
+`take-update.sh` lists any it finds and `--prune` removes them (§2).
 
 Two of those lines are not "replaced" for a reason. A fork that **deleted** the stock themes
 deleted them on purpose, and an update is not the place to resurrect one. New **icons** are
@@ -68,8 +75,14 @@ cd ~/Code/my-fork && git -C ~/Code/slaydy pull && ~/Code/slaydy/take-update.sh
 The script lives upstream on purpose — it carries the §1 manifest, so it can never be out of
 date with the files it is copying. It copies; it never merges. What it adds over `cp`:
 
-- **It prints the log** since your last update, and says which commits let you *delete* code
-  from the fork. An update that only adds is an update half-taken.
+- **It prints the log** since your last update, then one checklist rolled up from
+  `CHANGELOG.md`: every entry since your stamp whose **Forks:** line says **port** (every fork
+  acts) or **check** (a fork that touches the named thing acts), and how many said nothing.
+  When the skeleton changed it prints the diff to port. Some items let you *delete* code from
+  the fork; an update that only adds is an update half-taken.
+- **It lists upstream's development files** the fork still carries (§1) and removes them with
+  `--prune`. Only files that are byte for byte a version of upstream's are listed, so a fork's
+  own `README.md` or `CLAUDE.md` is safe.
 - **It skips a file you edited, and takes everything else** — comparing against the version
   you last took, not against upstream's HEAD, so an upstream change never looks like your edit.
   This is the signal `git merge` gave you as a conflict, without the merge. Skipped files are
@@ -156,8 +169,12 @@ shell and git; the mechanics are §2–§4 above.
 4. **Take it:** from the fork, `<upstream>/take-update.sh`. With no stamp and differing files
    it stops and lists them: show the list, and re-run with `--first-run` only when the user
    agrees those are their edits. Never pass `--force` on your own.
-5. **Read what came in.** Summarise the upstream log it printed in plain words. Point out any
-   commit that lets the fork delete something it carries (an override, a workaround).
+5. **Read what came in.** Go through the checklist it printed: do each **port** item, and each
+   **check** item that touches something the fork has, porting the skeleton diff into
+   `skeleton.html` when there is one. Summarise the rest in plain words, and point out anything
+   that lets the fork delete what it carries (an override, a workaround).
+   If it listed upstream's development files, offer to remove them, and on a yes re-run with
+   `--prune` (it changes nothing else on a second run).
 6. **Skipped files** (exit code 1) are fork edits to upstream-owned files. For each, say where
    the edit belongs instead — the script prints the map — and offer to move it. Don't move it
    unasked.

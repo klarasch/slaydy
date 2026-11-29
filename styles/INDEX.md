@@ -64,7 +64,9 @@ Look at the catalogue the way decks will use it, then change it:
 1. **Every style on every layout.** `python3 preview.py --catalogue --png catalogue.png` renders
    `stylekit/sample.html` (one of each treated layout) in every style, light and dark, into
    `_catalogue.html` and a PNG. Name styles to see only those; `--ground light` halves the page.
-   Edit `sample.html` to try your own content.
+   Edit `sample.html` to try your own content, or keep your own at `styles/sample.html` (a
+   brand's copy); `--sample <file>` takes any. With a `skeleton.html` in the install, the sample
+   is rendered inside it, in the brand.
 2. **On a real deck.** `python3 preview.py <deck>/deck.html index grid ink --slides 1,3,5` puts
    any slides of a deck you made into the styles you name.
 3. **Change one thing at a time** in the style's files, then run step 1 again for that style.

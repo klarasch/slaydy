@@ -75,6 +75,11 @@ openers). Leave them unset and the runtime derives them:
 On a dark theme, keep the brand colour as `--accent-ground` and make `--accent` (text on dark) the
 same hue brightened to 4.5:1, or a second saturated brand colour: never a pale tint.
 
+Some grounds have no second colour at all: a lime or yellow fill where only near-black holds
+contrast. Then emphasis there is not a colour. Set `--accent-ground-accent` to the text colour
+(`--accent-ground-fg`), and let the style mark emphasis on that ground by weight, an underline
+or a solid shape behind the word. Never pick a colour under 4.5:1 to keep a hue.
+
 Two optional surface tokens exist for brands whose slides are not a single flat colour —
 leave them unset otherwise:
 
@@ -449,6 +454,34 @@ styles, in the fork's `styles/` (`CUSTOMIZING.md`, "Styles"):
   material.
 - **Check them** with `preview.py --catalogue` (the sample deck in each brand style) and, with the
   brand team, `preview.py --board`: their marks refine the styles and `TASTE.md` like anyone's.
+  In a fork with a `skeleton.html`, both render the sample inside it, with the brand's themes,
+  fonts, logo and `custom/` layer. Put the brand's own sample (its copy, its names) at
+  `styles/sample.html`, and both use it instead of upstream's. A style without token files
+  shows on the first two surfaces in the skeleton's `data-themes`.
+
+What a brand's styles may do, beyond a sample:
+
+- **The brand's look wins.** The samples' covers on a contrasting ground, their dividers on the
+  accent, mono labels, the ground quota and the critique's tells are upstream's taste
+  (`SKILL.md` §4, "Rules and taste"). A style can paint the cover on the deck's own ground as
+  a poster, label in the brand's face, or put every divider on the loud surface. The rules
+  still hold: contrast, the floor and the budgets.
+- **Wire the default style into the skeleton.** `skeleton.html` links the brand's default
+  style after the theme and before `custom.css` (`<link rel="stylesheet"
+  href="styles/talk.css">`) and sets `data-look="talk"` on `<body>`. A deck in another of the
+  brand's styles swaps both (`SKILL.md` §4, "Using a style").
+- **Composition lives in the styles, not in `custom.css`.** A style links before `custom.css`,
+  so an unscoped brand rule there (`.slide--cards .card { … }`) beats every style. Keep in the
+  brand layer only what every deck of the brand shares, whatever its style (the brand's
+  graphics, the logo lockup, the close), and move how cards, compare, dividers and covers are
+  composed into each style's `style.css`, scoped under its `data-look`.
+- **A style can steer the brand's JavaScript** through a custom property: the style sets it
+  (`[data-look="talk"] .slide--section { --brand-art: band; }`) and the brand's `custom/*.js`
+  reads it with `getComputedStyle`. The style itself stays CSS (`CUSTOMIZING.md`, "Styles"),
+  and a deck in another style simply doesn't set it. Prefix the name with the brand.
+- **No token files** is the normal case. A style folder holds `style.md` and `style.css` only,
+  and decks take the brand theme and its surfaces. Add `light.css` and `dark.css` only for a
+  style that really changes the brand's colours.
 
 ## 7. Sharing a brand
 
@@ -501,8 +534,17 @@ upstream. `<brand>` is the first word of the brand name, lower-case (Northwind F
 ```bash
 git clone <upstream> <parent>/<name>                  # local clone: same commit, shared history
 git -C <parent>/<name> remote rename origin upstream-slaydy
-cd <parent>/<name> && <upstream>/take-update.sh       # every file matches: writes .slaydy-upstream
+cd <parent>/<name> && <upstream>/take-update.sh --prune   # writes .slaydy-upstream, drops upstream's dev files
 ```
+
+**What a fork doesn't carry.** A clone starts with upstream's development files: `CHANGELOG.md`,
+`HANDOFF.md`, `CLAUDE.md`, `README.md`, `site/`, `.github/`, `.claude/`, `examples/`,
+`deck.html` and `take-update.sh`. None of them is needed to take an update: the script runs
+from upstream's checkout and prints upstream's changelog from there. Left in, they go stale,
+and `CLAUDE.md` tells the fork to write changelog entries and `.github/` publishes upstream's
+site. `--prune` removes them with `git rm` (only files that are some version of upstream's,
+so a README the fork wrote stays). Commit that with the stamp, and write the fork its own short
+`README.md` if it wants one.
 
 **Clear upstream's starter looks out of a brand fork.** `styles/` upstream holds sample styles and
 the maintainer's house taste: starters for people who just want slides, not part of any brand.
@@ -567,8 +609,9 @@ one message, then wait for the reply. Resolve the tokens like this:
 - `skeleton.html` — **copy the code block under "Deck skeleton" in `LAYOUTS.md` character for
   character, then change only these**: the theme `href`, the font `<link>`s (the brand's, or
   none when `fonts/` and `@font-face` carry them — then drop the Google Fonts line),
-  `data-deck-label`, `data-logo`, and `data-themes` only if the install deliberately offers
-  several surfaces. Never write the skeleton from memory: a deck without the exact wrappers
+  `data-deck-label`, `data-logo`, `data-themes` only if the install deliberately offers
+  several surfaces, and, once the brand has styles, its default style's link and `data-look`
+  (§6b). Never write the skeleton from memory: a deck without the exact wrappers
   renders black. Generation copies it exactly (`SKILL.md` §3), so nothing about the wiring is
   ever re-derived.
 

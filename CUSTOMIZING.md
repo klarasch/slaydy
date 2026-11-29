@@ -170,7 +170,8 @@ safe across updates:
   declared, so `--x: var(--fg)` on `body` keeps the body's ink inside a ground. Declare it on
   `.slide` and `.slide > *` instead, or write the property on the element.
 - **No JavaScript.** Styles are CSS keyed off tokens and attributes. A treatment that needs
-  script is a runtime feature, or a fork's own layout (Layer 4).
+  script is a runtime feature, or a fork's own layout (Layer 4). A style may steer a brand's own
+  script through a custom property it sets, which that script reads (`BRANDING.md` §6b).
 - **Sans by default.** A style names its fonts; a serif only where the taste or the user asks.
 
 ### Variants — more layouts without new runtime
@@ -464,6 +465,10 @@ are accepted, and counted, outright. The file is yours; every key is optional:
 - `units`: the class you give a layout's repeated unit (bento cells, timeline steps, cards,
   stats, compare columns) when it is not the stock one, and optionally how many the layout takes.
 - `skip`: layouts whose budgets and counts the lint leaves alone entirely.
+- `taste`: whether the lint reports upstream's taste (`SKILL.md` §4, "Rules and taste"): two
+  bullet slides in a row, more than one stats, number or quote per ten slides, no wipe into
+  dividers, more than a quarter of the slides on a ground. Those lines are only ever `check`s.
+  Off by default in a brand install, on in a stock one; `true` or `false` settles it.
 - `enabled`: `false` turns the lint off for this install. `standalone.py --no-lint` does it for
   one build.
 

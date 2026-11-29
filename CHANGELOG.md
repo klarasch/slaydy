@@ -7,9 +7,11 @@ Every change to the runtime, the docs a release owns, or the skeleton adds an en
 commit. Each entry says what changed and, under **Forks**, what a fork has to do or may now
 delete. "Nothing" is a valid answer and should be written out.
 
-Tags on an entry: **runtime** (runtime.*), **docs** (the contract docs), **skeleton**
-(skeleton.html — port by hand), **attribute** (new or changed `data-*` a deck can carry), and
-one kind: **feature** or **fix**.
+Tags on an entry: **runtime** (runtime.*), **docs** (the contract docs), **skeleton** (the
+"Deck skeleton" block in `LAYOUTS.md`, which a fork's `skeleton.html` is copied from: port by
+hand; there is no skeleton.html upstream), **attribute** (new or changed `data-*` a deck can
+carry), and one kind: **feature** or **fix**. A skeleton entry quotes the line or attribute that
+changed, as it reads in that block, and `take-update.sh` prints the block's diff.
 
 The **Forks:** line opens with one word, which the site's changelog page (`site/changelog.html`)
 turns into a badge: **nothing** (no fork has anything to do), **check** (only a fork that touches
@@ -18,6 +20,91 @@ the named thing has something to do or to delete), **port** (every fork has to a
 ---
 
 ## 2026-11-29
+
+### Brands are free: rules and upstream's taste, told apart
+**docs, fix**
+- `SKILL.md` §4 opens with "Rules and taste": the rules every deck keeps (budgets and no
+  overflow, the 16px floor, 4.5:1 contrast, the skeleton, layout classes and scoped CSS, no
+  invented facts, no typed separators) and the order that decides everything else: the rules,
+  the user's words, the brand, `styles/TASTE.md`, the style, then upstream's taste. Upstream's
+  look (a cover on a contrasting ground, dividers on the accent, the ground quota, mono labels,
+  pacing, tier motion, the critique's tells such as a closing "Thank you") is named as taste
+  there, once. §6's tells now give way to a brand, taste or style that asks for one.
+- `LAYOUTS.md`: `.eyebrow`, `.caption` and figure captions are in the label face
+  (`--font-label`), not "mono".
+- The lint's taste lines are `check`s, never `fix`es, and say so: two bullet slides in a row
+  and more than one stats, number or quote per ten slides were fixes. A brand install doesn't
+  get them; `lint.json` `"taste": true|false` settles it either way (`CUSTOMIZING.md`).
+- `BRANDING.md` §6b: a brand's own look wins over the samples' (a poster cover on its own
+  ground, its label face); the skeleton links the brand's default style and sets `data-look`;
+  composition goes in the styles, not in unscoped `custom.css` rules; a style can steer the
+  brand's script through a custom property it sets (`CUSTOMIZING.md`, "Styles", says so too);
+  a style without token files is the normal case. §1: on a ground with no second colour that
+  holds contrast, `--accent-ground-accent` is the text colour and emphasis is weight or shape.
+- `SKILL.md` §3's copy list takes a style's `light.css`/`dark.css` only when it has them; §4
+  says to swap the skeleton's style link and `data-look` when a brand's skeleton already has one.
+
+**Forks:** check. A brand fork may delete what it wrote to argue its own look past upstream's
+(notes in `TASTE.md` or `themes/<brand>.md` saying a closing line or a cover ground is allowed),
+and a `lint.json` `"taste": false` it added for the same reason. A fork whose `skeleton.html`
+has no style link while it has styles should add its default style's link and `data-look`
+(§6b). A fork that keeps layout treatments in `custom.css` should move them into its styles.
+
+### `preview.py` dresses a brand's styles in the brand
+**docs, feature**
+- In an install with a `skeleton.html`, `--catalogue` and `--board` put the sample's slides into
+  the skeleton and copy the install's own files beside it (themes, fonts, images, `custom*`,
+  any brand folder), so a brand style renders with the brand's theme, fonts, logo and script.
+  A stock install renders exactly as before.
+- Both take `styles/sample.html` when the install has one (a brand's sample in its own copy),
+  or `--sample <file>`. A style without token files shows on the first two surfaces of the
+  skeleton's `data-themes`.
+
+**Forks:** check. A fork with a workaround script that renders its sample in its skeleton (AUX's
+`tools/catalogue.sh`) can delete it: move its sample to `styles/sample.html` and run
+`python3 preview.py --catalogue`.
+
+### `take-update.sh`: one checklist, the skeleton's diff, and no upstream dev files in a fork
+**docs, feature**
+- Instead of every new changelog line, the script prints one checklist: each entry since the
+  fork's stamp whose **Forks:** line says **port** or **check**, with its text, then a count of
+  the entries with nothing to do. When an entry is tagged **skeleton**, it prints the diff of
+  `LAYOUTS.md`'s "Deck skeleton" block, which is what a fork's `skeleton.html` is copied from.
+  The **skeleton** tag above now names that block, and skeleton entries quote what changed.
+- It lists upstream's development files a fork still carries (`CHANGELOG.md`, `HANDOFF.md`,
+  `CLAUDE.md`, `README.md`, `site/`, `.github/`, `.claude/`, `examples/`, `deck.html`,
+  `take-update.sh`), only those byte for byte a version of upstream's, and `--prune` removes
+  them with `git rm`. None is needed to take an update: the script and the changelog are read
+  from upstream's checkout. `BRANDING.md` §8 makes new forks with `--prune`; `UPDATING.md` §1,
+  §2 and the runbook say what a fork doesn't carry.
+
+**Forks:** check. A fork made by `git clone` carries those files: run
+`<upstream>/take-update.sh --prune` once and commit the removals with the stamp. Write the fork
+its own `README.md` if it wants one.
+
+### Grouped numbers count as one word and count up
+**runtime, fix**
+- The lint counts "1 480 000 Kč" (spaces, thin or no-break spaces between groups of three) as
+  two words, not four, so Czech and French figures fit the budgets they should.
+- `data-animate="count"` counts up a number grouped with spaces, apostrophes, commas or points,
+  and one with a decimal comma ("1,5 %"), keeping its own format; "1,5" used to count up to 15.
+  The lint checks every `data-animate="count"` and says when the runtime can't count it
+  ("2024–2026"), and asks for count-up only on numbers it can count.
+- The ground quota is now a lint check: more than about a quarter of the slides with a ground
+  set in the markup (`data-ground`, a slide's `data-theme`), not the cover, and never a ground
+  the style paints itself. It is upstream's taste, so a brand install doesn't get it.
+- `slaydy.audit()` counts words the same way.
+
+**Forks:** nothing.
+
+### The overflow audit runs at every tier; no middle dots in the runtime's hints
+**runtime, docs, fix**
+- `SKILL.md` §6: the `template` tier runs `slaydy.audit()` too (without the screenshot or the
+  critique). A template deck overflowed and only the audit caught it.
+- The overview's key hints, the presenter's "Next" line and the edit-mode toasts joined their
+  parts with "·"; they use commas now.
+
+**Forks:** nothing.
 
 ### Work on the content first, when the user wants to
 **docs, feature**

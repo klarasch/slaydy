@@ -26,14 +26,14 @@ Sizes in px on the 1280 canvas, by the deck's `data-use`: presented / both / rea
 
 | class | use | size |
 |---|---|---|
-| `.eyebrow` | small uppercase mono kicker, accent-coloured — wrap a number/tag in `<b>` for a neutral division: `<b>03</b> Layouts`. Never join eyebrow parts with a separator character | 20 / 18 / 16 |
+| `.eyebrow` | small uppercase kicker in the label face (`--font-label`: mono in the base themes, the brand's own in a brand), accent-coloured — wrap a number/tag in `<b>` for a neutral division: `<b>03</b> Layouts`. Never join eyebrow parts with a separator character | 20 / 18 / 16 |
 | `.display` | hero headline | 104 / 92 / 72 |
 | `.h1` | slide headline | 64 / 56 / 44 |
 | `.h2` | sub-headline | 44 / 40 / 32 |
 | `.h3` | card title | 32 / 28 / 24 |
 | `.lead` | supporting sentence, muted, max 22ch | 34 / 30 / 24 |
 | `.body` | paragraph, muted | 28 / 24 / 20 |
-| `.caption` | mono footnote | 20 / 18 / 16 |
+| `.caption` | footnote in the label face | 20 / 18 / 16 |
 | `.serif` | switch to the display serif (quotes) | — |
 | `.accent` / `.dim` | colour a `<span>` | — |
 | `<strong>` | emphasis — accent-coloured in titles (`.display`/`.h1`/`.h2`/`.h3`, already 600 so weight would do nothing), semibold (600) in body text. Context decides rendering, one tag. In edit mode, ⌘B toggles it on the selection. `.accent` still applies explicit color regardless of context — reach for `<strong>` for "this word matters," `.accent` for "this word is this color" | — |
@@ -604,8 +604,11 @@ written as spoken prompts — not a transcript, not a repeat of the slide.
 ## Deck skeleton — copy this shell exactly
 
 **If the skill folder has a `skeleton.html`, copy that instead** — it is this shell with the
-install's own wiring already in it (its fonts, its extension layer, its `<body>` attributes),
-and it takes precedence over everything in this section.
+install's own wiring already in it (its fonts, its extension layer, its default style, its
+`<body>` attributes), and it takes precedence over everything in this section.
+
+This block is the source a fork's `skeleton.html` is copied from. A change to it is a
+**skeleton** change in `CHANGELOG.md`, and `take-update.sh` prints its diff for forks to port.
 
 Every `deck.html` is this file, with slides inside `.deck`. The `.stage > .deck` wrappers
 and the closing script are **load-bearing — without them the runtime never starts and the
@@ -710,7 +713,7 @@ original tier and tone. Keep it up to date if the user changes the brief.
 - To leave an upload placeholder, emit an empty slot: `<figure class="media split__media"></figure>`.
   It renders a dashed "＋ image" target the user can click, drop onto, or paste into.
 - Never invent a path to a file that does not exist. An empty slot is always better than a broken image.
-- A `<figcaption>` inside a slot renders a mono caption underneath it, and the picture
+- A `<figcaption>` inside a slot renders a caption in the label face underneath it, and the picture
   shrinks to make room: `<figure class="media"><img src="images/a.jpg" alt=""><figcaption>What it
   shows.</figcaption></figure>`. Keep it to ≤ 12 words. It works wherever a slot has room to give
   — `gallery`, a `compare` panel, `bento` media cells — and is ignored on the slots that run to

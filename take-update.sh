@@ -19,6 +19,8 @@
 #   --dry-run      report, copy nothing
 #   --check        only say which upstream-owned files the fork has edited
 #                  (exit 1 if any) — cheap enough for a pre-commit hook
+#   --prune        git rm upstream's development files the fork still carries
+#                  (a fork born as a clone has them; see DEV below)
 #
 # A file the fork has edited is SKIPPED, not fatal: every clean file is
 # taken, the edited ones are named at the end, and the exit code is 1 so a
@@ -30,13 +32,14 @@ UP="$(cd "$(dirname "$0")" && pwd)"
 FORK="$PWD"
 STAMP="$FORK/.slaydy-upstream"
 
-first_run=0; force=0; allow_dirty=0; dry=0; check=0
+first_run=0; force=0; allow_dirty=0; dry=0; check=0; prune=0
 for a in "$@"; do case "$a" in
   --first-run)   first_run=1 ;;
   --force)       force=1 ;;
   --allow-dirty) allow_dirty=1 ;;
   --dry-run)     dry=1 ;;
   --check)       check=1; dry=1; allow_dirty=1 ;;
+  --prune)       prune=1 ;;
   *) echo "take-update.sh: unknown option $a" >&2; exit 2 ;;
 esac; done
 
@@ -69,6 +72,16 @@ OPTIONAL=(themes/base-light.css themes/base-dark.css)
 # icons sit in the same folder and are none of upstream's business.
 ADDITIVE_DIRS=(icons)
 
+# Upstream's development files: never copied, and not a fork's. A fork made with
+# `git clone` (BRANDING.md §8) starts with them, and they go stale on the first update:
+# the changelog and this script are read from upstream's checkout, the handoff and
+# CLAUDE.md are for upstream's maintainers (and tell a fork to write changelog entries),
+# site/ and .github publish upstream's pages, deck.html is upstream's demo. None is needed
+# to take an update. Only a file that is byte for byte some version of upstream's is
+# offered for removal; a fork's own README.md or CLAUDE.md is left alone.
+DEV=(CHANGELOG.md HANDOFF.md CLAUDE.md README.md deck.html take-update.sh
+     site .github .claude examples)
+
 # ---- sanity ---------------------------------------------------------------
 [ "$UP" != "$FORK" ] || die "run this from the fork, not from upstream itself."
 [ -d "$FORK/.git" ] || die "$FORK is not a git repository. The fork needs its own history for any of this to be reviewable."
@@ -98,6 +111,70 @@ if [ -n "$up_dirty" ]; then UP_SHA="$UP_SHA-dirty"; SHORT="$SHORT (dirty)"; fi
 LAST=""
 [ -f "$STAMP" ] && LAST="$(grep -v '^#' "$STAMP" | head -1 | awk '{print $1}')"
 
+# ---- the changelog, rolled up ----------------------------------------------
+# Every entry added since the stamp whose **Forks:** line opens with "port" or "check",
+# as one list, then a count of the rest. An entry tagged skeleton also gets the diff of
+# LAYOUTS.md's "Deck skeleton" block, which is what a fork's skeleton.html is copied from.
+digest() {
+python3 - "$UP" "${LAST%-dirty}" HEAD <<'PY'
+import difflib, re, subprocess, sys
+
+
+def show(up, rev, path):
+    r = subprocess.run(["git", "-C", up, "show", f"{rev}:{path}"], capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(1)
+    return r.stdout
+
+
+def entries(text):
+    out, date = [], ""
+    for block in re.split(r"(?m)^(?=## |### )", text):
+        if block.startswith("## "):
+            date = block[3:].split("\n", 1)[0].strip()
+            continue
+        if not block.startswith("### "):
+            continue
+        title = block[4:].split("\n", 1)[0].strip()
+        tags = (re.search(r"^\*\*([^*\n]+)\*\*\s*$", block, re.M) or [None, ""])[1]
+        m = re.search(r"\*\*Forks:\*\*\s*([\s\S]*?)(?:\n\s*\n|\Z)", block)
+        forks = " ".join(m.group(1).split()) if m else ""
+        word = (re.match(r"\**(\w+)", forks.lower()) or [None, "?"])[1]
+        out.append((date, title, tags, word, forks))
+    return out
+
+
+def skeleton(text):
+    m = re.search(r"## Deck skeleton[\s\S]*?```html\n([\s\S]*?)```", text)
+    return m.group(1) if m else ""
+
+
+up, last, head = sys.argv[1:4]
+old = {(d, t) for d, t, *_ in entries(show(up, last, "CHANGELOG.md"))}
+new = [e for e in entries(show(up, head, "CHANGELOG.md")) if (e[0], e[1]) not in old]
+act = [e for e in new if e[3] in ("port", "check")]
+rest = len(new) - len(act)
+for word in ("port", "check"):
+    for date, title, _, w, forks in (e for e in act if e[3] == word):
+        print(f"    [{w}] {title} ({date})")
+        text = re.sub(r"^\**\w+\**[\s.:—–-]*", "", forks)
+        if text:
+            print("          " + text)
+if not new:
+    print("    (no changelog entries since then)")
+elif not act:
+    print("    Nothing: every entry's Forks line says nothing.")
+if rest and act:
+    print(f"    + {rest} entr{'y' if rest == 1 else 'ies'} with nothing for a fork to do.")
+if any("skeleton" in e[2] for e in new):
+    a, b = skeleton(show(up, last, "LAYOUTS.md")), skeleton(show(up, head, "LAYOUTS.md"))
+    if a != b:
+        print('\n    The skeleton changed (LAYOUTS.md, "Deck skeleton"). Port this into skeleton.html:')
+        for ln in list(difflib.unified_diff(a.splitlines(), b.splitlines(), lineterm="", n=1))[2:]:
+            print("      " + ln)
+PY
+}
+
 # ---- what changed upstream ------------------------------------------------
 if [ "$check" -eq 0 ]; then
 say "Fork:     $FORK"
@@ -109,16 +186,16 @@ if [ -n "$LAST" ] && [ "$check" -eq 0 ]; then
   git -C "$UP" log --oneline "${LAST%-dirty}..HEAD" 2>/dev/null | sed 's/^/    /' || \
     say "    (can't reach that commit — was it rewritten?)"
   # CHANGELOG.md says what a fork has to do; the one-liners above only say what happened.
-  cl="$(git -C "$UP" diff "${LAST%-dirty}..HEAD" -- CHANGELOG.md 2>/dev/null | awk '/^\+/ && !/^\+\+\+/ {print substr($0,2)}')"
-  if [ -n "$cl" ]; then
-    say ""
-    say "CHANGELOG.md, new since then (read the **Forks:** lines):"
-    printf '%s\n' "$cl" | sed 's/^/    /'
-  fi
+  # One checklist of the entries whose Forks line says port or check, rolled up, so a fork
+  # thirty commits behind reads five lines, not thirty entries.
   say ""
-  say "Read those. Some of them let you DELETE code from the fork: an override"
-  say "you carry because upstream lacked a hook, a workaround upstream absorbed."
-  say "An update that only adds is an update half-taken."
+  say "What the fork has to act on (CHANGELOG.md's **Forks:** lines since then):"
+  digest || say "    (couldn't read CHANGELOG.md at ${LAST:0:12}: git -C $UP diff ${LAST:0:12}..HEAD -- CHANGELOG.md)"
+  say ""
+  say "Full entries: git -C $UP diff ${LAST%-dirty}..HEAD -- CHANGELOG.md"
+  say "Some let you DELETE code from the fork: an override you carry because upstream"
+  say "lacked a hook, a workaround upstream absorbed. An update that only adds is an"
+  say "update half-taken."
 fi
 
 # ---- has the fork edited a file upstream owns? ----------------------------
@@ -216,6 +293,28 @@ if [ ${#skipped[@]} -gt 0 ]; then
   printf '    %s\n' "${skipped[@]}"
   say "Move the edit out, then \`cp $UP/<file> .\` (or re-run with --force) to catch up."
   where_it_goes
+fi
+
+# ---- upstream's development files -----------------------------------------
+stale=()
+known="$(git -C "$UP" log --all --format= --raw --no-abbrev --no-renames -- "${DEV[@]}" 2>/dev/null | awk '{print $4}' | sort -u)"
+while IFS= read -r line; do
+  [ -n "$line" ] || continue
+  sha="$(printf '%s' "$line" | awk '{print $2}')"; path="${line#*$'\t'}"
+  printf '%s\n' "$known" | grep -qx "$sha" && stale+=("$path")
+done < <(git -C "$FORK" ls-files -s -- "${DEV[@]}" 2>/dev/null)
+if [ ${#stale[@]} -gt 0 ]; then
+  say ""
+  if [ "$prune" -eq 1 ] && [ "$dry" -eq 0 ]; then
+    git -C "$FORK" rm -q -r -- "${stale[@]}"
+    say "Removed upstream's development files (git rm; commit them with the update):"
+  else
+    say "The fork carries upstream's development files, which no update refreshes and no"
+    say "fork needs (this script and the changelog are read from upstream's checkout):"
+  fi
+  printf '%s\n' "${stale[@]}" | awk -F/ '{print $1}' | sort | uniq -c | \
+    awk '{ if ($1 > 1) printf "    %s/  (%d files)\n", $2, $1; else printf "    %s\n", $2 }'
+  [ "$prune" -eq 1 ] && [ "$dry" -eq 0 ] || say "Re-run with --prune to git rm them. A fork's own README.md or CLAUDE.md is never listed."
 fi
 
 # ---- stamp ----------------------------------------------------------------

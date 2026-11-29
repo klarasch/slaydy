@@ -116,6 +116,8 @@ For a person, or a brand team, who wants decks to look like *them*:
    words go in as they said them. Show the draft before writing it.
 4. **Make their styles.** Draft one to three styles from the taste ("Drafting a style" above),
    each a folder in `styles/`, and render them with `preview.py --catalogue` for a second look.
+   A brand's styles keep the brand's look where it differs from the samples' (`SKILL.md` §4,
+   "Rules and taste"); in a fork with a `skeleton.html` the catalogue shows them in the brand.
    Samples they dropped leave the fork's `styles/`; the rest stay as material.
 5. **Keep learning.** After any deck, a remark about what they like or don't is offered for
    `TASTE.md` (§4, "After the deck"). A board can be run again at any time with new samples.

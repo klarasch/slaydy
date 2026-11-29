@@ -255,7 +255,21 @@ UNITS = {"cards": ("card", 3, 3), "bento": ("cell", 5, 5), "stats": ("stat", 3, 
          "compare": ("col", 2, 2), "timeline": ("step", 3, 5)}
 THEME_TOKENS = {"--app-bg", "--bg", "--fg", "--muted", "--faint", "--surface", "--accent", "--accent-2",
                 "--accent-fg", "--wash-opacity", "--font-display", "--font-body", "--font-mono", "--pad"}
-LINT_KEYS = {"enabled", "inline_properties", "units", "skip"}
+LINT_KEYS = {"enabled", "inline_properties", "units", "skip", "taste"}
+# one number as the runtime counts it up (data-animate="count", runtime.js animateCounts):
+# any prefix and suffix, digits grouped in threes by a space, a thin or no-break space, an
+# apostrophe, a comma or a point ("1 480 000 Kč", "12,345.6", "1.240"), or a plain number
+# with a decimal comma or point ("1,5 %", "3.14")
+COUNTABLE = re.compile(r"^(\D*?)(\d{1,3}(?:[ \u00a0\u2009\u202f',.]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(\D*)$")
+# "1 480 000" is one word, not three: Czech, French and SI group digits with spaces
+DIGIT_GROUPS = re.compile(r"(?<![\d,.])\d{1,3}(?:[ \u00a0\u2009\u202f]\d{3})+(?!\d)")
+one_word = lambda t: DIGIT_GROUPS.sub(lambda m: re.sub(r"\s", "", m.group()), t)
+
+
+def brand_install() -> bool:
+    """A brand install (SKILL.md §4, 1): themes/ holds a stylesheet besides the base pair."""
+    t = Path(__file__).resolve().parent / "themes"
+    return any(f.stem not in ("base-light", "base-dark") for f in t.glob("*.css")) if t.is_dir() else False
 
 
 def lint_config() -> dict:
@@ -277,6 +291,10 @@ def lint_config() -> dict:
     cards, columns, figures) when it is not the stock one, optionally with how
     many the layout takes.
     skip — layouts whose budgets and counts the lint leaves alone entirely.
+    taste — whether the lint reports upstream's taste (SKILL.md §4, "Rules and taste"):
+    the pacing of grounds, layouts and repeated slide types. Its lines are always
+    checks, never fixes. Default: on for a stock install, off for a brand install,
+    whose own rules decide those things; true or false here settles it.
     enabled — false turns the lint off for this install."""
     f = Path(__file__).resolve().parent / "lint.json"
     if not f.is_file():
@@ -307,7 +325,10 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
     fix = lambda m: out.append(("fix", m))
     check = lambda m: out.append(("check", m))
-    words = lambda n: len(n.text(_ignored).split())
+    words = lambda n: len(one_word(n.text(_ignored)).split())
+    # upstream's taste, never a rule: a check, and silent where a brand decides (lint_config)
+    show_taste = cfg.get("taste", not brand_install())
+    taste = lambda m: show_taste and out.append(("check", m + " (upstream's taste; a brand's or style's own rules win)"))
     plural = lambda k, w: f"{k} {w}{'' if k == 1 else 's'}"
 
     # the shell: a deck without it renders black
@@ -569,6 +590,9 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
             if {"meta", "eyebrow", "chip", "caption"} & set(n.cls) and SEPARATOR.search(n.text(_ignored).strip()):
                 fix(f'{at}: a typed separator in "{" ".join(n.text(_ignored).split())[:40]}" — '
                     f"use bare <span>s in .meta, or reword (SKILL.md §10)")
+            if n.attrs.get("data-animate") == "count" and not COUNTABLE.match(" ".join(n.text().split()) or "x"):
+                check(f'{at}: data-animate="count" on "{" ".join(n.text().split())[:30]}" — the runtime counts up one '
+                      f"number (with any prefix and suffix) and leaves this as it is; drop the attribute")
             if n.tag == "img":
                 src = n.attrs.get("src", "")
                 if src.startswith("data:"):
@@ -587,10 +611,10 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
             if is_deck and want and not any("data-reveal" in n.attrs for n in inside if n.tag in want or set(want) & set(n.cls)):
                 check(f"{at}: no data-reveal on its list or grid — the {tier} tier reveals them, "
                       f"unless the slide must be read at a glance")
-            if is_deck and k != "bento" and any("data-animate" not in n.attrs and re.search(r"\d", n.text()) for n in nums):
+            if is_deck and k != "bento" and any("data-animate" not in n.attrs and COUNTABLE.match(n.text().strip()) for n in nums):
                 check(f'{at}: a number without data-animate="count" — the {tier} tier counts stats up')
             if is_deck and k == "section" and tier == "polished" and s.attrs.get("data-transition") != "wipe":
-                check(f'{at}: no data-transition="wipe" — the polished tier wipes into section dividers')
+                taste(f'{at}: no data-transition="wipe" — the polished tier wipes into section dividers')
 
     # the deck as a whole
     n = len(slides)
@@ -629,7 +653,7 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
             fix(f'{h} is linked but <body data-look> does not name it — set data-look to the style')
     for i, (a, b) in enumerate(zip(kinds, kinds[1:]), 1):
         if a == b == "bullets":
-            fix(f"slides {i} and {i + 1} are both bullets — vary the layout (bento, compare, timeline)")
+            taste(f"slides {i} and {i + 1} are both bullets — vary the layout (bento, compare, timeline)")
     if not is_deck:
         return out
     content = [k for k in kinds if k not in ("title", "agenda", "section", "end")]
@@ -643,7 +667,15 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
                   f"a divider opens 4–7 content slides; merge the group or drop the divider")
     for k in ("stats", "number", "quote"):
         if kinds.count(k) > max(1, math.ceil(n / 10)):
-            fix(f"{kinds.count(k)} {k} slides in {n} — at most one per 10 slides")
+            taste(f"{kinds.count(k)} {k} slides in {n} — at most one per 10 slides")
+    # grounds the markup sets (data-ground, or a slide pinned to another surface), not the
+    # cover, and never a ground the style paints by itself: that is the look's own pattern
+    first = offered[0] if offered else None
+    grounded = [i for i, (s, k) in enumerate(zip(slides, kinds), 1) if k != "title" and i <= appendix_from
+                and (s.attrs.get("data-ground") or (s.attrs.get("data-theme") and s.attrs.get("data-theme") != first))]
+    if len(grounded) > max(2, math.ceil(appendix_from / 4)):
+        taste(f"{len(grounded)} slides on a ground of their own in {appendix_from} (slides {', '.join(map(str, grounded))}) — "
+              "about a quarter at most, in a pattern or on one moment (SKILL.md §3)")
     return out
 
 

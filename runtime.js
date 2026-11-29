@@ -167,7 +167,7 @@
           ov.innerHTML = `<span><svg class="icon"><use href="#i-image"/></svg>Replace image</span>` +
             `<span class="media-hover__crop"></span>` +
             (m.classList.contains("callout__media")
-              ? `<span class="media-hover__hint">Double-click to add a pin · drag pins to move</span>` : "");
+              ? `<span class="media-hover__hint">Double-click to add a pin, drag pins to move</span>` : "");
           m.append(ov);
           updateCropChip(m);
         }
@@ -791,9 +791,9 @@
     ovCols = 0;
     ovSelected = Math.min(ovSelected, slides.length - 1);
     $("#ov-hint").innerHTML = editing
-      ? `<kbd>↑↓←→</kbd> select · drag or <kbd>${KEY.alt}arrows</kbd> reorder · <kbd>Enter</kbd> open`
-      : `<kbd>↑↓←→</kbd> select · <kbd>Enter</kbd> open · type a number to jump`;
-    if (ovPicking) $("#ov-hint").innerHTML = `<kbd>Space</kbd> pick · <kbd>↑↓←→</kbd> move · <kbd>S</kbd> done picking` + (editing ? " · drag to move" : "");
+      ? `<kbd>↑↓←→</kbd> select, drag or <kbd>${KEY.alt}arrows</kbd> reorder, <kbd>Enter</kbd> open`
+      : `<kbd>↑↓←→</kbd> select, <kbd>Enter</kbd> open, type a number to jump`;
+    if (ovPicking) $("#ov-hint").innerHTML = `<kbd>Space</kbd> pick, <kbd>↑↓←→</kbd> move, <kbd>S</kbd> done picking` + (editing ? ", drag to move" : "");
     [...ovPicked].forEach(s => { if (!slides.includes(s)) ovPicked.delete(s); });
     slides.forEach((s, i) => {
       const t = document.createElement("div");
@@ -993,7 +993,7 @@
     ensureStickerHandles(wrap);
     slides[index].append(wrap);
     selectSticker(wrap);
-    toast(`Drag to move · corner handles to resize · ${KEY.del} to delete · [ ] to layer`);
+    toast(`Drag to move, corner handles to resize, ${KEY.del} to delete, [ ] to layer`);
   }
 
   function selectSticker(el) {
@@ -1037,7 +1037,7 @@
     selectSticker(box);
     placeCaret(p, true);
     placeTbxBar();
-    toast("Type, then pick a text style in the bar above the box · drag the grip to move");
+    toast("Type, then pick a text style in the bar above the box, and drag the grip to move");
   }
 
   function syncTbxBar() {
@@ -3435,21 +3435,27 @@
 
   /* ------------------------------------------------------- content animations */
   // data-animate="count" on an element: count up from 0 on slide entry,
-  // preserving any non-numeric prefix/suffix and thousands separators.
+  // preserving any non-numeric prefix/suffix and the number's own grouping:
+  // "1 480 000 Kč" (spaces, thin or no-break), "12,345.6", "1.240", "1,5 %".
+  // standalone.py's COUNTABLE is the same pattern; keep the two in sync.
+  const COUNTABLE = /^(\D*?)(\d{1,3}(?:[ \u00a0\u2009\u202f',.]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)(\D*)$/;
   function animateCounts(slide) {
     if (editing || overviewOpen || reducedMotion()) return;
     $$('[data-animate="count"]', slide).forEach(el => {
       if (!countOriginal.has(el)) countOriginal.set(el, el.textContent);
       const src = countOriginal.get(el);
-      const m = src.match(/^(\D*)([\d,]*\.?\d+)(\D*)$/);
+      const m = src.trim().match(COUNTABLE);
       if (!m) return;
       const [, prefix, numStr, suffix] = m;
-      const decimals = (numStr.split(".")[1] || "").length;
-      const target = parseFloat(numStr.replace(/,/g, ""));
-      const grouped = numStr.includes(",");
-      const fmt = v => grouped
-        ? Number(v.toFixed(decimals)).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
-        : v.toFixed(decimals);
+      const sep = (numStr.match(/^\d{1,3}(\D)\d{3}/) || [])[1] || "";   // the grouping character, if any
+      const dm = numStr.match(/([.,])(\d+)$/);
+      const dec = dm && dm[1] !== sep ? dm : null;                      // a decimal part, by the other mark
+      const decimals = dec ? dec[2].length : 0;
+      const target = parseFloat(numStr.slice(0, dec ? -dec[0].length : undefined).replace(/\D/g, "") + (dec ? "." + dec[2] : ""));
+      const fmt = v => {
+        const [i, d] = v.toFixed(decimals).split(".");
+        return (sep ? i.replace(/\B(?=(\d{3})+(?!\d))/g, sep) : i) + (d ? dec[1] + d : "");
+      };
       if (!target) { el.textContent = src; return; }
       cancelAnimationFrame(el._countRaf);
       const dur = 1200, t0 = performance.now();
@@ -3579,7 +3585,7 @@
         if (el.checkVisibility ? !el.checkVisibility() : cs.display === "none") continue;
         const px = parseFloat(cs.fontSize) * (el.currentCSSZoom || 1);
         if (px < min) { min = px; minAt = el.className || el.tagName.toLowerCase(); }
-        if (!el.closest(".slide__chrome")) words += txt.split(/\s+/).length;
+        if (!el.closest(".slide__chrome")) words += txt.replace(/(?<![\d,.])\d{1,3}(?:[ \u00a0\u2009\u202f]\d{3})+(?!\d)/g, g => g.replace(/\s/g, "")).split(/\s+/).length;
         const fg = rgba(cs.color), bg = ground(el);
         if (fg && bg) {
           const a = fg[3];   // own colour only: a step waiting for its reveal is not low contrast
@@ -3661,10 +3667,10 @@
     const building = shown < steps;
     fillScaler("#pv-next", building ? cur : slides[index + 1], building ? shown + 1 : 0);
     const nextLbl = $("#pv-next-label");
-    if (nextLbl) nextLbl.textContent = building ? `Next · build ${shown + 1} of ${steps}` : slides[index + 1] ? "Next slide" : "Next · end of deck";
+    if (nextLbl) nextLbl.textContent = building ? `Next: build ${shown + 1} of ${steps}` : slides[index + 1] ? "Next slide" : "Next: end of deck";
     const aside = notesAside(cur);
     $("#pv-notes").innerHTML = aside ? aside.innerHTML : `<p class="presenter__no-notes">No notes for this slide.</p>`;
-    $("#pv-count").textContent = `${index + 1} / ${slides.length}` + (steps ? ` · build ${shown}/${steps}` : "");
+    $("#pv-count").textContent = `${index + 1} / ${slides.length}` + (steps ? `, build ${shown}/${steps}` : "");
   }
   const fmtElapsed = ms => {
     const s = Math.floor(ms / 1000);

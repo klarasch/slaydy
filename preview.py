@@ -2,8 +2,8 @@
 """Preview one deck in several catalogue styles, side by side (stylekit/GUIDE.md, "Show me 5 previews").
 
 Usage:  python3 preview.py <deck folder>/deck.html [style ...] [--slides 1,4] [--png sheet.png]
-        python3 preview.py --catalogue [style ...] [--ground light|dark|both] [--out page.html] [--png sheet.png]
-        python3 preview.py --board <folder> [style ...]
+        python3 preview.py --catalogue [style ...] [--ground light|dark|both] [--sample file] [--out page.html] [--png sheet.png]
+        python3 preview.py --board <folder> [style ...] [--sample file]
 
 Takes the deck's cover and one content slide (the first slide that is neither the cover, a
 divider nor the agenda, or the two numbers given with --slides) and renders them in each style
@@ -19,7 +19,15 @@ The deck itself is never touched. The page is throwaway: delete it once the look
 --catalogue is for curating the catalogue rather than choosing a look: it renders
 stylekit/sample.html (one of every treated layout) in every style, or the ones named, and writes
 `_catalogue.html` in the current folder (or --out). --ground keeps one ground, which halves
-the page.
+the page. --sample <file> renders another sample; styles/sample.html, when an install has one,
+is the default (a brand's sample in its own copy).
+
+In an install with a skeleton.html (a brand fork, BRANDING.md §6b), --catalogue and --board
+dress the sample in the brand: its slides go into the skeleton, so every theme, font, logo and
+custom.* link is the brand's, and the install's own files (themes/, fonts/, images/, custom/,
+anything else a deck copies, SKILL.md §3) go beside it. A style without light.css and dark.css
+keeps the skeleton's surfaces: its two rows are the first two names in the skeleton's
+data-themes (the one theme twice when it has none).
 
 --board makes the taste board (stylekit/GUIDE.md, "Training taste"): every slide of stylekit/sample.html
 in every style named, as a picture, laid out by layout so each treatment sits beside the others,
@@ -35,6 +43,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import standalone  # noqa: E402  (the same builder as every deck's single file)
 
+SECTION = r'<section class="slide[\s\S]*?</section>'
 FONT_LINK = re.compile(r'<link[^>]+href="https://fonts\.googleapis\.com/css2[^"]*"[^>]*>\n?')
 CHROME = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
           "google-chrome", "chromium", "chromium-browser"]
@@ -60,6 +69,47 @@ def style_info(name: str) -> tuple[str, str, str]:
     return (title.group(1).strip() if title else name,
             " ".join(para.group(1).split()) if para else "",
             link.group(0).strip() if link else "")
+
+
+def sample_deck() -> Path:
+    own = HERE / "styles" / "sample.html"
+    return own if own.is_file() else HERE / "stylekit" / "sample.html"
+
+
+def branded() -> bool:
+    """An install with its own skeleton.html renders samples in it (BRANDING.md §6b)."""
+    return (HERE / "skeleton.html").is_file()
+
+
+def in_skeleton(sample_html: str) -> str:
+    """The sample's slides inside this install's skeleton.html: the brand's own wiring."""
+    skel = (HERE / "skeleton.html").read_text(encoding="utf-8")
+    slides = "\n".join(re.findall(SECTION, sample_html))
+    use = (re.search(r'<body[^>]*\sdata-use="(\w+)"', sample_html) or [None, "both"])[1]
+    skel = re.sub(r'(<div class="deck">)[\s\S]*?(</div>)', lambda m: f"{m[1]}\n{slides}\n{m[2]}", skel, count=1)
+    return re.sub(r'(<meta name="slaydy-brief" content=")[^"]*', rf"\1format=deck; use={use}", skel, count=1)
+
+
+# what SKILL.md §3 leaves out of a deck folder, plus what only a repo has
+NOT_DECK = {"formats", "stylekit", "styles", "icons", "dist", "examples", "site", "tools", "node_modules"}
+
+
+def copy_install(t: Path) -> None:
+    """The install's own files a deck copies (SKILL.md §3), into the throwaway deck folder."""
+    ignore = set()
+    si = HERE / ".skillignore"
+    if si.is_file():
+        ignore = {ln.strip().strip("/") for ln in si.read_text(encoding="utf-8").splitlines()
+                  if ln.strip() and not ln.startswith("#")}
+    t.mkdir(parents=True, exist_ok=True)
+    for p in HERE.iterdir():
+        if p.name.startswith(".") or p.name in NOT_DECK or p.name in ignore:
+            continue
+        if p.is_dir():
+            shutil.copytree(p, t / p.name, ignore=shutil.ignore_patterns("*.md", "*.html", "*.py", "*.sh"),
+                            dirs_exist_ok=True)
+        elif p.suffix in (".css", ".js"):
+            shutil.copy(p, t / p.name)
 
 
 def pick_slides(sections: list[str], wanted: list[int] | None) -> list[str]:
@@ -105,9 +155,12 @@ def mini_deck(deck_html: str, slides: list[str], style: str, ground: str = "both
 
 
 def build(deck: Path, styles: list[str], wanted: list[int] | None, out: Path | None = None,
-          ground: str = "both") -> tuple[Path, int]:
+          ground: str = "both", sample: bool = False) -> tuple[Path, int]:
     deck_html = deck.read_text(encoding="utf-8")
-    sections = re.findall(r'<section class="slide[\s\S]*?</section>', deck_html)
+    dressed = sample and branded()
+    if dressed:
+        deck_html = in_skeleton(deck_html)
+    sections = re.findall(SECTION, deck_html)
     if not sections:
         sys.exit(f"no slides in {deck}")
     slides = pick_slides(sections, wanted)
@@ -119,7 +172,12 @@ def build(deck: Path, styles: list[str], wanted: list[int] | None, out: Path | N
         with tempfile.TemporaryDirectory() as tmp:
             # the deck's folder (its custom.*, images, fonts) under this skill's runtime and the style
             t = Path(tmp) / "deck"
-            shutil.copytree(deck.parent, t, ignore=shutil.ignore_patterns("*.html", "*.png", "*.pdf"))
+            if dressed:
+                copy_install(t)
+            elif sample:
+                shutil.copytree(deck.parent, t, ignore=shutil.ignore_patterns("*.html", "*.png", "*.pdf", "*.md"))
+            else:
+                shutil.copytree(deck.parent, t, ignore=shutil.ignore_patterns("*.html", "*.png", "*.pdf"))
             for f in ("runtime.js", "runtime.css", "runtime.min.js", "runtime.min.css"):
                 if (HERE / f).is_file():
                     shutil.copy(HERE / f, t / f)
@@ -181,14 +239,15 @@ CAPTURE = ("<style>html:root{--deck-pad:1}*,*::before,*::after{animation:none!im
            ".slide.is-active>*:not(.slide__wash){opacity:1!important;transform:none!important}</style>")
 
 
-def board(folder: Path, styles: list[str]) -> None:
+def board(folder: Path, styles: list[str], deck: Path) -> None:
     import json
     chrome = next((c for c in CHROME if shutil.which(c) or Path(c).is_file()), None)
     if not chrome:
         sys.exit("--board needs a local Chrome to take the pictures")
-    deck = HERE / "stylekit" / "sample.html"
     deck_html = deck.read_text(encoding="utf-8")
-    slides = re.findall(r'<section class="slide[\s\S]*?</section>', deck_html)
+    if branded():
+        deck_html = in_skeleton(deck_html)
+    slides = re.findall(SECTION, deck_html)
     layouts = []
     for i, sec in enumerate(slides, 1):
         kind = (re.search(r"slide--([\w-]+)", sec) or [None, ""])[1]
@@ -201,7 +260,10 @@ def board(folder: Path, styles: list[str]) -> None:
         src = HERE / "styles" / style
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp) / "deck"
-            shutil.copytree(deck.parent, t, ignore=shutil.ignore_patterns("*.html", "*.png", "*.pdf", "*.md"))
+            if branded():
+                copy_install(t)
+            else:
+                shutil.copytree(deck.parent, t, ignore=shutil.ignore_patterns("*.html", "*.png", "*.pdf", "*.md"))
             for f in ("runtime.js", "runtime.css", "runtime.min.js", "runtime.min.css"):
                 if (HERE / f).is_file():
                     shutil.copy(HERE / f, t / f)
@@ -242,7 +304,7 @@ def board(folder: Path, styles: list[str]) -> None:
 
 
 def main(argv: list[str]) -> None:
-    png, wanted, names, out, ground, cat, board_dir = None, None, [], None, "both", False, None
+    png, wanted, names, out, ground, cat, board_dir, sample = None, None, [], None, "both", False, None, None
     it = iter(argv)
     for a in it:
         if a == "--png":
@@ -251,6 +313,8 @@ def main(argv: list[str]) -> None:
             out = Path(next(it))
         elif a == "--ground":
             ground = next(it)
+        elif a == "--sample":
+            sample = Path(next(it))
         elif a == "--catalogue":
             cat = True
         elif a == "--board":
@@ -260,9 +324,9 @@ def main(argv: list[str]) -> None:
         else:
             names.append(a)
     if board_dir:
-        return board(board_dir, names or catalogue())
+        return board(board_dir, names or catalogue(), sample or sample_deck())
     if cat:
-        deck, styles = HERE / "stylekit" / "sample.html", names or catalogue()
+        deck, styles = sample or sample_deck(), names or catalogue()
         out = out or Path("_catalogue.html")
         wanted = wanted or list(range(1, len(re.findall(r'<section class="slide', deck.read_text(encoding="utf-8"))) + 1))
     elif not names or not names[0].endswith(".html") or ground not in ("light", "dark", "both"):
@@ -272,7 +336,7 @@ def main(argv: list[str]) -> None:
     unknown = [s for s in styles if not (HERE / "styles" / s / "style.css").is_file()]
     if unknown:
         sys.exit(f"not in the catalogue: {', '.join(unknown)} (styles/INDEX.md lists what is)")
-    out, height = build(deck, styles, wanted, out, ground)
+    out, height = build(deck, styles, wanted, out, ground, sample=cat)
     print(f"{out}  ({len(styles)} styles)")
     if png:
         screenshot(out, png, height)

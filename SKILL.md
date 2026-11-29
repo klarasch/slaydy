@@ -229,9 +229,10 @@ artifact page stays in `/tmp` too: the link is what reaches the user.
 - `standalone.py`, `standalone_hook.py`, `preview.py`, `lint.json` and `skeleton.html` — tools,
   not deck files
 - `stylekit/` — the guide, the taste board and the sample deck: tools, not deck files
-- `styles/` — not copied as a folder. The chosen style goes in as three files (§4): its
-  `light.css` and `dark.css` as `themes/<style>-light.css` and `themes/<style>-dark.css`, and its
-  `style.css` as `styles/<style>.css`
+- `styles/` — not copied as a folder. The chosen style goes in file by file (§4): its
+  `style.css` as `styles/<style>.css`, and its `light.css` and `dark.css`, when it has them, as
+  `themes/<style>-light.css` and `themes/<style>-dark.css`. A brand's style usually has neither
+  and takes the brand's theme, which comes from `themes/` as below
 - `icons/` — not copied as a folder; the symbols a deck uses are embedded into it as a sprite
   (`LAYOUTS.md`, Icons), so they travel inside `deck.html`
 - `themes/` — copy only the stylesheet(s) the deck links: the chosen theme, or every surface
@@ -307,7 +308,9 @@ Rough targets, checked on the outline and again in the critique (§6):
   a `quote`, a timeline, an image) rather than words under a headline.
 - **Grounds and scale go in a pattern or on one moment:** the cover as the look paints it (§4),
   the number that matters on the accent, the close on ink. About a quarter of the slides on a ground at most,
-  dividers included; past that, the ground stops meaning anything.
+  dividers included; past that, the ground stops meaning anything. This counts the grounds the
+  markup sets (`data-ground`, a slide's `data-theme`); a ground the style paints by itself is the
+  look's pattern and doesn't count.
 
 Not every slide has to be visual; a well-made `split` or `statement` is fine. The target is a
 deck where the slides that carry a relationship (a process, a comparison, a trend, a place in
@@ -532,6 +535,34 @@ something warmer, ask for Folio."). Nothing else goes under it.
 
 ## 4. Look and brand
 
+### Rules and taste
+
+This skill holds two kinds of instruction. **Rules** hold for every deck, branded or not: the
+density budgets and no overflow, the 16px floor, text contrast of 4.5:1, the skeleton and its
+wiring, the documented layout classes and scoped CSS (§10), no invented facts, and no typed
+separators. **Taste** is everything else about how a deck looks and paces, and what this file,
+`LAYOUTS.md` and `stylekit/GUIDE.md` say about it is upstream's house taste: the cover on a
+contrasting ground and dividers on the accent, a quarter of the slides on a ground at most,
+labels in mono, the layout mix and pacing (§3), the motion each tier adds, sans-serif type and
+hairlines, and the tells in §6 (a closing "Thank you" among them).
+
+Where they disagree, the first that speaks wins:
+
+1. The rules above.
+2. What the user asks for this deck.
+3. The brand: the standing orders at the top of this file, `themes/<brand>.md`, `skeleton.html`.
+4. `styles/TASTE.md`.
+5. The chosen style: its `style.md` rules and what its `style.css` paints.
+6. Upstream's taste, in these docs.
+
+So a brand's poster cover on its own ground, its label face, its closing line, its lime on every
+divider are its decisions. Follow them, never nudge them back toward upstream's look, and don't
+count them as faults in the critique. The lint marks upstream's taste as such: those lines are
+checks, never fixes, and a brand install doesn't get them (`standalone.py`, `lint.json`
+`"taste"`).
+
+### Which install this is
+
 Work out which install this is, in this order, and stop at the first that holds:
 
 1. **A brand.** `themes/` holds a stylesheet besides `base-light.css` and `base-dark.css`, or the
@@ -582,7 +613,8 @@ A deck in style `<s>`:
 - links `themes/<s>-light.css` (or `-dark` for a dark room) as `id="theme"`, then
   `<link rel="stylesheet" href="styles/<s>.css">`, before any `custom.css`; swaps the skeleton's
   font link for the style's **Fonts** line; sets `<body data-look="<s>" data-themes="<s>-light
-  <s>-dark">`.
+  <s>-dark">`. When the skeleton already links a style (a brand wires in its default), swap that
+  link and `data-look` for the chosen one and keep the rest of the skeleton as it is.
 - follows the style's **Rules** like a brand's (they beat §3's defaults; `TASTE.md` beats them),
   uses its **variants** where the content suits them, and leaves the cover's ground to the style.
 - gets its **signature** from ordinary markup (a `<strong>` in a headline, a section index): add
@@ -715,11 +747,11 @@ deck's title.
 
 | tier | what runs after the lint is clean |
 |---|---|
-| `template` | nothing more; speed matters more than certainty here |
-| `polished` | the critique pass below |
-| `bespoke` | the critique pass, plus stepping through every scene's beats (`formats/keynote.md` §6) |
+| `template` | the audit alone (the `--dump-dom` run below, no screenshot): overflow is the one fault the lint can't see |
+| `polished` | the audit and the critique pass below |
+| `bespoke` | the audit, the critique pass, and stepping through every scene's beats (`formats/keynote.md` §6) |
 
-Run it at any tier when the user asks for a check.
+Run the critique at any tier when the user asks for a check.
 
 **Render a contact sheet and the audit.** One headless Chrome run screenshots the runtime's own
 overview grid (every slide complete, reveals shown, no toolbar); a second reads
@@ -773,7 +805,8 @@ building the share file.
 6. **It matches its outline line,** point and treatment. A slide that drifted back to a list
    is the commonest failure.
 7. **It looks made by a person with taste, not by a tool.** A deck that looks generated has
-   tells; find them in the sheet and remove them, whatever the style:
+   tells; find them in the sheet and remove them, unless the brand, the taste or the style asks
+   for one (§4, "Rules and taste"):
    - every slide in the same rhythm: headline top left, a block under it, the same ground;
    - an eyebrow on every slide, or one that restates the headline;
    - `01 02 03` numbering on things that are not a sequence;
