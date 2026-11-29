@@ -137,7 +137,7 @@ def entries(text):
             continue
         title = block[4:].split("\n", 1)[0].strip()
         tags = (re.search(r"^\*\*([^*\n]+)\*\*\s*$", block, re.M) or [None, ""])[1]
-        m = re.search(r"\*\*Forks:\*\*\s*([\s\S]*?)(?:\n\s*\n|\Z)", block)
+        m = re.search(r"^\*\*Forks:\*\*\s*([\s\S]*?)(?:\n\s*\n|\Z)", block, re.M)
         forks = " ".join(m.group(1).split()) if m else ""
         word = (re.match(r"\**(\w+)", forks.lower()) or [None, "?"])[1]
         out.append((date, title, tags, word, forks))
