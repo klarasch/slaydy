@@ -1937,7 +1937,8 @@
     const doc = new DOMParser().parseFromString(await serialize({ inline: true }), "text/html");
     const body = doc.body;
     const title = body.querySelector("title")?.textContent || document.title || "Deck";
-    body.querySelectorAll("title, #slaydy-shell").forEach(n => n.remove());
+    body.querySelectorAll("title, #slaydy-shell, [data-slaydy-anchor]").forEach(n => n.remove());
+    const headBlock = artifactHeadBlock(doc);
     const keep = ["lang", "data-standalone", "data-view-only"];
     const shell = { html: {}, body: {} };
     keep.forEach(a => { if (doc.documentElement.hasAttribute(a)) shell.html[a] = doc.documentElement.getAttribute(a); });
@@ -1949,7 +1950,28 @@
       "body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}";
     const esc = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     return `<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>${reset}</style></head><body>` +
-      `<title>${esc(title)}</title>\n<script type="application/json" id="slaydy-shell">${json}</script>\n${body.innerHTML.trim()}\n</body></html>`;
+      `<title>${esc(title)}</title>\n<script type="application/json" id="slaydy-shell">${json}</script>\n` +
+      `<div hidden data-slaydy-anchor></div>\n${headBlock}${body.innerHTML.trim()}\n</body></html>`;
+  }
+  // The deck's head items (brief, font links, style/script[data-deck], themes) between the
+  // <!--slaydy-head--> markers. A page that opens with head-only tags is parsed with them in
+  // <head> until its first body element, so on a page published before the anchor <div> they
+  // sit in document.head, not in <body>: bring them back, or a save drops them. Only what lies
+  // between the markers is ours; the host's own head nodes stay out.
+  const HEAD_OPEN = "slaydy-head", HEAD_CLOSE = "/slaydy-head";
+  function artifactHeadBlock(doc) {
+    const inBody = [...doc.body.childNodes].some(n => n.nodeType === 8 && n.data.trim() === HEAD_OPEN);
+    if (inBody) return "";
+    const nodes = [...doc.head.childNodes];
+    const a = nodes.findIndex(n => n.nodeType === 8 && n.data.trim() === HEAD_OPEN);
+    const z = nodes.findIndex(n => n.nodeType === 8 && n.data.trim() === HEAD_CLOSE);
+    let ours = a >= 0 && z > a ? nodes.slice(a + 1, z).filter(n => n.nodeType === 1)
+      // markers lost too: fall back to what a deck puts in its head
+      : [...doc.head.querySelectorAll("meta[name^='slaydy'], link[rel='preconnect'], link[rel='stylesheet'], " +
+          "style[data-deck], script[data-deck], style[data-theme], style#standalone-guard")];
+    ours = ours.filter(n => n.id !== "slaydy-shell" && n.localName !== "title");
+    if (!ours.length) return "";
+    return `<!--${HEAD_OPEN}-->\n${ours.map(n => n.outerHTML).join("\n")}\n<!--${HEAD_CLOSE}-->\n`;
   }
 
   /* ---------------------------------------------- saving through serve.py */

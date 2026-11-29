@@ -67,6 +67,20 @@ catalogue copies `styles/` from upstream once; a brand fork may ship its own sty
 `--optical-trim: normal`; a fork that restyles `.display` margins should look at the new top trim.
 Nothing to delete.
 
+## 2026-11-29
+
+### Artifact saves keep the deck's head items
+**runtime, fix**
+- A page published with `--artifact` opens with head-only tags (title, shell, the brief, font
+  links, `style[data-deck]`), so the browser parsed them into `<head>` until the first body
+  element, and Save, which republishes `<body>`, dropped them: an autosaved deck lost its fonts,
+  its brief and any deck style. `--artifact` and Save now write a `<div hidden data-slaydy-anchor>`
+  before the `<!--slaydy-head-->` block, so the block stays in `<body>`. A page published before
+  this is repaired on its next save: the runtime takes back what lies between the markers in
+  `<head>` (and never the host's own head nodes). `--explode` strips the anchor.
+
+**Forks:** nothing.
+
 ## 2026-11-28 (serve branch)
 
 ### `serve.py`: run a deck from localhost, Save writes `deck.html`
