@@ -21,6 +21,21 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-29
 
+### Output modules: a fork can add Google Slides, pptx or any other output
+**docs, feature**
+- The description no longer says "Not for .pptx or Google Slides files". Upstream still makes
+  only HTML decks; with no `outputs/` folder, a request for another format gets one line saying
+  so and an HTML deck.
+- A fork may add `outputs/<name>.md`: frontmatter with `output`, `gains`, `loses` and `needs`,
+  then whatever the module does. `SKILL.md` §2 offers installed modules as an `output` decision
+  in the brief round, each with its own trade-off line, checks `needs` before using one, and
+  reads the rest of the file only once it is chosen. The module owns its own hand-off.
+  `CUSTOMIZING.md` "Outputs" has the contract; `outputs/` is fork-owned (`UPDATING.md` §1) and,
+  like `formats/`, never copied into a deck folder.
+
+**Forks:** nothing. To add an output, follow `CUSTOMIZING.md` "Outputs" and add its trigger
+words to the description in `SKILL.fork.md`.
+
 ### Brands are free: rules and upstream's taste, told apart
 **docs, fix**
 - `SKILL.md` §4 opens with "Rules and taste": the rules every deck keeps (budgets and no

@@ -25,7 +25,7 @@ themes/{base-light,base-dark}.css                            refreshed only if y
 
 Everything else in a fork — `SKILL.fork.md`, `skeleton.html`, `.skillignore`, your theme,
 your fonts, your logo, `custom.css`, `custom.js`, `custom/` or whatever your brand layer is
-called, `themes/default`, `styles/` (styles, `TASTE.md`, `INDEX.md`, `default`), `standalone_hook.py`,
+called, `themes/default`, `styles/` (styles, `TASTE.md`, `INDEX.md`, `default`), `outputs/`, `standalone_hook.py`,
 `lint.json`, your own icons — is yours, and no update touches it, and all of it
 ships. One duty comes with `skeleton.html`: when the changelog says the skeleton changed, port
 the change into yours by hand. The skeleton upstream is the "Deck skeleton" block in

@@ -1,6 +1,6 @@
 ---
 name: slaydy
-description: Generate branded, editable HTML slide decks, revise existing ones, and train a company brand theme. Use whenever the user wants slides, a slide deck, a presentation, a keynote, a pitch deck, a talk, or a deck for a meeting, all-hands, workshop, lecture or conference — including "make me a deck", "put this in slides", "turn this into a presentation". Also use to revise an existing slaydy deck.html (applying data-note change requests, rewriting or adding slides in place), and to set up a brand from a website URL, brand guidelines PDF, or logo. Not for .pptx or Google Slides files.
+description: Generate branded, editable HTML slide decks, revise existing ones, and train a company brand theme. Use whenever the user wants slides, a slide deck, a presentation, a keynote, a pitch deck, a talk, or a deck for a meeting, all-hands, workshop, lecture or conference — including "make me a deck", "put this in slides", "turn this into a presentation". Also use to revise an existing slaydy deck.html (applying data-note change requests, rewriting or adding slides in place), and to set up a brand from a website URL, brand guidelines PDF, or logo.
 ---
 
 # slaydy
@@ -70,6 +70,19 @@ Seven fields:
   **Read `formats/keynote.md` before writing a slide.** Always `bespoke` tier.
 
 Only read the file for the format in play. A `deck` never opens either one.
+
+**Output** is the file the user gets. Upstream makes one: the HTML deck. A fork may add others
+as output modules, `outputs/<name>.md` (a Google Slides or a pptx writer, say; `CUSTOMIZING.md`,
+"Outputs"). Each module opens with its `output`, what it `gains`, what it `loses` and what it
+`needs`; read past that only when the brief settles on its output, and from then on follow it.
+
+- **No `outputs/` folder:** the output is HTML and nobody is asked. A request for Google
+  Slides, a .pptx or another format gets one line saying this skill makes HTML decks that
+  export to PDF, and an HTML deck unless they'd rather not.
+- **Modules installed:** output is a brief decision (below). Default HTML, unless the request
+  named a format a module makes.
+- **Before using a module, check its `needs`** (connectors, tools). Missing: say which, and
+  offer HTML.
 
 **Use** is how the deck will be consumed, and it sets the type scale and the density budgets.
 Format is how you write it; use is how much fits on a slide.
@@ -147,6 +160,10 @@ rather than stated. It has three parts, in this order.
    - **at most one content question** that is genuinely open and changes the deck: which
      story leads, whether the pricing slide goes in. Never one you could answer yourself, and
      never one made up to fill the round.
+   - **output** — only when `outputs/` holds a module and the request didn't name a format.
+     Options: "HTML deck: the full design, motion, presenter view, edit in the browser" first,
+     then each module, labelled from its `output` with its own `gains` and `loses` as the
+     description. When output is open, the content question gives way: four decisions at most.
 
    When nothing else is open, the one question is the outline itself: "Go with this
    structure?", default "Go (Recommended)" carrying the outline as its preview.
@@ -225,7 +242,7 @@ artifact page stays in `/tmp` too: the link is what reaches the user.
 **everything in it**, byte for byte, except:
 
 - the `.md` docs — they are for you, not the deck
-- `formats/` — also for you
+- `formats/` and `outputs/` — also for you
 - `standalone.py`, `standalone_hook.py`, `preview.py`, `lint.json` and `skeleton.html` — tools,
   not deck files
 - `stylekit/` — the guide, the taste board and the sample deck: tools, not deck files
@@ -444,7 +461,8 @@ genuinely unavailable, say so and point at the deck's **Download copy** toolbar 
 
 ### Hand-off — pick by surface
 
-Three surfaces, three hand-offs. Use exactly one, in the user's language, adapted to your own
+Three surfaces, three hand-offs, all for the HTML deck; an output module hands off as its own
+file says. Use exactly one, in the user's language, adapted to your own
 phrasing but keeping every fact. Four lines at most; never name `deck.html`, `/tmp`, the runtime
 or any other internal path except where a template below does.
 

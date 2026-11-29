@@ -21,6 +21,7 @@ themes/base-light|base-dark.css (stock)         fonts/               your font f
                                                 skeleton.html        your deck.html shell: links, fonts, body attrs
                                                 styles/              your taste, your styles, the samples
                                                 styles/default       one style to use without asking (optional)
+                                                outputs/             other outputs than HTML: Slides, pptx (optional)
 ```
 
 Taking an update = overwriting the left column with the new release. If the folder is a git
@@ -50,7 +51,7 @@ then markdown — and `./build.sh` composes the shipped `SKILL.md` from it and u
 ```markdown
 ---
 name: acme-decks
-description: Generate editable, Acme-branded HTML slide decks and revise existing ones. Use whenever the user wants slides, a deck, a presentation, a keynote, a pitch, a talk — "make me a deck", "put this in slides". Also use to revise an existing deck.html this skill generated. Not for .pptx or Google Slides files.
+description: Generate editable, Acme-branded HTML slide decks and revise existing ones. Use whenever the user wants slides, a deck, a presentation, a keynote, a pitch, a talk — "make me a deck", "put this in slides". Also use to revise an existing deck.html this skill generated.
 ---
 
 **This install is brand-locked to Acme.** Always copy `themes/acme.css`, `fonts/` and
@@ -64,8 +65,8 @@ What happens at build:
   come through from upstream. Keep each value on one line, as upstream does — skill loaders
   are not all full YAML parsers. `description:` is required — leaving it out ships upstream's,
   which says "slaydy", which is the bug this file exists to fix. Say the brand in the first
-  clause, keep the trigger phrases (they are what makes "make me a deck" land here), and
-  keep the "Not for .pptx" tail.
+  clause, and keep the trigger phrases (they are what makes "make me a deck" land here). Add
+  a format's trigger words only when the fork has an output module for it ("Outputs").
 - **`name:` is the build's name** — `./build.sh` uses it for `dist/<name>/`, the zip, and the
   frontmatter, all the same. They have to agree: Claude Code keys a local skill on its folder,
   Claude Desktop's upload reads `name:` out of `SKILL.md` — a zip whose frontmatter still says
@@ -353,6 +354,7 @@ came to implement an asset-baking hook locally after upstream had already shippe
 | `data-look` | switches a style's treatments on, deck-wide | `<body>` attribute |
 | `data-variant` | a style's own composition of a stock layout | `<section>` attribute, "Variants" |
 | `styles/TASTE.md` | the taste every look stays inside | markdown, "Taste" |
+| `outputs/<name>.md` | another output than the HTML deck (Google Slides, pptx), offered in the brief | markdown, "Outputs" |
 | `custom.css` `custom.js` `custom/` | CSS after the theme, JS after the runtime, assets alongside | files, Layer 3 |
 | `--slide-bg` `--section-fg` | a slide's ground; the divider's text colour when its fill isn't the accent | CSS tokens |
 | `--wash-base` `--wash-opacity` | what the gradient wash flattens against in print; `0` turns it off | CSS tokens |
@@ -474,6 +476,35 @@ are accepted, and counted, outright. The file is yours; every key is optional:
 
 A layout of your own (`slide--<yours>`) needs no entry: the lint knows it from your stylesheet
 and applies no budgets to it.
+
+## Outputs — `outputs/`
+
+Upstream makes HTML decks and nothing else. A fork that also wants Google Slides, a .pptx or
+any other output adds a module: one markdown file in `outputs/`, plus whatever tools it needs
+beside it. The brief offers it (`SKILL.md` §2) and the user picks; one skill still covers both.
+
+A module opens with four lines of frontmatter, the only part slaydy reads before it is chosen:
+
+```
+---
+output: Google Slides
+gains: others add slides on the brand's own layouts; lives in Drive
+loses: motion, bespoke scenes, the audit; brand fonts become Google Fonts stand-ins
+needs: Google Slides and Google Drive connectors
+---
+```
+
+`gains` and `loses` are what the user sees in the brief, so write them as the trade-off a
+person would weigh, in a line each. Everything after the frontmatter is yours: the template
+it writes into, its layout map, how it checks fit, how it verifies, and its hand-off (§3 of
+`SKILL.md` covers only the HTML deck). It may reuse what the skill already settled (the brief,
+the outline, the brand's voice in `themes/<brand>.md`) or ignore it. Upstream never reads past
+the frontmatter, ships no module and makes no assumption about how one works, so no update
+can break it.
+
+Two things to do in the fork alongside it: add the format's trigger words to the
+`description:` in `SKILL.fork.md` ("…, or a Google Slides deck"), so requests for it reach
+this skill; and say in the module what to do when its `needs` aren't met.
 
 ## What not to do
 
