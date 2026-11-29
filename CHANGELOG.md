@@ -26,7 +26,8 @@ the named thing has something to do or to delete), **port** (every fork has to a
   look's (§3 no longer says "the cover on ink"). `data-themes` lists a look's light and dark pair
   or a brand's surfaces; the old "several themes on offer" case is gone. On a chat surface with
   the `Artifact` tool the artifact page stays in scratch space. §5 puts the standalone exception
-  before the artifact case. Stale names (Soft, Broadsheet, `air`) replaced with current samples.
+  before the artifact case. §4: a brand fork's own styles are offered only when its rules say
+  so (as `BRANDING.md` §6b has it), and `themes/default` naming `base-light` settles no look. Stale names (Soft, Broadsheet, `air`) replaced with current samples.
 - `UPDATING.md` §1 lists `preview.py` and `stylekit/` as release-owned and `styles/` as the
   fork's. `BRANDING.md` "Chat update" keeps the branded skill's `styles/` instead of upstream's
   samples. References to "Training taste" and "Show me 5 previews" point at `stylekit/GUIDE.md`.

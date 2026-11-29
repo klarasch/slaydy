@@ -515,10 +515,10 @@ Work out which install this is, in this order, and stop at the first that holds:
 
 1. **A brand.** `themes/` holds a stylesheet besides `base-light.css` and `base-dark.css`, or the
    standing orders at the top of this file name a theme. The brand decides colours and type:
-   "Brand selection" below. Its own styles and taste, if the fork has `styles/` (`BRANDING.md`
-   §6b), work as below.
+   "Brand selection" below. Its own styles, if the fork has `styles/`, are offered only when the
+   brand's rules say so (`BRANDING.md` §6b), and then work as below.
 2. **A settled look.** `styles/default` names a style: use it, as "Using a style" says, and ask
-   nothing about the look.
+   nothing about the look. (`themes/default` naming `base-light` settles nothing here.)
 3. **A stock install with styles.** `styles/INDEX.md` exists: the look is a brief decision (§2).
 4. **No styles.** The stock pair, below.
 
