@@ -807,6 +807,10 @@ def store_asset(imgdir: Path, uri: str) -> str:
 
 SHELL_RE = re.compile(r'<script type="application/json" id="slaydy-shell">([\s\S]*?)</script>\n?')
 HEAD_OPEN, HEAD_CLOSE = "<!--slaydy-head-->", "<!--/slaydy-head-->"
+# an element before the head items opens <body>: a page that starts with head-only tags is
+# parsed with them in <head>, where a save from the runtime would not see them
+ANCHOR = "<div hidden data-slaydy-anchor></div>"
+ANCHOR_RE = re.compile(r"<div hidden(?:=\"\")? data-slaydy-anchor(?:=\"\")?></div>\n?")
 
 
 def _attrs(s: str) -> dict:
@@ -828,7 +832,7 @@ def to_artifact(html: str) -> str:
     shell = json.dumps({"html": keep, "body": _attrs(battrs)}, ensure_ascii=False).replace("<", "\\u003c")
     return (f"<title>{title.group(1) if title else 'Deck'}</title>\n"
             f'<script type="application/json" id="slaydy-shell">{shell}</script>\n'
-            f"{HEAD_OPEN}\n{head.strip()}\n{HEAD_CLOSE}\n{body.strip()}\n")
+            f"{ANCHOR}\n{HEAD_OPEN}\n{head.strip()}\n{HEAD_CLOSE}\n{body.strip()}\n")
 
 
 def from_artifact(html: str) -> str:
@@ -842,6 +846,7 @@ def from_artifact(html: str) -> str:
         sys.exit("no slaydy-shell found — is this an artifact page built with --artifact?")
     shell = json.loads(sm.group(1))
     content = SHELL_RE.sub("", content, count=1)
+    content = ANCHOR_RE.sub("", content)
     tm = re.search(r"<title>([\s\S]*?)</title>\s*", content)
     title = tm.group(0).strip() if tm else "<title>Deck</title>"
     content = content.replace(tm.group(0), "", 1) if tm else content
