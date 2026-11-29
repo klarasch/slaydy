@@ -5,8 +5,8 @@
 [data-look="grid"] .eyebrow { font-weight: 700; }
 [data-look="grid"] .h3 { font-weight: 700; }
 
-/* cover: the meta line sits under a heavy rule */
-[data-look="grid"] .slide--title .meta { border-top: 4px solid currentColor; padding-top: 22px; }
+/* cover: plain, nothing ruled */
+[data-look="grid"] .slide--title .meta { border-top: 0; padding-top: 0; }
 [data-look="grid"] .slide--title .meta { color: var(--fg); font-weight: 600; letter-spacing: 0; }
 
 /* the signature: section dividers on the plain ground, the number set huge in red */
@@ -21,14 +21,12 @@
   letter-spacing: -.06em; opacity: 1; color: var(--accent);
   margin: 0 0 28px -.04em;
 }
-[data-look="grid"] .slide--section .display {
-  border-top: 4px solid currentColor; padding-top: 22px; width: 100%; max-width: none;
-}
+[data-look="grid"] .slide--section .display { width: 100%; max-width: none; }
 
 /* cards: three columns opened by a heavy rule, the number in red at headline weight */
 [data-look="grid"] .slide--cards .cards { gap: 40px; }
 [data-look="grid"] .slide--cards .card {
-  background: none; border: 0; border-top: 4px solid var(--fg); border-radius: 0;
+  background: none; border: 0; border-top: 1px solid var(--faint); border-radius: 0;
   padding: 22px 0 0; gap: 14px;
 }
 [data-look="grid"] .slide--cards .card .num {
@@ -39,7 +37,7 @@
 [data-look="grid"] .slide--compare .compare { gap: 48px; }
 [data-look="grid"] .slide--compare .col,
 [data-look="grid"] .slide--compare .col--accent {
-  background: none; border: 0; border-top: 4px solid var(--fg); border-radius: 0; padding: 22px 0 0;
+  background: none; border: 0; border-top: 1px solid var(--faint); border-radius: 0; padding: 22px 0 0;
 }
 [data-look="grid"] .slide--compare .col--accent { border-top-color: var(--accent); }
 [data-look="grid"] .slide--compare .col--accent .h3 { color: var(--accent); }
@@ -52,22 +50,20 @@
 }
 [data-look="grid"] .slide--bullets li { padding-left: 64px; }
 
-/* stats: a heavy rule over each figure instead of dividers between them */
+/* stats: a red hairline over each figure instead of dividers between them */
 [data-look="grid"] .slide--stats .stats { gap: 40px; }
 [data-look="grid"] .slide--stats .stat,
-[data-look="grid"] .slide--stats .stat:first-child { border-left: 0; padding: 22px 0 0; border-top: 4px solid var(--fg); }
+[data-look="grid"] .slide--stats .stat:first-child { border-left: 0; padding: 22px 0 0; border-top: 1px solid var(--accent); }
 
-/* timeline: no dots; each step is a ruled column, the date in red */
-[data-look="grid"] .slide--timeline .timeline { padding-top: 0; gap: 28px; }
-[data-look="grid"] .slide--timeline .timeline::before { display: none; }
-[data-look="grid"] .slide--timeline .step { border-top: 4px solid var(--fg); padding-top: 18px; }
-[data-look="grid"] .slide--timeline .step::before { display: none; }
+/* timeline: a hairline with ink dots, the date in red */
+[data-look="grid"] .slide--timeline .timeline::before { height: 1px; top: 6px; background: var(--fg); }
+[data-look="grid"] .slide--timeline .step::before { width: 13px; height: 13px; box-shadow: none; background: var(--fg); }
 [data-look="grid"] .slide--timeline .step .caption { font-weight: 700; }
 
 /* bento: ruled cells, no fills; the accent cell's rule and figure go red */
 [data-look="grid"] .slide--bento .bento { gap: 28px 32px; }
 [data-look="grid"] .slide--bento .cell:not(.cell--media) {
-  background: none; border: 0; border-top: 4px solid var(--fg); border-radius: 0;
+  background: none; border: 0; border-top: 1px solid var(--faint); border-radius: 0;
   padding: 18px 0 0; justify-content: flex-start; color: var(--fg);
 }
 [data-look="grid"] .slide--bento .cell--accent:not(.cell--media) { border-top-color: var(--accent); }
@@ -75,11 +71,33 @@
 [data-look="grid"] .slide--bento .cell--accent :is(.stat__num, .h3, .glyph) { color: var(--accent); }
 
 /* table: a heavy rule under the head, ink not red */
-[data-look="grid"] .slide--table thead th { color: var(--fg); border-bottom: 3px solid var(--fg); }
+[data-look="grid"] .slide--table thead th { color: var(--fg); border-bottom: 1px solid var(--fg); }
 [data-look="grid"] .slide--table td { color: var(--fg); }
 
 /* code, quote: square and ruled */
 [data-look="grid"] .slide--code pre { border-radius: 0; box-shadow: none; }
 [data-look="grid"] .slide--code pre::before { border-radius: 0; }
-[data-look="grid"] .slide--quote blockquote { font-weight: 700; letter-spacing: -.035em; border-left: 6px solid var(--accent); padding-left: 36px; }
+[data-look="grid"] .slide--quote blockquote { font-weight: 700; letter-spacing: -.035em; border-left: 1px solid var(--accent); padding-left: 36px; font-weight: 500; }
 [data-look="grid"] .slide--quote figcaption { padding-left: 42px; }
+
+
+/* the cover: always on a contrasting ground (the accent field), the title bigger and bolder than
+   any other slide's. A deck's own data-ground on the cover still wins. */
+[data-look="grid"] .slide--title:not([data-ground]) { background: var(--accent-ground); color: var(--accent-ground-fg); }
+[data-look="grid"] .slide--title:not([data-ground]) > * {
+  --fg: var(--accent-ground-fg); --bg: var(--accent-ground); --accent: var(--accent-ground-accent);
+  --muted: color-mix(in oklab, var(--accent-ground-fg) 84%, transparent);
+  --faint: color-mix(in oklab, var(--accent-ground-fg) 22%, transparent);
+  --surface: color-mix(in oklab, var(--accent-ground-fg) 10%, var(--accent-ground));
+  --eyebrow-color: var(--muted);
+}
+[data-look="grid"] .slide--title .display {
+  font-size: calc(var(--t-display, 92px) * 1.25 * var(--k, 1)); font-weight: 800; max-width: 14ch;
+}
+
+/* a key milestone: data-key on a .step. The marker scaled up in place, in the accent, the date and name in it */
+[data-look="grid"] .slide--timeline .step[data-key]::before {
+  transform: scale(1.75); background: var(--accent); border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+[data-look="grid"] .slide--timeline .step[data-key] :is(.caption, .h3) { color: var(--accent); }

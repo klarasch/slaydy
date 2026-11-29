@@ -1,0 +1,35 @@
+/* style: ink, light. Tokens only; the composition is in style.css. */
+:root {
+  --app-bg: #e6e6e4;
+  --bg: #fafaf9;
+  --fg: #0b0d10;
+  --muted: rgba(11, 13, 16, 0.6);
+  --faint: rgba(11, 13, 16, 0.14);
+  --surface: #f0f0ee;
+  --accent: #0068c9;
+  --accent-2: #2d5b73;
+  --accent-fg: #ffffff;
+  --wash-opacity: 0;
+  --deck-shadow: 0 30px 80px -44px rgba(11, 13, 16, 0.28);
+  --font-display: "Host Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Host Grotesk", "Inter", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-label: var(--font-mono);
+  --font-serif: var(--font-display);
+  --code-com: var(--muted);
+  --accent-ground: #0b0d10;
+  --accent-ground-fg: #ecebe6;
+  --accent-ground-accent: #1fb6ff;
+  --ink-ground: #0b0d10;
+  --ink-ground-fg: #ecebe6;
+  --ink-ground-accent: #1fb6ff;
+  --heading-weight: 500;
+  --heading-tracking: 1.15;
+  --eyebrow-case: uppercase;
+  --eyebrow-tracking: .1em;
+  --eyebrow-color: var(--muted);
+  --chrome-tracking: .06em;
+  --card-radius: 0;
+  --media-radius: 0;
+  --slide-radius: 4px;
+}

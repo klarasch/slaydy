@@ -1,11 +1,11 @@
 /* style: spec, light. Tokens only; the composition is in style.css. */
 :root {
-  --app-bg: #e4e4df;
-  --bg: #f6f6f2;
+  --app-bg: #e8e8e6;
+  --bg: #fbfbfa;
   --fg: #121412;
   --muted: rgba(18, 20, 18, 0.62);
   --faint: rgba(18, 20, 18, 0.12);
-  --surface: #ecece6;
+  --surface: #f1f1ef;
   --accent: #0b7a4b;
   --accent-2: #1f5fbf;
   --accent-fg: #ffffff;

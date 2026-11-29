@@ -1,0 +1,36 @@
+/* style: folio, dark. Tokens only; the composition is in style.css. */
+:root {
+  --app-bg: #000000;
+  --bg: #0e0e10;
+  --fg: #f6f6f4;
+  --muted: rgba(246, 246, 244, 0.64);
+  --faint: rgba(246, 246, 244, 0.12);
+  --surface: #18181b;
+  --accent: #ff5fa8;
+  --accent-2: #7d93ff;
+  --accent-fg: #0e0e10;
+  --wash-opacity: 0;
+  --font-display: "Newsreader", Georgia, serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-label: var(--font-body);
+  --font-serif: var(--font-display);
+  --code-com: var(--muted);
+  --accent-ground: #c4005f;
+  --accent-ground-fg: #ffffff;
+  --accent-ground-accent: #ffffff;
+  --ink-ground: #f6f6f4;
+  --ink-ground-fg: #0e0e10;
+  --ink-ground-accent: #c4005f;
+  --heading-weight: 500;
+  --heading-tracking: .9;
+  --heading-em-style: italic;
+  --quote-style: italic;
+  --eyebrow-case: uppercase;
+  --eyebrow-tracking: .08em;
+  --eyebrow-color: var(--fg);
+  --chrome-tracking: .02em;
+  --card-radius: 0;
+  --media-radius: 0;
+  --slide-radius: 4px;
+}

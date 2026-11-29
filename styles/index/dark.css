@@ -1,0 +1,35 @@
+/* style: index, dark. Tokens only; the composition is in style.css. */
+:root {
+  --app-bg: #000000;
+  --bg: #0a0a0a;
+  --fg: #f4f4f2;
+  --muted: rgba(244, 244, 242, 0.6);
+  --faint: rgba(244, 244, 242, 0.14);
+  --surface: #161616;
+  --accent: #2bd99a;
+  --accent-2: #ff7a3d;
+  --accent-fg: #0a0a0a;
+  --wash-opacity: 0;
+  --font-display: "Instrument Sans", "Inter", system-ui, sans-serif;
+  --font-body: "Instrument Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-label: var(--font-mono);
+  --font-serif: var(--font-display);
+  --code-com: var(--muted);
+  --accent-ground: #00704a;
+  --accent-ground-fg: #ffffff;
+  --accent-ground-accent: #ffffff;
+  --ink-ground: #f4f4f2;
+  --ink-ground-fg: #0a0a0a;
+  --ink-ground-accent: #00704a;
+  --heading-weight: 600;
+  --heading-tracking: 1.2;
+  --eyebrow-case: uppercase;
+  --eyebrow-tracking: .06em;
+  --eyebrow-color: var(--fg);
+  --chrome-tracking: .04em;
+  --card-radius: 0;
+  --media-radius: 0;
+  --slide-radius: 4px;
+  --sep: "/";
+}

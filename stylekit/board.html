@@ -1,0 +1,243 @@
+<!-- slaydy taste board: preview.py --board fills the __ markers. Publish with capabilities
+     {db: {}, user: {}}; marks land in the `feedback` collection, one doc per <style>-<nn>,
+     style-<style> and words-always / words-never / words-refs, each {vote, note, at}. -->
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* layout: a long review sheet. One band per layout, the seven styles side by side in a scroll strip,
+   then a verdict per style, then the user's own words. The slides are the colour; the page stays quiet. */
+:root {
+  --bg: #f4f4f1; --panel: #ffffff; --fg: #17181a; --muted: #5d6066; --line: #dcdcd6;
+  --accent: #2f3cff; --love: #0f7a4a; --no: #b3261e; --fine: #6b6f76;
+  --ui: "Inter", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111214; --panel: #1a1b1e; --fg: #ececee; --muted: #a1a4ab; --line: #2c2e33;
+  --accent: #8c95ff; --love: #4ccf8e; --no: #ff8a80; --fine: #a1a4ab; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111214; --panel: #1a1b1e; --fg: #ececee; --muted: #a1a4ab; --line: #2c2e33;
+  --accent: #8c95ff; --love: #4ccf8e; --no: #ff8a80; --fine: #a1a4ab; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--ui);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 80px; }
+main { max-width: 1480px; margin: 0 auto; display: grid; gap: 44px; }
+h1 { font-size: 30px; line-height: 1.15; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+p { margin: 0; }
+.intro { display: grid; gap: 10px; max-width: 72ch; }
+.intro p { color: var(--muted); }
+.status { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+  padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.status b { font-weight: 600; }
+.status .spacer { flex: 1; }
+.pill { font: 500 12px/1 var(--mono); padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.pill.ok { color: var(--love); border-color: currentColor; }
+.pill.warn { color: var(--no); border-color: currentColor; }
+button { font: inherit; color: inherit; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 13px; }
+.btn:hover { border-color: var(--fg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.band { display: grid; gap: 12px; }
+.band header { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.band header p { color: var(--muted); font-size: 14px; }
+.strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(300px, 1fr); gap: 14px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
+.cell { scroll-snap-align: start; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.cell[data-vote="love"] { border-color: var(--love); box-shadow: 0 0 0 1px var(--love); }
+.cell[data-vote="no"] { opacity: .62; }
+.cell img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; background: var(--bg); }
+.meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sname { font: 500 12px/1 var(--mono); color: var(--muted); text-transform: lowercase; }
+.votes { display: flex; gap: 4px; }
+.vote { border: 1px solid var(--line); background: transparent; border-radius: 6px; padding: 4px 9px; font-size: 12px; cursor: pointer; color: var(--muted); }
+.vote[aria-pressed="true"][data-v="love"] { color: var(--panel); background: var(--love); border-color: var(--love); }
+.vote[aria-pressed="true"][data-v="fine"] { color: var(--panel); background: var(--fine); border-color: var(--fine); }
+.vote[aria-pressed="true"][data-v="no"] { color: var(--panel); background: var(--no); border-color: var(--no); }
+textarea { width: 100%; min-height: 38px; resize: vertical; font: 13px/1.4 var(--ui); color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+textarea::placeholder { color: var(--muted); }
+.styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.scard { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; align-content: start; }
+.scard p { font-size: 14px; color: var(--muted); }
+.scard h2 a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .2em; }
+.scard h2 a:hover { text-decoration-color: currentColor; }
+.scard .sig { color: var(--fg); }
+.scard .sig b { font-weight: 600; }
+.words { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.words label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.words textarea { min-height: 120px; font-size: 14px; }
+dialog { border: 0; padding: 0; background: transparent; max-width: min(1280px, 96vw); }
+dialog::backdrop { background: rgba(0,0,0,.78); }
+dialog img { width: 100%; display: block; border-radius: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<main>
+  <section class="intro">
+    <h1>__TITLE__</h1>
+    <p>Every layout the styles restyle, in each of these sample styles, side by side. These are samples to react to, not a menu: mark what you love and what you never want, and say why in a few words. Mixing is the point. "Grid's cards with Soft's compare" is a useful answer.</p>
+    <p>Your marks save as you go. When you're done, tell Claude in the chat and it turns them into your taste profile and the styles that come out of it.</p>
+  </section>
+
+  <div class="status" role="status">
+    <span><b id="count">0</b> of <span id="total">0</span> marked</span>
+    <span class="pill" id="save">Connecting</span>
+    <span class="spacer"></span>
+    <button class="btn" id="copy" type="button">Copy all feedback</button>
+  </div>
+
+  <section id="layouts" style="display:grid;gap:40px"></section>
+
+  <section class="band" id="refs-band">
+    <header><h2>Studios and brands</h2><p>Open each in a new tab. What do you love about it, and what would you never want?</p></header>
+    <div class="styles" id="refs"></div>
+  </section>
+
+  <section class="band">
+    <header><h2>Each style as a whole</h2><p>Keep it as a sample, change it, or drop it.</p></header>
+    <div class="styles" id="styles"></div>
+  </section>
+
+  <section class="band">
+    <header><h2>In your own words</h2></header>
+    <div class="words">
+      <label for="w-always">What every deck of yours should do<textarea id="w-always" data-id="words-always" placeholder="Big type, one idea per slide, rules not boxes…"></textarea></label>
+      <label for="w-never">What a deck should never do<textarea id="w-never" data-id="words-never" placeholder="No narrow serifs, no middle dots, no gradients…"></textarea></label>
+      <label for="w-refs">Looks you love: sites, decks, brands, designers<textarea id="w-refs" data-id="words-refs" placeholder="Links or names, and what you like about each"></textarea></label>
+    </div>
+  </section>
+</main>
+
+<dialog id="zoom"><img alt=""></dialog>
+
+<script>
+const STYLES = __STYLES__;
+const LAYOUTS = __LAYOUTS__;
+const REFS = __REFS__;
+const state = {};
+let db = null, saving = 0, failed = false;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, attrs = {}, kids = []) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "text") n.textContent = v; else n.setAttribute(k, v); } kids.forEach(k => n.append(k)); return n; };
+
+function voteButtons(id, labels) {
+  const wrap = el("div", { class: "votes", role: "group", "aria-label": "Your mark" });
+  for (const [v, label] of labels) {
+    const b = el("button", { class: "vote", type: "button", "data-v": v, "data-id": id, "aria-pressed": "false", text: label });
+    b.addEventListener("click", () => setVote(id, state[id]?.vote === v ? "" : v));
+    wrap.append(b);
+  }
+  return wrap;
+}
+function note(id, placeholder) {
+  const t = el("textarea", { "data-id": id, id: "n-" + id, rows: "1", placeholder });
+  t.addEventListener("input", () => queueNote(id, t.value));
+  return t;
+}
+function build() {
+  const host = $("#layouts");
+  for (const [n, name, ask] of LAYOUTS) {
+    const strip = el("div", { class: "strip" });
+    for (const s of STYLES) {
+      const id = s.id + "-" + n;
+      const img = el("img", { src: "img/" + id + "__EXT__", alt: s.name + ", " + name, loading: "lazy", width: "800", height: "450" });
+      img.addEventListener("click", () => { $("#zoom img").src = img.src; $("#zoom img").alt = img.alt; $("#zoom").showModal(); });
+      strip.append(el("article", { class: "cell", "data-cell": id }, [
+        img,
+        el("div", { class: "meta" }, [el("span", { class: "sname", text: s.name }), voteButtons(id, [["love", "Love"], ["fine", "Fine"], ["no", "No"]])]),
+        note(id, "Why, or what to change"),
+      ]));
+    }
+    host.append(el("section", { class: "band" }, [el("header", {}, [el("h2", { text: name }), el("p", { text: ask })]), strip]));
+  }
+  const sh = $("#styles");
+  for (const s of STYLES) {
+    const id = "style-" + s.id;
+    const sig = el("p", { class: "sig" }); sig.append(el("b", { text: "Signature: " }), document.createTextNode(s.signature));
+    sh.append(el("article", { class: "scard", "data-cell": id }, [
+      el("h2", { text: s.name }), el("p", { text: s.about }), sig,
+      voteButtons(id, [["love", "Keep"], ["fine", "Change"], ["no", "Drop"]]),
+      note(id, "What to keep, change or take from it"),
+    ]));
+  }
+  const rh = $("#refs");
+  if (!REFS.length) $("#refs-band").hidden = true;
+  for (const r of REFS) {
+    const a = el("a", { href: r.url, target: "_blank", rel: "noopener", text: r.name });
+    rh.append(el("article", { class: "scard", "data-cell": r.id }, [
+      el("h2", {}, [a]), el("p", { text: r.about }),
+      voteButtons(r.id, [["love", "Love"], ["fine", "Some of it"], ["no", "Not me"]]),
+      note(r.id, "What you love, or what to avoid"),
+    ]));
+  }
+  document.querySelectorAll(".words textarea").forEach(t => t.addEventListener("input", () => queueNote(t.dataset.id, t.value)));
+  $("#total").textContent = LAYOUTS.length * STYLES.length + STYLES.length + REFS.length;
+  $("#zoom").addEventListener("click", () => $("#zoom").close());
+}
+function paint(id) {
+  const v = state[id]?.vote || "";
+  document.querySelectorAll('.vote[data-id="' + id + '"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+  const cell = document.querySelector('[data-cell="' + id + '"]'); if (cell) cell.dataset.vote = v;
+  const t = document.querySelector('textarea[data-id="' + id + '"]');
+  if (t && document.activeElement !== t) t.value = state[id]?.note || "";
+  $("#count").textContent = Object.entries(state).filter(([k, x]) => x.vote && !k.startsWith("words-")).length;
+}
+function showSave() {
+  const p = $("#save");
+  if (!db) { p.className = "pill warn"; p.textContent = "Not saving here: use Copy all feedback"; return; }
+  if (failed) { p.className = "pill warn"; p.textContent = "Last save failed: use Copy all feedback"; return; }
+  p.className = "pill ok"; p.textContent = saving ? "Saving" : "Saved";
+}
+async function persist(id) {
+  try { localStorage.setItem("taste-board", JSON.stringify(state)); } catch {}
+  if (!db) return showSave();
+  saving++; showSave();
+  try { await db.doc("feedback/" + id).set({ vote: state[id]?.vote || "", note: state[id]?.note || "", at: Date.now() }); failed = false; }
+  catch { failed = true; }
+  saving--; showSave();
+}
+function setVote(id, v) { state[id] = { ...(state[id] || {}), vote: v }; paint(id); persist(id); }
+const timers = {};
+function queueNote(id, text) {
+  state[id] = { ...(state[id] || {}), note: text };
+  clearTimeout(timers[id]); timers[id] = setTimeout(() => persist(id), 700);
+}
+function exportText() {
+  const lines = [document.title];
+  const by = id => state[id] || {};
+  for (const [n, name] of LAYOUTS) {
+    const rows = STYLES.map(s => [s, by(s.id + "-" + n)]).filter(([, x]) => x.vote || x.note);
+    if (rows.length) { lines.push("", name + ":"); rows.forEach(([s, x]) => lines.push("  " + s.name + ": " + (x.vote || "-") + (x.note ? ". " + x.note : ""))); }
+  }
+  const st = STYLES.map(s => [s, by("style-" + s.id)]).filter(([, x]) => x.vote || x.note);
+  if (st.length) { lines.push("", "Styles:"); st.forEach(([s, x]) => lines.push("  " + s.name + ": " + ({ love: "keep", fine: "change", no: "drop" }[x.vote] || "-") + (x.note ? ". " + x.note : ""))); }
+  const rs = REFS.map(r => [r, by(r.id)]).filter(([, x]) => x.vote || x.note);
+  if (rs.length) { lines.push("", "References:"); rs.forEach(([r, x]) => lines.push("  " + r.name + ": " + ({ love: "love", fine: "some of it", no: "not me" }[x.vote] || "-") + (x.note ? ". " + x.note : ""))); }
+  for (const [k, label] of [["words-always", "Always"], ["words-never", "Never"], ["words-refs", "Looks I love"]]) if (by(k).note) lines.push("", label + ": " + by(k).note);
+  return lines.join("\n");
+}
+$("#copy").addEventListener("click", async () => {
+  const text = exportText();
+  try { await navigator.clipboard.writeText(text); $("#copy").textContent = "Copied"; }
+  catch { const t = el("textarea"); t.value = text; document.body.append(t); t.select(); $("#copy").textContent = "Selected below: copy it"; }
+  setTimeout(() => $("#copy").textContent = "Copy all feedback", 2500);
+});
+
+build();
+try { Object.assign(state, JSON.parse(localStorage.getItem("taste-board") || "{}")); } catch {}
+Object.keys(state).forEach(paint);
+showSave(); $("#save").textContent = "Connecting"; $("#save").className = "pill";
+(async () => {
+  db = await (window.claude?.use ? claude.use("db") : null);
+  if (!db) return showSave();
+  let heard = false;
+  const timer = setTimeout(() => { if (!heard) { failed = true; showSave(); } }, 10000);
+  db.collection("feedback").onSnapshot(snap => {
+    clearTimeout(timer); heard = true; failed = false;
+    for (const d of snap.docs) { const x = d.data() || {}; state[d.id] = { vote: x.vote || "", note: x.note || "" }; paint(d.id); }
+    showSave();
+  }, () => { clearTimeout(timer); failed = true; showSave(); });
+})();
+</script>

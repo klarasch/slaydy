@@ -1,0 +1,99 @@
+/* style: block — composition. Scoped to <body data-look="block">; colours from the token pair.
+   A consumer-brand system: three saturated colour fields (yellow, cobalt, coral) used as solid
+   blocks, never tints; heavy, friendly display type set big; square corners and tight gutters.
+   --block-1/2/3 and their -fg inks live in the token files. The signature is the colour field:
+   the cover and every divider are one solid yellow field with the words set at wordmark size. */
+
+/* a tile in one of the three fields: the ink and every token its children read */
+[data-look="block"] :is(.slide--cards .card:nth-child(3n+1), .slide--stats .stat:nth-child(3n+1)) {
+  --tile: var(--block-1); --tile-fg: var(--block-1-fg);
+}
+[data-look="block"] :is(.slide--cards .card:nth-child(3n+2), .slide--stats .stat:nth-child(3n+2)) { --tile: var(--block-2); --tile-fg: var(--block-2-fg); }
+[data-look="block"] :is(.slide--cards .card:nth-child(3n), .slide--stats .stat:nth-child(3n)) { --tile: var(--block-3); --tile-fg: var(--block-3-fg); }
+[data-look="block"] :is(.slide--cards .card, .slide--stats .stat, .slide--compare .col--accent) {
+  background: var(--tile); color: var(--tile-fg);
+  --fg: var(--tile-fg); --muted: color-mix(in oklab, var(--tile-fg) 86%, transparent); --accent: var(--tile-fg);
+}
+
+[data-look="block"] .eyebrow { font-weight: 600; }
+[data-look="block"] :is(.display, .h1) { line-height: .92; letter-spacing: -.035em; }
+[data-look="block"] .h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: -.02em; }
+
+/* the signature: cover and dividers as one colour field, the words at wordmark size */
+[data-look="block"] .slide--title .meta { border-top: 0; padding-top: 0; font-weight: 600; letter-spacing: 0; color: var(--fg); }
+[data-look="block"] .slide--section .display { font-size: calc(var(--t-display, 92px) * 1.5 * var(--k, 1)); letter-spacing: -.05em; line-height: .88; }
+[data-look="block"] .slide--section .index {
+  font: 800 calc(var(--t-display, 92px) * .7)/1 var(--font-display); letter-spacing: -.04em; opacity: 1; color: inherit;
+}
+
+/* cards: three solid tiles, one per field, the number at headline size */
+[data-look="block"] .slide--cards .cards { gap: 10px; }
+[data-look="block"] .slide--cards .card { border: 0; border-radius: 0; padding: 30px; justify-content: space-between; min-height: 300px; }
+[data-look="block"] .slide--cards .card .num { font: 800 calc(var(--t-h1, 56px) * .9)/1 var(--font-display); letter-spacing: -.04em; color: inherit; }
+
+/* compare: the plain side quiet grey, the argued side a yellow field, no gap between */
+[data-look="block"] .slide--compare .compare { gap: 0; }
+[data-look="block"] .slide--compare .col { border: 0; border-radius: 0; padding: 36px; }
+[data-look="block"] .slide--compare .col:not(.col--accent) { background: var(--surface); }
+[data-look="block"] .slide--compare .col--accent { --tile: var(--block-1); --tile-fg: var(--block-1-fg); }
+[data-look="block"] .slide--compare .col .h3 { font-size: calc(var(--t-h3, 24px) * 1.35); }
+[data-look="block"] .slide--compare .col li { color: var(--fg); font-weight: 500; }
+
+/* lists: big display numbers in the accent, no rules */
+[data-look="block"] .slide--bullets li { border: 0; padding: 0 0 0 92px; font-weight: 500; }
+[data-look="block"]:not([data-list]) .slide--bullets:not([data-list]) li::before {
+  width: 64px; text-align: right; font: 800 calc(var(--t-item, 25px) * 1.25)/1.1 var(--font-display); letter-spacing: -.03em;
+}
+
+/* stats: one field per figure */
+[data-look="block"] .slide--stats .stats { gap: 10px; }
+[data-look="block"] .slide--stats .stat,
+[data-look="block"] .slide--stats .stat:first-child { border: 0; padding: 28px; min-height: 240px; justify-content: space-between; }
+[data-look="block"] :is(.slide--stats, .slide--number, .slide--bento) .stat__num { font-weight: 800; letter-spacing: -.05em; }
+
+/* timeline: a faint hairline, each step a solid square in one of the three fields */
+[data-look="block"] .slide--timeline .timeline::before { height: 1px; top: 6px; background: var(--faint); }
+[data-look="block"] .slide--timeline .step::before { top: -37px; width: 18px; height: 18px; border-radius: 0; box-shadow: none; background: var(--block-1); }
+[data-look="block"] .slide--timeline .step:nth-child(3n+2)::before { background: var(--block-2); }
+[data-look="block"] .slide--timeline .step:nth-child(3n)::before { background: var(--block-3); }
+[data-look="block"] .slide--timeline .step .caption { color: var(--fg); font-weight: 600; }
+
+/* bento: grey cells, the accent cell a cobalt field */
+[data-look="block"] .slide--bento .bento { gap: 10px; }
+[data-look="block"] .slide--bento .cell { background: var(--surface); border: 0; border-radius: 0; }
+[data-look="block"] .slide--bento .cell--accent {
+  background: var(--block-2); color: var(--block-2-fg);
+  --fg: var(--block-2-fg); --muted: color-mix(in oklab, var(--block-2-fg) 88%, transparent); --accent: var(--block-2-fg);
+}
+[data-look="block"] .slide--bento .cell--accent :is(.body, .caption) { color: var(--muted); }
+
+/* the ink ground is a colour field here (cobalt in dark): its secondary text stays near full ink */
+[data-look="block"] .slide[data-ground] > * { --muted: color-mix(in oklab, currentColor 88%, transparent); }
+
+[data-look="block"] .slide--table thead th { color: var(--fg); font-family: var(--font-body); font-weight: 700; border-bottom: 1px solid var(--fg); }
+[data-look="block"] .slide--table td { color: var(--fg); }
+[data-look="block"] .slide--quote blockquote { font-family: var(--font-display); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; }
+[data-look="block"] .slide--code pre { border-radius: 0; box-shadow: none; border: 0; }
+[data-look="block"] .slide--code pre::before { border-radius: 0; }
+
+
+/* the cover: always on a contrasting ground (the accent field), the title bigger and bolder than
+   any other slide's. A deck's own data-ground on the cover still wins. */
+[data-look="block"] .slide--title:not([data-ground]) { background: var(--accent-ground); color: var(--accent-ground-fg); }
+[data-look="block"] .slide--title:not([data-ground]) > * {
+  --fg: var(--accent-ground-fg); --bg: var(--accent-ground); --accent: var(--accent-ground-accent);
+  --muted: color-mix(in oklab, var(--accent-ground-fg) 84%, transparent);
+  --faint: color-mix(in oklab, var(--accent-ground-fg) 22%, transparent);
+  --surface: color-mix(in oklab, var(--accent-ground-fg) 10%, var(--accent-ground));
+  --eyebrow-color: var(--muted);
+}
+[data-look="block"] .slide--title .display {
+  font-size: calc(var(--t-display, 92px) * 1.35 * var(--k, 1)); font-weight: 800; max-width: 14ch;
+}
+
+/* a key milestone: data-key on a .step. The marker scaled up in place, in the accent, the date and name in it */
+[data-look="block"] .slide--timeline .step[data-key]::before {
+  transform: scale(1.75); background: var(--accent); border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+[data-look="block"] .slide--timeline .step[data-key] :is(.caption, .h3) { color: var(--accent); }
