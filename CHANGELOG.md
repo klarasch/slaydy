@@ -19,6 +19,17 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-29
 
+### Work on the content first, when the user wants to
+**docs, feature**
+- `SKILL.md` §2: the brief round's first question gains a last option, "Work on the content
+  first". Picking it gets one coaching message before any markup: one or two questions that
+  would change the deck most, what the user could supply slide by slide (numbers, quotes,
+  screenshots), and at most one note on the outline's shape. Their reply is applied to the
+  outline and the deck is built once. "Go" still one-shots the deck, and built decks are still
+  changed only by revision (§5). §10's one-round rule names it as the second exception.
+
+**Forks:** nothing.
+
 ### The round's docs agree with each other
 **docs, fix**
 - `SKILL.md`: §2's look decision defers to §4's look question, and a skipped brief round takes

@@ -151,6 +151,10 @@ rather than stated. It has three parts, in this order.
    When nothing else is open, the one question is the outline itself: "Go with this
    structure?", default "Go (Recommended)" carrying the outline as its preview.
 
+   The first question always ends with one more option, **"Work on the content first"**: for
+   the user who wants to sharpen what the deck says before it exists (below). "Go" still
+   builds the whole deck in one pass; this path is offered, never pushed.
+
 **Ask through the host's question tool when it has one.** In Claude Code that is
 `AskUserQuestion`; claude.ai, Cowork and other hosts may have their own structured question
 tool. One question per decision, two to four options each, the default first and labelled
@@ -164,12 +168,29 @@ list with "(default: …)" on each, and "Reply go to accept all."
 **Skip the round** when the user says to just go, or the request pins down essentially the
 whole brief. Then make the calls yourself, and the outline goes in the hand-off instead (§3).
 
+**Working on the content first.** When the user picks it, the next message coaches the
+content. Still no markup, and never a built deck to iterate on. Five lines at most, after the
+outline as it now stands:
+
+1. **One or two questions** whose answers would change the deck most: the cut ("If you had
+   five minutes, which section stays?"), the evidence ("What happened after the pilot?"), the
+   room ("Does the board already know about the outage?"). Never one you could answer yourself.
+2. **What they could give you, slide by slide:** the real number for slide 6, a customer
+   quote, a screenshot of the new flow, last year's figure to compare against. Name the gap;
+   never fill it. Where nothing comes, the slide stays general (§10).
+3. **One note on the shape, only when it is real:** a weak opening, two ideas fighting for one
+   slide, an ending that stops without asking for anything.
+
+Their reply (answers, material, edits, or "go") is applied to the outline and the deck is built
+once. No further round: after the build, changes are revisions (§5).
+
 - Never ask about colour or brand details. Branding comes from the installed themes (§4) —
   but when §4 says the look is open, that is the look decision; never pick one silently. When
   you skipped the round, take the option §4 marks "(Recommended)" (the taste's default, or the
   closest sample when the taste is empty) and name it in the hand-off.
 - Never ask a second round. After the reply (or "go"), make defensible calls and generate. The
-  one exception is the user choosing "Show me 5 previews" (§4).
+  exceptions are the user choosing "Show me 5 previews" (§4) or "Work on the content first"
+  (above).
   Answers that change the outline (another lead story, a dropped section) are applied, not
   re-proposed.
 
@@ -852,7 +873,8 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
 - Never exceed the density budgets. Cut words instead.
 - Never regenerate a deck that carries `data-note` or hand edits. Edit in place.
 - Never ask more than one round of questions, and ask it through the host's question tool when
-  there is one (§2). Five previews the user asked for are the one exception (§4, `stylekit/GUIDE.md`).
+  there is one (§2). Five previews the user asked for (§4, `stylekit/GUIDE.md`) and the
+  content round they chose (§2) are the only exceptions.
 - Never make a deck that is mostly bullet slides, at any tier (§3, "Compose, don't list").
 - Never invent a layout class, a theme name, or an image path. A new look is a style drafted
   to the contract (§4), never loose CSS; the taste profile's **Never** lines and a style's rules
