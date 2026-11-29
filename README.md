@@ -14,8 +14,9 @@ ask for a deck. `SKILL.md` is the instruction set; `LAYOUTS.md` is the markup co
 | **revise** | "apply my notes" / "fix slide 4" | your `deck.html` edited in place, never regenerated |
 | **setup** | "set up slaydy for Acme" + a URL or brand PDF | `themes/acme.css` + a voice file, used from then on |
 
-Claude asks at most one round of questions — occasion, audience, length, tone, and tier
-(`template` / `polished` / `bespoke`, which decides motion and speaker notes). Reply "go" to take
+Claude asks at most one round of questions: it proposes an outline, then asks only what is
+still open (how the deck will be used, how it looks, and the tier: `template` / `polished` /
+`bespoke`, which decides motion and speaker notes). Reply "go" to take
 the defaults.
 
 ## Keys
@@ -128,6 +129,7 @@ themes/*.css       nine design tokens each         (one per brand)
 themes/*.md        that brand's writing voice
 themes/default     one line: which theme to use without asking
 styles/            your taste profile, sample and trained styles: tokens, treatments, rules
+stylekit/          the styles guide, the taste board and the sample deck preview.py renders
 preview.py         decks in several styles side by side; --board makes the taste board
 images/            deck assets
 standalone.py      builds the single shareable file (named from <title>); --explode reverses it

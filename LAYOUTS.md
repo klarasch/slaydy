@@ -99,7 +99,7 @@ A deck without `data-use` was written for the older, smaller type and keeps its 
 </section>
 ```
 
-### `slide--section` — divider, fills with the accent colour
+### `slide--section` — divider, fills with the accent colour unless the style draws it otherwise
 The number and the name are the divider. An eyebrow only if it says something the name doesn't
 (never the word "Section").
 ```html

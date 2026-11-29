@@ -17,14 +17,16 @@ touches. What follows is the mechanics, and the three places a copy hides.
 runtime.js  runtime.css  runtime.min.js  runtime.min.css     replaced
 SKILL.md  LAYOUTS.md  BRANDING.md  CUSTOMIZING.md            replaced
 formats/talk.md  formats/keynote.md                          replaced
-UPDATING.md  standalone.py  serve.py  build.sh              replaced
+UPDATING.md  standalone.py  serve.py  preview.py  build.sh  replaced
+stylekit/{GUIDE.md,board.html,sample.html}                  replaced
 icons/                                                       added to, never pruned
 themes/{base-light,base-dark}.css                            refreshed only if you kept them
 ```
 
 Everything else in a fork — `SKILL.fork.md`, `skeleton.html`, `.skillignore`, your theme,
 your fonts, your logo, `custom.css`, `custom.js`, `custom/` or whatever your brand layer is
-called, `themes/default`, `standalone_hook.py`, `lint.json`, your own icons — is yours, and no update touches it, and all of it
+called, `themes/default`, `styles/` (styles, `TASTE.md`, `INDEX.md`, `default`), `standalone_hook.py`,
+`lint.json`, your own icons — is yours, and no update touches it, and all of it
 ships. One duty comes with `skeleton.html`: when the changelog says the skeleton changed, port
 the change into yours by hand.
 

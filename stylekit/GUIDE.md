@@ -21,7 +21,7 @@ asked to see before choosing.
    tool, publish `_preview.html` as an artifact, no capabilities needed, and give the link.
    Otherwise hand over the page itself.
 4. Ask one open question in text, not the question tool: "Which one, and anything you'd
-   change?" They answer in their own words ("the third, but warmer", "Grid's cards with Soft's
+   change?" They answer in their own words ("the third, but warmer", "Grid's cards with Folio's
    colours"). Apply it, drafting a style when the answer mixes or changes treatments, and build
    the deck. Render the previews again only when they ask to see the change first.
 5. Delete `_preview.html` and the image before building the share file. A remark about what they
@@ -34,8 +34,8 @@ use it and change its **Tweaks** in the deck's copies of `light.css` and `dark.c
 more (another way to draw cards, a divider no sample has, a feel from a site or a screenshot)
 is a drafted style. A site, a deck, a screenshot or a brand is a description too: take colours,
 fonts, shapes and how it composes from it, as `BRANDING.md` §8 extracts them, as inspiration,
-never a copy. Say in one line what you made ("Broadsheet's columns, with oxblood and a square
-cover rule").
+never a copy. Say in one line what you made ("Index's rows, with oxblood and a
+serif cover").
 
 What a user may describe, all optional: kinds of decks they like, colours, fonts, an extra touch
 they imagine, a deck or a site they admire. Take whatever they give and fill the rest from the
@@ -57,7 +57,7 @@ A drafted style is written to the contract every sample follows
 3. A treatment that needs a layout the runtime doesn't have is a **variant**: a stock layout with
    `data-variant="<word>"` on its `<section>`, restyled under
    `[data-look="<name>"] .slide--<layout>[data-variant="<word>"]` (`CUSTOMIZING.md`, "Variants").
-   A shape no stock layout can carry is a figure (§7), not a style.
+   A shape no stock layout can carry is a figure (`SKILL.md` §7), not a style.
 4. Check it as §6 does, in both grounds: `slaydy.audit()` clean, then the contact sheet. Say in
    the hand-off what you made and that it can be kept (§4, "After the deck").
 
@@ -114,7 +114,7 @@ For a person, or a brand team, who wants decks to look like *them*:
    loves become **By layout** lines naming the sample to build from ("Cards: ruled columns, as in
    grid"), a layout with nothing loved gets none, consistent Nos become **Never** lines, their own
    words go in as they said them. Show the draft before writing it.
-4. **Make their styles.** Draft one to three styles from the taste (§4, "Drafting a style"),
+4. **Make their styles.** Draft one to three styles from the taste ("Drafting a style" above),
    each a folder in `styles/`, and render them with `preview.py --catalogue` for a second look.
    Samples they dropped leave the fork's `styles/`; the rest stay as material.
 5. **Keep learning.** After any deck, a remark about what they like or don't is offered for

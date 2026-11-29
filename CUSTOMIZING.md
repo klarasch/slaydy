@@ -141,9 +141,9 @@ text; compare as two panels, a diff or two halves; dividers filled, plain or wit
 numeral. On a stock install the skill makes each deck's look from three things here
 (`SKILL.md` §4): **`styles/TASTE.md`**, the taste it has learned; the **sample styles**, one
 folder each, worked examples to use, mix and borrow from; and **styles it drafts** for a deck
-when the taste or the user's words call for something no sample has. Upstream's seven samples
+when the taste or the user's words call for something no sample has. Upstream's eight samples
 (`styles/INDEX.md`) are a starting point. A fork trains its own taste and keeps its own styles
-(`SKILL.md` §8, "Training taste").
+(`stylekit/GUIDE.md`, "Training taste").
 
 A style is a folder of four files:
 
@@ -194,7 +194,7 @@ other composition choice. A shape that no stock layout's markup can carry is a f
 What this install designs to: **Always**, **Never**, a line per layout naming the treatment to
 build from, type, colour and references. The skill reads it before every look decision; its
 **Never** lines beat any style's rules. It is written from the taste board
-(`preview.py --board`, `SKILL.md` §8) and from what the user says about decks, and it is yours to
+(`preview.py --board`, `stylekit/GUIDE.md`, "Training taste") and from what the user says about decks, and it is yours to
 edit by hand. Upstream ships the maintainer's house taste; a fork rewrites it.
 
 ### Reviewing and curating
@@ -203,7 +203,7 @@ edit by hand. Upstream ships the maintainer's house taste; a fork rewrites it.
   `stylekit/sample.html` (every treated layout) in each style, light and dark. `--ground light`
   halves it. Edit `sample.html` to try your own content.
 - **Mark it:** `python3 preview.py --board <folder>` makes the taste board, one picture per
-  layout per style, with Love / Fine / No and a note on each (`SKILL.md` §8, "Training taste").
+  layout per style, with Love / Fine / No and a note on each (`stylekit/GUIDE.md`, "Training taste").
 - **Remove** a style: delete its folder and its row in `styles/INDEX.md`.
 - **Add** one: copy the closest folder, rename it (and the `[data-look]` scope), change the four
   files, add its row. Check it on the sample in both grounds, with `slaydy.audit()` clean on each.

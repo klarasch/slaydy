@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Preview one deck in several catalogue styles, side by side (SKILL.md §4, "Show me 5 previews").
+"""Preview one deck in several catalogue styles, side by side (stylekit/GUIDE.md, "Show me 5 previews").
 
 Usage:  python3 preview.py <deck folder>/deck.html [style ...] [--slides 1,4] [--png sheet.png]
         python3 preview.py --catalogue [style ...] [--ground light|dark|both] [--out page.html] [--png sheet.png]
@@ -21,7 +21,7 @@ stylekit/sample.html (one of every treated layout) in every style, or the ones n
 `_catalogue.html` in the current folder (or --out). --ground keeps one ground, which halves
 the page.
 
---board makes the taste board (SKILL.md §8, "Training taste"): every slide of stylekit/sample.html
+--board makes the taste board (stylekit/GUIDE.md, "Training taste"): every slide of stylekit/sample.html
 in every style named, as a picture, laid out by layout so each treatment sits beside the others,
 with Love / Fine / No and a note on each. Writes <folder>/index.html and <folder>/img/. Needs a
 local Chrome for the pictures. Publish the folder as an artifact with capabilities

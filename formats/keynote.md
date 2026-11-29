@@ -19,7 +19,8 @@ Scenes are the expensive part of slaydy. Do not build one until the idea behind 
    moves. This is the outline of the brief round (`SKILL.md` §2), and its decisions go through
    the host's question tool with it. Stop and get a reply.
 2. **Hero scene.** Build the single most important scene for real, with motion. Stop and get a
-   reply. This is where the look gets decided, while changing it is still cheap.
+   reply. This is where the scenes' visual language gets decided, inside the deck's look, while
+   changing it is still cheap.
 3. **The rest.** Build the remaining scenes from what the hero established.
 
 If the user says to just go, run all three, and say which decisions you made for them.

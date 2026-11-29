@@ -37,7 +37,7 @@ could be a revision, it is a revision.
 
 **On a chat surface, check for the `Artifact` tool now, before anything else.** Chat means no
 folder outlives the session (§3 hand-off). If the `Artifact` tool is among your tools there,
-every deck you make or revise is published as an artifact (§3 "Publish as an artifact"), and
+every deck you make or revise is published as an artifact (§3, hand-off B), and
 that link is the deliverable, not a file. Do it on the first build without being asked,
 including for a prototype or first draft the user hasn't asked to see yet. A plain `.html`
 published as an artifact has no Save and no versions: it must be the `--artifact` build, with
@@ -81,11 +81,9 @@ Format is how you write it; use is how much fits on a slide.
   each slide, action titles, the detail on the slide rather than in the notes.
 - `both` — presented once, then sent round as "what got presented". Most business decks are
   this. Default for `deck`, and for a `talk` that is a lecture or workshop people will come
-  back to. It means two things at once: **the main points read from the back of the room, and
-  someone who wasn't there can follow the slides alone.** So every content slide has a headline
-  that states its point, and a short supporting line or a labelled visual carries the rest, never
-  a paragraph. There is no separate reading view and no prose version: the slides are the
-  document (§3, "A `both` deck").
+  back to. **The main points read from the back of the room, and someone who wasn't there can
+  follow the slides alone**; there is no separate reading view or prose version (§3, "A `both`
+  deck").
 
 Use is one of the brief's decisions (below). Its default is `both` for a deck; ask when the
 request leaves it open and the answer changes the deck ("a deck for the board" could be a
@@ -129,7 +127,7 @@ rather than stated. It has three parts, in this order.
    Q3 business review, 14 slides
 
    Opening
-     Cover: Q3 business review — title on ink
+     Cover: Q3 business review
      ARR up 9% to $48.2M, churn down to 4.1% — number, xl, accent ground
    What moved
      Churn fell 4 points the quarter pricing shipped — chart, Q3 keyed
@@ -142,8 +140,8 @@ rather than stated. It has three parts, in this order.
 3. **Up to four decisions, each with a default,** so "go" accepts them all. Only these, and
    only the ones still open:
    - **use** — `presented`, `both` or `read` (default `both` for a deck)
-   - **look** — a style made for this deck from the user's taste, the closest sample, five
-     previews, or a style described in words. The options are §4's
+   - **look** — only when §4 says it is open; the question and its options are §4's ("The
+     look question")
    - **tier** — `template`, `polished` or `bespoke`, with what each adds to *this* deck
      ("polished: the launch track as a drawn figure, charts keyed to the headline")
    - **at most one content question** that is genuinely open and changes the deck: which
@@ -168,8 +166,8 @@ whole brief. Then make the calls yourself, and the outline goes in the hand-off 
 
 - Never ask about colour or brand details. Branding comes from the installed themes (§4) —
   but when §4 says the look is open, that is the look decision; never pick one silently. When
-  you skipped the round, pick the look yourself as §4 would recommend it (a style drafted from the
-  taste profile, or the closest sample when it is empty) and name it in the hand-off.
+  you skipped the round, take the option §4 marks "(Recommended)" (the taste's default, or the
+  closest sample when the taste is empty) and name it in the hand-off.
 - Never ask a second round. After the reply (or "go"), make defensible calls and generate. The
   one exception is the user choosing "Show me 5 previews" (§4).
   Answers that change the outline (another lead story, a dropped section) are applied, not
@@ -199,9 +197,11 @@ in the working directory is handed to the user as a file. The workspace is yours
 the runtime, the theme copies, the font. Handing those over is the failure mode this rule
 exists to prevent — the user gets `deck.html` alongside the export, opens the wrong one, and
 finds a deck that can't export itself. Build in `/tmp`, then write **only** the standalone into
-the working directory. One file reaches the user, every time.
+the working directory. One file reaches the user, every time. With the `Artifact` tool (§1), the
+artifact page stays in `/tmp` too: the link is what reaches the user.
+
 **Copy the install into the deck folder.** List this skill's folder (`ls`), then copy
-**everything in it**, byte for byte, with five exceptions:
+**everything in it**, byte for byte, except:
 
 - the `.md` docs — they are for you, not the deck
 - `formats/` — also for you
@@ -214,8 +214,8 @@ the working directory. One file reaches the user, every time.
 - `icons/` — not copied as a folder; the symbols a deck uses are embedded into it as a sprite
   (`LAYOUTS.md`, Icons), so they travel inside `deck.html`
 - `themes/` — copy only the stylesheet(s) the deck links: the chosen theme, or every surface
-  named in `data-themes` (§4). Never the `.md` files. A deck in a catalogue style takes no
-  file from `themes/`: its pair comes from the style.
+  named in `data-themes` (§4). Never the `.md` files. A deck in a catalogue style with its own
+  token pair takes no file from `themes/`: the pair comes from the style.
 
 Everything else is there because a deck needs it: `runtime.js`, `runtime.css`, `runtime.min.*`
 when present, `fonts/`, `images/`, `custom.css`, `custom.js`, `custom/` — and any folder or
@@ -284,8 +284,8 @@ Rough targets, checked on the outline and again in the critique (§6):
   with one layout.
 - **Every section has at least one slide that is a picture** (a chart, a figure, a `number`,
   a `quote`, a timeline, an image) rather than words under a headline.
-- **Grounds and scale go in a pattern or on one moment:** the cover on ink, the number that
-  matters on the accent, the close on ink. About a quarter of the slides on a ground at most,
+- **Grounds and scale go in a pattern or on one moment:** the cover as the look paints it (§4),
+  the number that matters on the accent, the close on ink. About a quarter of the slides on a ground at most,
   dividers included; past that, the ground stops meaning anything.
 
 Not every slide has to be visual; a well-made `split` or `statement` is fine. The target is a
@@ -411,7 +411,7 @@ runtime at the end — that the user can send as is.
 broken on a named slide: fix it in `deck.html` and run the script again, until it prints no
 `fix` lines. Read each `check` line and act on it unless the slide has a reason not to. Never
 hand over a deck with `fix` lines open.
-**This is the deliverable on every surface except one: in chat, where the `Artifact` tool exists, the published artifact is (§3 "Publish as an artifact"), and this file only feeds it.** Elsewhere it is the only file you hand the user. The folder
+**This is the deliverable on every surface except one: in chat, where the `Artifact` tool exists, the published artifact is (hand-off B below), and this file only feeds it.** Elsewhere it is the only file you hand the user. The folder
 deck (`deck.html` + assets) is your workspace: it keeps revisions cheap (no base64 in context),
 diffs small, and picks up runtime fixes — but the user never needs to open it, and opened via
 `file://` it can't even export itself. Don't present it as an alternative. **Never inline
@@ -465,7 +465,7 @@ commit or tag unasked; propose each step and do it on their yes.
 6. Say once, in a line, that the downloaded `.html` is not versioned by git: only the folder is.
 
 **B. Chat with an `Artifact` tool (Claude chat, desktop): publish as an artifact, on the first
-build.** EXPERIMENTAL on this branch. This is what lets the user edit in the browser and have you
+build.** Experimental. This is what lets the user edit in the browser and have you
 read the result, with no download and re-upload.
 
 1. Build the artifact page: `python3 standalone.py --artifact deck.html "<Title> (artifact).html"`.
@@ -504,8 +504,8 @@ every shortcut, P makes a PDF. Edits live in that tab until you press D ("Downlo
 **When you skipped the brief round** (§2), the outline goes under those four lines, as it
 would have been proposed: sections, one line per slide with its point and treatment. It is
 the user's one view of the structure you chose, and the quickest thing for them to correct.
-Above it, one line names the style you picked and the one you would try next ("Style: Grid. For
-something warmer, ask for Soft."). Nothing else goes under it.
+Above it, one line names the style you picked and the one you would try next ("Style: Clear. For
+something warmer, ask for Folio."). Nothing else goes under it.
 
 ---
 
@@ -610,10 +610,9 @@ headlines are written, mandatory slides, layouts to prefer or avoid — and any 
 asks for: what to copy, what to ask first, what never to do. It overrides your defaults. Read
 it before writing a slide, every time, not after the user complains.
 
-Include `<body data-themes="a b c">` **only** on demo and personal setups where several themes
-are deliberately on offer, or a brand ships several surfaces of itself. A brand-locked install
-with one surface omits the attribute entirely, so the deck cannot be reskinned away from the brand
-mid-talk.
+`<body data-themes>` lists a look's light and dark pair ("Light and dark, always"), or a brand's
+own surfaces. A brand-locked install with one surface omits the attribute entirely, so the deck
+cannot be reskinned away from the brand mid-talk.
 
 **Mixed surfaces.** When `data-themes` lists surfaces of one brand, a slide can take another with
 `<section data-theme="acme-light">`. Use it to give the deck rhythm, on a pattern the audience can
@@ -630,21 +629,21 @@ wins over this section and over the copy list in §3.
 
 The user's `deck.html` is the source of truth. **Never regenerate it.** Edit in place.
 
+One exception: if a standalone export beside it (any `.html` carrying `data-standalone`) is
+**newer** than `deck.html`, the user edited the deck in the browser and saved — the standalone
+holds their latest slides and `data-note` requests. Run
+`standalone.py --explode <that file>` ("Standalone files", below): images come back out as files (byte-identical ones
+under their original names), and the slide markup lands in a small `deck-work.html`. Port that
+markup into `deck.html`, then revise as usual.
+
 **Revising a deck that lives as an artifact.** The artifact's latest version is the source of
 truth, because the user saves edits into it. Read it with the `Artifact` tool (`action: "read"`
 with `path`, which saves the page to a local file; a plain read returns only part of it),
-run `python3 standalone.py --explode <that file>` (§3) to get `deck-work.html` and its assets,
+run `python3 standalone.py --explode <that file>` ("Standalone files", below) to get `deck-work.html` and its assets,
 apply the steps below, rebuild with `--artifact`, and republish with the artifact's `url` so it
 becomes the next version. Always read the live version first: the user may have saved since.
 If the publish is refused as a conflict, read again and redo the edits on the newer one.
 `capabilities` carry forward on a republish, so omit them.
-
-One exception: if a standalone export beside it (any `.html` carrying `data-standalone`) is
-**newer** than `deck.html`, the user edited the deck in the browser and saved — the standalone
-holds their latest slides and `data-note` requests. Run
-`standalone.py --explode <that file>` (§3): images come back out as files (byte-identical ones
-under their original names), and the slide markup lands in a small `deck-work.html`. Port that
-markup into `deck.html`, then revise as usual.
 
 1. Copy this skill's `runtime.js`, `runtime.css` and (if present) `runtime.min.js` /
    `runtime.min.css` over the deck folder's copies, byte for byte. A deck carries the runtime it
@@ -853,7 +852,7 @@ follow "Chat update" in `BRANDING.md`'s setup runbook instead.
 - Never exceed the density budgets. Cut words instead.
 - Never regenerate a deck that carries `data-note` or hand edits. Edit in place.
 - Never ask more than one round of questions, and ask it through the host's question tool when
-  there is one (§2). Five previews the user asked for are the one exception (§4).
+  there is one (§2). Five previews the user asked for are the one exception (§4, `stylekit/GUIDE.md`).
 - Never make a deck that is mostly bullet slides, at any tier (§3, "Compose, don't list").
 - Never invent a layout class, a theme name, or an image path. A new look is a style drafted
   to the contract (§4), never loose CSS; the taste profile's **Never** lines and a style's rules

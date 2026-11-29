@@ -406,8 +406,8 @@ along with the brief) — or `SKILL.fork.md` may settle it for the install.
 
 Related: `<body data-themes="a b c">` lists the themes the `T` key cycles through at
 presentation time. **Omit `data-themes` entirely on a brand-locked install** — a company deck
-should not be reskinnable to someone else's palette mid-talk. Include it only on the demo and
-personal setups where several themes are deliberately on offer, or to list a brand's own surfaces.
+should not be reskinnable to someone else's palette mid-talk. Otherwise it lists a look's light
+and dark pair, or a brand's own surfaces.
 
 **Surfaces mixed in one deck.** With `data-themes="acme-dark acme-light"`, a slide can carry
 `data-theme="acme-light"`. Everything a theme sets on `:root` applies to that slide. A theme rule
@@ -586,7 +586,7 @@ for every deck. It is this runbook with the smallest input and output:
 - Write `SKILL.fork.md` with the name and description only: `styles/default` already tells the
   skill never to ask about the look. No theme, voice file, logo or layouts unless the user asks.
   The samples stay, so deleting `styles/default` brings the look question back.
-- **A taste**, rather than one look (`SKILL.md` §8, "Training taste"): the fork carries
+- **A taste**, rather than one look (`stylekit/GUIDE.md`, "Training taste"): the fork carries
   `styles/TASTE.md` and the styles drafted from it, and no `styles/default`, so each deck still
   gets a look made for it, inside that taste. A later remark the user wants remembered is a line
   added to `TASTE.md` in the fork.
@@ -627,7 +627,9 @@ further setup. Updates are one prompt away — `SKILL.md` §9.
 **Chat update.** When the user has a newer slaydy zip installed or attached and asks to update
 their branded skill: start from the new slaydy folder, bring over every file from the branded
 skill that `UPDATING.md` §1 does not list as a release's (theme, voice, `themes/default`,
-`fonts/`, `images/`, `custom*`, `skeleton.html`, `SKILL.fork.md`, their own icons), then compose
+`fonts/`, `images/`, `custom*`, `skeleton.html`, `SKILL.fork.md`, their own icons). `styles/` is
+the branded skill's too: delete the new folder's `styles/` and bring theirs, or none if they had
+none (a personal look keeps its samples). Then compose
 `SKILL.md` from the branded skill's `SKILL.fork.md` as in step 3. If it has none, recover the head
 from its current `SKILL.md`: the frontmatter, and the lines between the title and upstream's
 first `**` paragraph. Check, zip and close as in steps 4–5, telling the user to upload the new

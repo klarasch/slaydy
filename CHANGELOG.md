@@ -17,12 +17,40 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
-## 2026-11-28 (style catalogue)
+## 2026-11-29
+
+### The round's docs agree with each other
+**docs, fix**
+- `SKILL.md`: §2's look decision defers to §4's look question, and a skipped brief round takes
+  the option §4 recommends (the taste's default), not a drafted style. The cover's ground is the
+  look's (§3 no longer says "the cover on ink"). `data-themes` lists a look's light and dark pair
+  or a brand's surfaces; the old "several themes on offer" case is gone. On a chat surface with
+  the `Artifact` tool the artifact page stays in scratch space. §5 puts the standalone exception
+  before the artifact case. Stale names (Soft, Broadsheet, `air`) replaced with current samples.
+- `UPDATING.md` §1 lists `preview.py` and `stylekit/` as release-owned and `styles/` as the
+  fork's. `BRANDING.md` "Chat update" keeps the branded skill's `styles/` instead of upstream's
+  samples. References to "Training taste" and "Show me 5 previews" point at `stylekit/GUIDE.md`.
+
+**Forks:** nothing.
+
+### Artifact saves keep the deck's head items
+**runtime, fix**
+- A page published with `--artifact` opens with head-only tags (title, shell, the brief, font
+  links, `style[data-deck]`), so the browser parsed them into `<head>` until the first body
+  element, and Save, which republishes `<body>`, dropped them: an autosaved deck lost its fonts,
+  its brief and any deck style. `--artifact` and Save now write a `<div hidden data-slaydy-anchor>`
+  before the `<!--slaydy-head-->` block, so the block stays in `<body>`. A page published before
+  this is repaired on its next save: the runtime takes back what lies between the markers in
+  `<head>` (and never the host's own head nodes). `--explode` strips the anchor.
+
+**Forks:** nothing.
+
+## 2026-11-28
 
 ### A curated style catalogue replaces the look onboarding
 **runtime, docs, skeleton, attribute, feature**
 - Styles are samples, not a menu: `styles/TASTE.md` (the house taste upstream) is the taste every look
-  stays inside, and §4's look question leads with a style drafted for the deck from it. Drafted
+  stays inside, and §4's look question leads with the style the taste names as its default. Drafted
   styles follow the same contract as the samples and live in the deck folder until kept.
 - New attribute `data-variant` on a `<section>`: a style's own composition of a stock layout,
   listed under **Variants** in its `style.md`. No runtime change.
@@ -43,8 +71,9 @@ the named thing has something to do or to delete), **port** (every fork has to a
   a giant numeral). `styles/INDEX.md` lists them; the user curates it.
 - New attribute `data-look` on `<body>`, always with `<link rel="stylesheet"
   href="styles/<name>.css">` after the theme. The lint fixes one without the other.
-- `SKILL.md` §4: the look question offers a style made for the deck, the closest sample,
-  "Show me 5 previews" and "Describe a style you like". Gone: three looks × light
+- `SKILL.md` §4: the look question offers the taste's default, a style made for the deck, a
+  second sample when it fits, and "Show me 5 previews"; the user may also describe a style in
+  their own words. Gone: three looks × light
   and dark in one deck's `data-themes`, and the separate "Signature touch" question (each style
   carries its own signature). A style's rules are guardrails, like a brand's. `styles/default`
   pins one style. Saving a look for every deck now saves a style (`BRANDING.md` "A personal look").
@@ -62,8 +91,6 @@ it. `preview.py` and `stylekit/` are upstream-owned and come with the update. A 
 catalogue copies `styles/` from upstream once; a brand fork may ship its own styles without token files (`BRANDING.md` §6b), or none.
 A new brand fork deletes upstream's `styles/` right after cloning (`BRANDING.md` §8): the samples
 and the house taste are starters for stock installs, never part of a brand.
-
-## 2026-11-28 (optical-preview branch)
 
 ### Optical alignment of big type; the Quick Look cover shows for every deck
 **runtime, feature, fix**
@@ -83,22 +110,6 @@ and the house taste are starters for stock installs, never part of a brand.
 **Forks:** check. A theme with a serif or other face may set `--optical-inset` (BRANDING.md §1) or
 `--optical-trim: normal`; a fork that restyles `.display` margins should look at the new top trim.
 Nothing to delete.
-
-## 2026-11-29
-
-### Artifact saves keep the deck's head items
-**runtime, fix**
-- A page published with `--artifact` opens with head-only tags (title, shell, the brief, font
-  links, `style[data-deck]`), so the browser parsed them into `<head>` until the first body
-  element, and Save, which republishes `<body>`, dropped them: an autosaved deck lost its fonts,
-  its brief and any deck style. `--artifact` and Save now write a `<div hidden data-slaydy-anchor>`
-  before the `<!--slaydy-head-->` block, so the block stays in `<body>`. A page published before
-  this is repaired on its next save: the runtime takes back what lies between the markers in
-  `<head>` (and never the host's own head nodes). `--explode` strips the anchor.
-
-**Forks:** nothing.
-
-## 2026-11-28 (serve branch)
 
 ### `serve.py`: run a deck from localhost, Save writes `deck.html`
 **runtime, docs, feature**
@@ -120,8 +131,6 @@ Nothing to delete.
 **Forks:** check — `serve.py` is upstream-owned (`take-update.sh` now refreshes it). A fork whose
 `SKILL.md` hand-off text predates this gets the new text with the update; nothing to port.
 
-## 2026-11-28 (artifact branch)
-
 ### Save a deck into a Claude artifact (experimental)
 **runtime, docs, feature**
 - Opened as a Claude artifact, the runtime's Save (⌘S, D, the toolbar button) publishes the deck as
@@ -136,10 +145,10 @@ Nothing to delete.
 **Forks:** check — a fork that overrides `renderToolbar` or the Save handlers should look at
 `saveDeck()`; otherwise nothing.
 
-## 2026-11-28
-
 ### The brief's look decisions: made for this deck, and a signature touch
 **docs, feature**
+- Superseded the same day by "A curated style catalogue replaces the look onboarding" above:
+  the three token-only looks and the signature-touch question are gone. Kept for the record.
 - `SKILL.md` §4 sets out the brief's look question: **made for this deck** (three token-only
   looks, each a light and dark pair, flipped with `T`), **like something I've seen**, **just
   colour and font**, or **stock**. Every look is a pair; the stock look is the fallback.

@@ -32,7 +32,7 @@ fixing. --no-lint builds without it. A fork tells the lint about its own
 markup in a lint.json beside this script (see lint_config below).
 
 --artifact builds the deck as above, then reshapes it for publishing as a Claude
-artifact (SKILL.md §10): the host wraps a page in its own <html>/<head>/<body>, so
+artifact (SKILL.md §3, hand-off B): the host wraps a page in its own <html>/<head>/<body>, so
 the deck's head items move into <body> between <!--slaydy-head--> markers and its
 <html>/<body> attributes ride in <script id="slaydy-shell">, which the runtime
 applies at boot. The runtime's Save button republishes the page in this same
