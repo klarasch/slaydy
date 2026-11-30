@@ -21,6 +21,20 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-11-30
 
+### Split with a graphic instead of a photo
+**runtime, docs, feature**
+- `slide--split` takes `<figure class="split__figure">` in place of the photo slot: a drawn
+  diagram (`data-custom` SVG, drawn about 540 wide), a chart (`class="chart split__figure"`),
+  or one `.stat__num` with a line under it. It sits inside the padding, takes the column's
+  full height and centres its content; `is-flipped` puts it on the right. The photo split is
+  unchanged.
+- The add-slide picker has a **Split graphic** tile (text left, number right).
+- `SKILL.md`'s layout table offers it for a diagram, number or short chart that needs its
+  explanation beside it; `LAYOUTS.md` documents it under `slide--split`, with a budget row.
+
+**Forks:** check. A fork that styles `.slide--split` in its theme should check a
+`split__figure` slide still looks right; nothing to port otherwise.
+
 ### In an artifact, the Share role decides who edits
 **runtime, docs, fix**
 - A deck opened as an artifact asks the host who is viewing (`user.isOwner()`, `canEdit()`,
