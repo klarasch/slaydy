@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split with a graphic — test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../runtime.css">
+<link rel="stylesheet" href="../themes/base-light.css" id="theme">
+<style data-deck>
+  [data-custom="flow"] .box { fill: var(--surface); stroke: var(--faint); stroke-width: 1.5; }
+  [data-custom="flow"] .box.is-key { fill: var(--accent); stroke: none; }
+  [data-custom="flow"] .lbl { font: 500 20px var(--font-body); fill: var(--fg); }
+  [data-custom="flow"] .lbl.is-key { fill: var(--bg, #fff); }
+  [data-custom="flow"] .sub { font: 500 18px var(--font-mono); fill: var(--muted); }
+  [data-custom="flow"] .arr { stroke: var(--muted); stroke-width: 2; fill: none; marker-end: var(--m, url(#flow-head)); }
+  [data-custom="flow"] #flow-head path, #flow-head-2 path { fill: var(--muted); }
+</style>
+</head>
+<body data-deck-label="Split test" data-use="both" data-themes="base-light base-dark">
+<div class="stage">
+<div class="deck">
+
+  <section class="slide slide--split" data-title="Diagram left">
+    <figure class="split__figure" data-custom="flow" aria-label="Four steps from alert to fix">
+      <svg viewBox="0 0 540 480">
+        <defs><marker id="flow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>
+        <rect class="box" x="20" y="10" width="300" height="80" rx="12"/><text class="lbl" x="44" y="58">Alert fires</text><text class="sub" x="340" y="58">0 min</text>
+        <path class="arr" d="M170 90v36"/>
+        <rect class="box" x="20" y="130" width="300" height="80" rx="12"/><text class="lbl" x="44" y="178">Triage in queue</text><text class="sub" x="340" y="178">+42 min</text>
+        <path class="arr" d="M170 210v36"/>
+        <rect class="box is-key" x="20" y="250" width="300" height="80" rx="12"/><text class="lbl is-key" x="44" y="298">Hand-off to owner</text><text class="sub" x="340" y="298">+3 h 10</text>
+        <path class="arr" d="M170 330v36"/>
+        <rect class="box" x="20" y="370" width="300" height="80" rx="12"/><text class="lbl" x="44" y="418">Fix shipped</text><text class="sub" x="340" y="418">+4 h</text>
+      </svg>
+      <figcaption>Median incident, Q3 2026</figcaption>
+    </figure>
+    <div class="split__body">
+      <p class="eyebrow">Incident response</p>
+      <h2 class="h1">Most of the delay is the hand-off</h2>
+      <p class="body">Triage is fast. Finding the owning team takes two and a half hours, longer than everything else combined.</p>
+    </div>
+  </section>
+
+  <section class="slide slide--split" data-title="Chart left">
+    <figure class="chart split__figure" data-chart="column" data-unit="%" data-key="4">
+      <table>
+        <thead><tr><th>Quarter</th><th>Churn</th></tr></thead>
+        <tbody><tr><td>Q1</td><td>8.1</td></tr><tr><td>Q2</td><td>7.9</td></tr>
+               <tr><td>Q3</td><td>6.2</td></tr><tr><td>Q4</td><td>4.1</td></tr></tbody>
+      </table>
+      <figcaption>Source: billing data, 2026</figcaption>
+    </figure>
+    <div class="split__body">
+      <p class="eyebrow">Retention</p>
+      <h2 class="h1">Churn halved in a year</h2>
+      <p class="body">The drop came the quarter the new plans shipped, and it held through Q4.</p>
+    </div>
+  </section>
+
+  <section class="slide slide--split" data-title="Number left">
+    <figure class="split__figure">
+      <p class="stat__num accent" data-animate="count">61%</p>
+      <p class="body">of tickets reopened within a week</p>
+    </figure>
+    <div class="split__body">
+      <p class="eyebrow">Support</p>
+      <h2 class="h1">Closing a ticket isn't fixing it</h2>
+      <p class="body">Agents are measured on time to close, so they close early. Measuring reopen rate instead would change the incentive overnight.</p>
+    </div>
+  </section>
+
+  <section class="slide slide--split is-flipped" data-title="Diagram right (flipped)">
+    <figure class="split__figure" data-custom="flow" aria-label="Four steps from alert to fix">
+      <svg viewBox="0 0 540 480">
+        <defs><marker id="flow-head-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>
+        <g style="--m:url(#flow-head-2)">
+        <rect class="box" x="20" y="10" width="300" height="80" rx="12"/><text class="lbl" x="44" y="58">Alert fires</text><text class="sub" x="340" y="58">0 min</text>
+        <path class="arr" d="M170 90v36"/>
+        <rect class="box" x="20" y="130" width="300" height="80" rx="12"/><text class="lbl" x="44" y="178">Triage in queue</text><text class="sub" x="340" y="178">+42 min</text>
+        <path class="arr" d="M170 210v36"/>
+        <rect class="box is-key" x="20" y="250" width="300" height="80" rx="12"/><text class="lbl is-key" x="44" y="298">Hand-off to owner</text><text class="sub" x="340" y="298">+3 h 10</text>
+        <path class="arr" d="M170 330v36"/>
+        <rect class="box" x="20" y="370" width="300" height="80" rx="12"/><text class="lbl" x="44" y="418">Fix shipped</text><text class="sub" x="340" y="418">+4 h</text>
+      </g>
+      </svg>
+    </figure>
+    <div class="split__body">
+      <p class="eyebrow">Incident response</p>
+      <h2 class="h1">Text left, graphic right</h2>
+      <p class="body">The same layout flipped with is-flipped, for the variant your manager asked for.</p>
+    </div>
+  </section>
+
+  <section class="slide slide--split" data-title="Photo split (regression)">
+    <figure class="media split__media"></figure>
+    <div class="split__body">
+      <p class="eyebrow">Regression</p>
+      <h2 class="h1">The photo split still bleeds</h2>
+      <p class="body">An empty slot, to check the original layout didn't move.</p>
+    </div>
+  </section>
+
+</div>
+</div>
+<script src="../runtime.js"></script>
+</body>
+</html>

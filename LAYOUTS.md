@@ -75,6 +75,7 @@ type sizes, only what you write. Words unless marked.
 | `callout` | pins, note words in all, headline | 5, 40, 5 | 5, 50, 6 | 6, 60, 8 |
 | `callout-full` | pins, note words in all, headline | 4, 28, 4 | 5, 40, 5 | 5, 60, 6 |
 | `split` | `.split__body` paragraphs in all, headline | 26, 7 | 44, 8 | 85, 10 |
+| | `split__figure`: a `.stat__num` and its line | 6 characters, 8 | 6 characters, 8 | 7 characters, 10 |
 | `quote` | quotation, attribution | 26, 10 | 30, 12 | 40, 14 |
 | `full` | headline, `.lead` | 7, 16 | 8, 18 | 10, 26 |
 | `image` | `.credit`, or omit it | 10 | 12 | 14 |
@@ -147,6 +148,32 @@ Add `is-flipped` to put the image on the right.
 <figure class="media split__media"><img src="images/x.png" alt=""></figure>
 <div class="split__body">…eyebrow, h1, body, chip…</div>
 ```
+
+**With a graphic instead of a photo** — `<figure class="split__figure">` in place of the
+`split__media` slot. It sits inside the padding like the text (it never bleeds), takes the
+column's full height and centres what it holds. `is-flipped` puts it on the right, text on the
+left. It holds one of:
+
+- a drawn figure: `<figure class="split__figure" data-custom="name"><svg viewBox="0 0 540 480">…`.
+  The column is about 540 wide, so draw it that wide (not the 1112 of `slide--figure`), and the
+  label sizes in the figure's CSS stay true on the slide. Same drawing rules as any figure
+  ("Figure patterns" below); a taller-than-wide picture suits the column best.
+- a chart: `<figure class="chart split__figure" data-chart="column" …>` with its `<table>`,
+  exactly as on `slide--chart`. Four to six bars or a short line; the headline beside it says
+  what it shows, so there is no `.chart__note`.
+- one figure: `<p class="stat__num">` (add `accent` for the deck's accent moment) and an
+  optional `<p class="body">` under it saying what it counts, in a few words.
+
+An optional `<figcaption>` under a drawn figure or chart is the source.
+```html
+<section class="slide slide--split is-flipped" data-title="Reopen rate">
+  <figure class="split__figure"><p class="stat__num accent">61%</p><p class="body">of tickets reopened within a week</p></figure>
+  <div class="split__body"><p class="eyebrow">Support</p><h2 class="h1">Closing a ticket isn't fixing it</h2><p class="body">…</p></div>
+</section>
+```
+Use it where the graphic needs its explanation beside it: a diagram and what it means, a number
+and why it matters, a short chart and the argument it backs. A graphic that needs the full
+width is `slide--figure` or `slide--chart`; a number that is the whole point is `slide--number`.
 
 ### `slide--callout` — annotated image: numbered pins keyed to notes
 For design walkthroughs, screenshot reviews, anatomy-of-X slides. Pins pair with the

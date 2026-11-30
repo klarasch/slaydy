@@ -304,6 +304,7 @@ content *is*, then give it the treatment that shows that:
 | a claim to land | `statement` | `data-scale`, `data-anchor` | `data-continue` across slides |
 | three to five parallel things | `cards`, `bento` with icons | | |
 | a product, a screen | `callout`, `split` | `data-frame`, `callout-full` | |
+| a diagram, a number or a short chart that needs its explanation beside it | `split` with a `split__figure` (`LAYOUTS.md`) | | |
 | a decision you need, an ask | `statement` naming the ask, or numbered `cards` for two or three | the deck's one accent moment | |
 | an exercise, an instruction to the room | `number` with the time as the figure, or `statement` with the task; never dense | a ground shared by every exercise, so the room learns the pattern | |
 | points the speaker walks through | `bullets`, the exception | | |
