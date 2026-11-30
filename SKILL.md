@@ -524,11 +524,18 @@ read the result, with no download and re-upload.
    history is the host's, not the user's file: anything they must keep (a deck that goes out, a
    milestone) they download (Export, Download copy), so say that when they mention
    sending or presenting it.
+4. Who can do what follows the role the user gives people in the artifact's Share menu.
+   The owner and anyone invited as **Editor** edit, and their edits save the same way.
+   **Commenter** and **Viewer** get the view-only deck: slides, PDF and PNG, and a view-only
+   copy to download, but no Edit, Save or presenter view. **Anyone with the link** who wasn't
+   invited sees the same, minus downloads, which the host blocks there. When the user asks
+   how to share the deck, say this.
 
 ```
 Deck: <artifact link> — 18 slides. Open it and press E to edit any text.
 To change something, tell me here (name the slide by number or title), or leave it with Request change, press Save, and tell me you left notes.
 Your edits save by themselves when you pause or leave, and each save is a version. To keep a version of your own, Export, then Download copy.
+Sharing: invite people as Editor to let them edit with you; Viewers and the public link get a view-only deck.
 Presenter view and PDF also need a downloaded copy.
 ```
 

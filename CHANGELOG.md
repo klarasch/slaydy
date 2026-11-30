@@ -19,6 +19,29 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-11-30
+
+### In an artifact, the Share role decides who edits
+**runtime, docs, fix**
+- A deck opened as an artifact asks the host who is viewing (`user.isOwner()`, `canEdit()`,
+  which need no declaration). The owner and people invited as Editor get Edit, Save and
+  autosave. Commenters, viewers, visitors on the public link, and anyone the host can't name
+  get the view-only deck: no Edit, Save or presenter view; Export keeps PDF, PNG and a
+  view-only copy. Before, every viewer saw Save until a publish was refused.
+- On the public link the host blocks downloads, so the download items are hidden there and
+  D says so instead of failing without a word.
+- Download slide as PNG now goes through the host's `downloads` capability in an artifact,
+  like Download copy; a plain link download was blocked by the artifact's sandbox.
+- Until the host says who is viewing (usually at once), the toolbar shows neither Save nor
+  "View only", and E, D and S wait. After an autosave reloads the page, edit mode comes back
+  once the role is known.
+- PDF in an artifact opens a panel pointing to the host's Share, Export, PDF: the artifact's
+  frame ignores `print()`, so the button used to do nothing. Outside an artifact PDF is as before.
+- The shortcuts sheet in a view-only deck (a view-only copy, or an artifact the viewer can't
+  write) lists only the keys that work there.
+- `SKILL.md` §3 hand-off B: step 4 and the hand-off message say who sees what.
+- **Forks:** nothing. A fork that copies `SKILL.md` §3 into its own text may take step 4.
+
 ## 2026-11-29
 
 ### Output modules: a fork can add Google Slides, pptx or any other output

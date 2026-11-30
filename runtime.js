@@ -894,7 +894,7 @@
   }
 
   function toggleEdit(force) {
-    if (viewOnly && (force ?? !editing)) return;
+    if ((isViewOnly() || artifactPending()) && (force ?? !editing)) return;
     editing = force ?? !editing;
     document.body.classList.toggle("is-editing", editing);
     if (overviewOpen) buildOverview();   // thumbnails' drag wiring and hint depend on editing
@@ -907,7 +907,7 @@
     if (!editing) { closePopover(); closePicker(); }
     if (editing) {
       toast(`Edit mode — click any text to change it. ${KEY.cmd}V pastes an image onto the slide.`);
-    } else if (dirty && inArtifact() && savesInPlace()) {
+    } else if (dirty && autoSaves()) {
       // leaving edit mode is the one safe moment to publish: a publish reloads the view, and
       // nobody is typing. Never per keystroke (every publish is a version, and the reload eats input).
       saveDeck();
@@ -1772,7 +1772,20 @@
   const validateOptions = () => OPTIONS.forEach(validateOption);
 
   // a copy opened from Export → View-only copy: no edit mode, and it stays that way
-  const viewOnly = document.documentElement.hasAttribute("data-view-only");
+  const viewOnlyCopy = document.documentElement.hasAttribute("data-view-only");
+  // Who is viewing a deck opened as an artifact (asked of the host at load, below):
+  // pending | owner | editor | reader. Owner and editor save; a reader (viewer, commenter,
+  // someone on the public link, or anyone the host can't name) gets the view-only deck.
+  let artifactRole = "pending";
+  // "in the host" is the host's own object, not the shell: a downloaded copy keeps the shell
+  // but runs as an ordinary file, where presenter view and downloads work
+  const inArtifact = () => !!(shellEl && window.claude?.use);
+  // until the host answers (usually at once), nobody edits, saves or downloads, and the
+  // toolbar shows neither Save nor "View only": a guess either way would be wrong for someone
+  const artifactPending = () => inArtifact() && artifactRole === "pending";
+  const artifactReader = () => inArtifact() && artifactRole === "reader";
+  // view-only: a view-only copy, or an artifact this viewer can't write
+  const isViewOnly = () => viewOnlyCopy || artifactReader();
 
   async function serialize({ inline, drop, view }) {
     const root = document.documentElement.cloneNode(true);
@@ -1858,7 +1871,9 @@
 
   // explicit single-file export: one .html that opens anywhere, no siblings
   async function downloadStandalone({ drop, suffix = "", done, view } = {}) {
-    view = view || viewOnly;                          // a copy of a view-only copy stays view-only
+    view = view || isViewOnly();                          // a copy of a view-only copy stays view-only
+    if (artifactPending()) return;
+    if (inArtifact() && !downloadsCap) return toast(NO_DL);
     try {
       const blob = new Blob([await serialize({ inline: true, drop, view })], { type: "text/html" });
       const fname = deckFileName(suffix + (view ? " (view only)" : ""));
@@ -1898,6 +1913,8 @@
   }
 
   const SAVE_TIP = "Download the deck as one self-contained .html";
+  // the public link: the host offers no downloads there, its own Export (PDF) still works
+  const NO_DL = "Downloads aren't available here. For a PDF, use Share, then Export, at the top of the page.";
   const ART_TIP = "Save your edits as the next version of this artifact";
   function updateSaveUI() {
     const b = $("#btn-single");
@@ -1917,16 +1934,35 @@
   // there for the next review round. The viewer reloads to the new version, so the
   // place (slide, edit mode) is stashed first. Without the capability nothing changes.
   let artifactCap = null, downloadsCap = null, artifactReadOnly = false;
-  // "in the host" is the host's own object, not the shell: a downloaded copy keeps the shell
-  // but runs as an ordinary file, where presenter view and downloads work
-  const inArtifact = () => !!(shellEl && window.claude?.use);
+  // Owner and editor save and autosave; everyone else is a reader (isViewOnly). A refused
+  // publish (the host knows better) turns saving off for this view.
+  const artifactWrites = () => !!artifactCap && !artifactReadOnly && (artifactRole === "owner" || artifactRole === "editor");
   // Save writes in place — to the artifact, or to deck.html through serve.py — instead of downloading
-  const savesInPlace = () => !!window.slaydyServer || (inArtifact() && !artifactReadOnly);
+  const savesInPlace = () => !!window.slaydyServer || (inArtifact() && artifactWrites());
+  const autoSaves = () => inArtifact() && artifactWrites();
   const saveTip = () => window.slaydyServer ? "Save to deck.html" : ART_TIP;
   const RESUME_KEY = "slaydy-resume";
   if (shellEl && window.claude?.use) {
-    window.claude.use("artifact").then(a => { artifactCap = a; renderToolbar(); updateSaveUI(); }).catch(() => {});
-    window.claude.use("downloads").then(d => { downloadsCap = d; }).catch(() => {});
+    // the host's user capability needs no declaration; null (signed out, the public link,
+    // an old host) can't be told from a reader, so it is one
+    const roleOf = async () => {
+      const u = await window.claude.use("user").catch(() => null);
+      if (!u) return "reader";
+      if (await u.isOwner()) return "owner";
+      return (await u.canEdit()) ? "editor" : "reader";
+    };
+    Promise.all([window.claude.use("artifact").catch(() => null), roleOf().catch(() => "reader"),
+                 window.claude.use("downloads").catch(() => null)])
+      .then(([a, role, d]) => {
+        artifactCap = a; artifactRole = role; downloadsCap = d;
+        renderToolbar(); updateSaveUI();
+        resumeAfterSave();
+      })
+      .catch(err => {
+        console.warn("[slaydy] artifact setup failed", err);
+        if (artifactRole === "pending") artifactRole = "reader";   // never leave the toolbar undecided
+        renderToolbar();
+      });
   }
 
   // the page as the artifact host wants it: a full document in the host's own skeleton,
@@ -2031,15 +2067,16 @@
     if (!shellEl || !window.claude?.use) return;
     clearTimeout(autoTimer);
     const wait = Math.max(AUTOSAVE_IDLE, lastSaveAt + AUTOSAVE_GAP - Date.now());
-    autoTimer = setTimeout(() => { if (dirty && inArtifact() && savesInPlace()) saveDeck(true); }, wait);
+    autoTimer = setTimeout(() => { if (dirty && autoSaves()) saveDeck(true); }, wait);
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && dirty && shellEl && inArtifact() && savesInPlace()) saveDeck(true);
+    if (document.hidden && dirty && autoSaves()) saveDeck(true);
   });
 
   async function saveDeck(auto) {
     if (window.slaydyServer) return saveToServer();
-    if (!artifactCap || artifactReadOnly) return downloadStandalone();
+    if (artifactPending()) return;
+    if (!savesInPlace()) return downloadStandalone();
     try {
       const html = await serializeArtifact();
       try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({ index, editing, msg: auto ? "Autosaved." : "Saved. This is the new version." })); } catch {}
@@ -2678,6 +2715,12 @@
     ["2×click image", "Add a pin (callout slide)"],
   ];
 
+  // a view-only deck (copy, or an artifact this viewer can't write) has no edit, save or presenter keys
+  const VIEW_ONLY_DROP = /edit mode|presenter|download|undo|redo|duplicate|sticker|text box|list item|line break|delete|pin|emphasise|reorder|jump to text/i;
+  const shortcutRows = () => SHORTCUTS
+    .filter(([k, d]) => !(isViewOnly() || artifactPending()) || !VIEW_ONLY_DROP.test(d))
+    .map(([k, d]) => `<div class="sheet__row"><kbd>${escapeHtml(k)}</kbd><span>${escapeHtml(d)}</span></div>`).join("");
+
   function mountChrome() {
     document.body.insertAdjacentHTML("beforeend", ICONS + `
       <div class="toolbar" id="toolbar" data-runtime></div>
@@ -2722,7 +2765,7 @@
         <div class="sheet__card">
           <div class="sheet__head"><h3>Keyboard shortcuts</h3><button class="icon-btn" id="sheet-close"><svg class="icon"><use href="#i-close"/></svg></button></div>
           <div class="sheet__grid">
-            ${SHORTCUTS.map(([k, d]) => `<div class="sheet__row"><kbd>${escapeHtml(k)}</kbd><span>${escapeHtml(d)}</span></div>`).join("")}
+            ${shortcutRows()}
           </div>
         </div>
       </div>
@@ -2773,11 +2816,11 @@
       ${btn({ id: "btn-next", icon: "next", cls: "icon-only", key: "→", tip: "Next slide" })}
       <span class="tb-sep"></span>
       ${showTheme ? btn({ id: "btn-theme", icon: "theme", label: "Theme", key: "T", tip: "Switch light/dark theme" }) : ""}
-      ${btn({ id: "btn-presenter", icon: "present", label: "Presenter", key: "S", cls: inArtifact() ? "is-unavailable" : "", tip: inArtifact() ? PRESENTER_ART_TIP : "Open presenter view with speaker notes" })}
-      ${btn({ id: "btn-print", icon: "pdf", label: "Export", key: "P", tip: viewOnly ? "Export — PDF, or this slide as a PNG" : "Export — PDF, PNG, or a view-only copy" })}
-      ${viewOnly ? "" : btn({ id: "btn-single", icon: savesInPlace() ? "save" : "download", label: savesInPlace() ? "Save" : "Download copy", key: "D", tip: savesInPlace() ? saveTip() : SAVE_TIP })}
+      ${artifactReader() || artifactPending() ? "" : btn({ id: "btn-presenter", icon: "present", label: "Presenter", key: "S", cls: inArtifact() ? "is-unavailable" : "", tip: inArtifact() ? PRESENTER_ART_TIP : "Open presenter view with speaker notes" })}
+      ${btn({ id: "btn-print", icon: "pdf", label: "Export", key: "P", tip: isViewOnly() ? "Export — PDF, or this slide as a PNG" : "Export — PDF, PNG, or a view-only copy" })}
+      ${isViewOnly() || artifactPending() ? "" : btn({ id: "btn-single", icon: savesInPlace() ? "save" : "download", label: savesInPlace() ? "Save" : "Download copy", key: "D", tip: savesInPlace() ? saveTip() : SAVE_TIP })}
       <span class="tb-sep"></span>
-      ${viewOnly ? `<span class="tb-tag">View only</span>` : btn({ id: "btn-edit", icon: "edit", label: "Edit", key: "E", tip: "Switch to edit mode" })}
+      ${isViewOnly() ? `<span class="tb-tag">View only</span>` : artifactPending() ? "" : btn({ id: "btn-edit", icon: "edit", label: "Edit", key: "E", tip: "Switch to edit mode" })}
       ${btn({ id: "btn-help", icon: "help", cls: "icon-only", key: "?", tip: "Keyboard shortcuts" })}
     ` : `
       ${restart}
@@ -2807,7 +2850,7 @@
     $("#btn-single")?.addEventListener("click", () => saveDeck());
     if (!editing) {
       $("#btn-theme")?.addEventListener("click", cycleTheme);
-      $("#btn-presenter").onclick = openPresenter;
+      if ($("#btn-presenter")) $("#btn-presenter").onclick = openPresenter;
       $("#btn-print").onclick = e => exportMenu(e.currentTarget);
       if ($("#btn-edit")) $("#btn-edit").onclick = () => toggleEdit();
       $("#btn-help").onclick = () => toggleShortcuts();
@@ -2859,6 +2902,7 @@
   function toggleShortcuts(force) {
     const el = $("#shortcuts-sheet");
     const open = force ?? el.style.display === "none";
+    if (open) $(".sheet__grid", el).innerHTML = shortcutRows();
     el.style.display = open ? "flex" : "none";
   }
 
@@ -3225,15 +3269,21 @@
     toast(`${failed.size} asset${failed.size > 1 ? "s" : ""} (fonts or images) could not be included — open the deck from a server or export a standalone copy first.`, { duration: 7000 }));
 
   async function downloadSlidePNG() {
+    if (artifactPending()) return;
+    if (inArtifact() && !downloadsCap) return toast(NO_DL);
     try {
       toast("Rendering slide…", { duration: 8000 });
       const { blob, failed } = await slidePNG(slides[index]);
-      const a = document.createElement("a");
       const name = (document.title || "deck").replace(/[\\/:*?"<>|]/g, "").trim() || "deck";
-      a.href = URL.createObjectURL(blob);
-      a.download = `${name} - slide ${index + 1}.png`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      const fname = `${name} - slide ${index + 1}.png`;
+      if (downloadsCap) await downloadsCap.save({ filename: fname, data: blob });   // an artifact's sandbox blocks plain downloads
+      else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }
       failed.size ? warnFailed(failed) : toast("Slide saved as PNG.");
     } catch (e) { console.error(e); toast("PNG export failed: " + e.message); }
   }
@@ -3260,9 +3310,9 @@
       <div class="pop pop--menu" id="export-pop">
         <button class="menu-item" data-act="pdf"><svg class="icon"><use href="#i-pdf"/></svg>PDF<kbd>P</kbd></button>
         <button class="menu-item" data-act="copy"><svg class="icon"><use href="#i-dup"/></svg>Copy slide as PNG<kbd>C</kbd></button>
-        <button class="menu-item" data-act="png"><svg class="icon"><use href="#i-image"/></svg>Download slide as PNG</button>
-        ${(inArtifact() || window.slaydyServer) && !viewOnly ? `<button class="menu-item" data-act="file"><svg class="icon"><use href="#i-download"/></svg>Download copy</button>` : ""}
-        ${viewOnly ? "" : `<button class="menu-item" data-act="view"><svg class="icon"><use href="#i-download"/></svg>View-only copy</button>`}
+        ${inArtifact() && !downloadsCap ? "" : `<button class="menu-item" data-act="png"><svg class="icon"><use href="#i-image"/></svg>Download slide as PNG</button>`}
+        ${(inArtifact() || window.slaydyServer) && !isViewOnly() && !artifactPending() ? `<button class="menu-item" data-act="file"><svg class="icon"><use href="#i-download"/></svg>Download copy</button>` : ""}
+        ${(isViewOnly() && !artifactReader()) || (inArtifact() && !downloadsCap) ? "" : `<button class="menu-item" data-act="view"><svg class="icon"><use href="#i-download"/></svg>View-only copy</button>`}
       </div>`;
     positionPopover($("#export-pop"), anchor);
     $("#export-pop").onclick = e => {
@@ -3284,6 +3334,16 @@
   const isSafari = /apple/i.test(navigator.vendor || "");
   function exportPDF(anchor) {
     if ($("#pdf-pop")) return closePopover();      // second click toggles
+    if (inArtifact()) {                            // the artifact's frame ignores print(); the page around it doesn't
+      closePicker();
+      popAnchor = anchor || null;
+      $("#pop-layer").innerHTML = `
+        <div class="pop" id="pdf-pop">
+          <h4>Export PDF</h4>
+          <p class="pop__sub">Claude can't open the print dialog from inside the deck. Use <b>Share</b> at the top of this page, then <b>Export</b>, then <b>PDF</b>. Set margins <b>None</b> and background graphics <b>on</b>. A downloaded copy of the deck also prints from here.</p>
+        </div>`;
+      return positionPopover($("#pdf-pop"), anchor);
+    }
     const hasNotes = !!$(".notes", deck);
     if (!hasNotes && !isSafari) return print();
     closePicker();
@@ -3610,6 +3670,7 @@
   // an artifact's frame can't open the second window presenter view lives in
   const PRESENTER_ART_TIP = "Presenter view needs a downloaded copy: Export, Download copy, then open the file";
   function openPresenter() {
+    if (artifactReader() || artifactPending()) return;   // a view-only deck has no presenter view
     if (inArtifact()) return toast(PRESENTER_ART_TIP + ".");
     const sep = location.search ? "&" : "?";
     const url = location.pathname + location.search + sep + "presenter" + location.hash;
@@ -4050,7 +4111,8 @@
     fit();
     show(Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1), false, "fwd");
     booted = true;
-    if (shellEl || window.slaydyServer) setTimeout(resumeAfterSave);
+    // in the host, once the viewer's role is known (it decides whether edit mode may come back)
+    if (window.slaydyServer || (shellEl && !window.claude?.use)) setTimeout(resumeAfterSave);
     document.body.classList.add("is-ready");
     degrainImages();
     // after every extension script has run (they load after runtime.js), so a
