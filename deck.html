@@ -52,7 +52,6 @@
   <!-- 03 · section ----------------------------------------------------- -->
   <section class="slide slide--section" data-bare data-title="Section: The problem" data-transition="wipe">
     <p class="index">01</p>
-    <p class="eyebrow">Section</p>
     <h2 class="display">The problem</h2>
   </section>
 
@@ -100,7 +99,7 @@
       <p class="eyebrow"><b>02</b> Architecture</p>
       <h2 class="h1">One runtime.<br>Many decks.</h2>
       <p class="body">The navigation, overview, edit mode and export live in a fixed <code>runtime.js</code> that ships with the skill. Claude never rewrites it.</p>
-      <p class="body">Every generated deck is therefore just semantic markup plus a theme file — small to produce, cheap to revise, identical in behaviour.</p>
+      <p class="body">Every generated deck is just semantic markup plus a theme file — small to produce, cheap to revise, identical in behaviour.</p>
       <span class="chip">runtime.js, written once</span>
     </div>
   </section>
@@ -115,12 +114,12 @@
       <article class="card">
         <svg class="glyph"><use href="#i-layers"/></svg>
         <h3 class="h3">Master slides</h3>
-        <p class="body">Twenty layout classes — from title, split and stats to bento, timeline, callout and full-bleed.</p>
+        <p class="body">Twenty layouts, from title and stats to bento, timeline and full-bleed.</p>
       </article>
       <article class="card">
         <svg class="glyph"><use href="#i-sliders"/></svg>
         <h3 class="h3">Design tokens</h3>
-        <p class="body">A theme is nine CSS variables. Brand it once, reuse it across every deck you generate.</p>
+        <p class="body">A theme is nine CSS variables. Brand it once, use it everywhere.</p>
       </article>
       <article class="card">
         <svg class="glyph"><use href="#i-code"/></svg>
@@ -139,7 +138,7 @@
     <div class="bento" data-reveal>
       <article class="cell cell--wide">
         <h3 class="h3">The lead idea</h3>
-        <p class="body">The wide cell carries the point. The others orbit it: a stat, a note.</p>
+        <p class="body">The wide cell carries the point. The others orbit it.</p>
       </article>
       <article class="cell">
         <p class="stat__num" data-animate="count">20</p>
@@ -164,7 +163,7 @@
   <section class="slide slide--stats" data-title="Why it's cheap">
     <div class="stack stack--sm">
       <p class="eyebrow"><b>04</b> Economics</p>
-      <h2 class="h1">Cheap because the hard part is a static file.</h2>
+      <h2 class="h1">Cheap, because the hard part is static.</h2>
     </div>
     <div class="stats">
       <div class="stat">
@@ -195,7 +194,6 @@
   <!-- 08 · section ----------------------------------------------------- -->
   <section class="slide slide--section" data-bare data-title="Section: Editing" data-transition="wipe">
     <p class="index">05</p>
-    <p class="eyebrow">Section</p>
     <h2 class="display">Editing</h2>
   </section>
 
@@ -206,10 +204,10 @@
       <h2 class="h1">What edit mode gives you</h2>
     </div>
     <ul data-reveal>
-      <li>Every heading, paragraph and list item becomes directly editable in place.</li>
-      <li>Click any image slot to swap the picture, or drag a file onto it.</li>
-      <li>Paste an image with ⌘V, then drag to move it and scroll to resize.</li>
-      <li>Leave a note on a slide and the next Claude pass applies it.</li>
+      <li>Every heading, paragraph and list item is editable in place.</li>
+      <li>Click an image slot to swap the picture, or drop a file on it.</li>
+      <li>Paste an image with ⌘V, then drag it.</li>
+      <li>Leave a note on a slide; the next Claude pass applies it.</li>
     </ul>
     <aside class="notes">
       <p>Click through these one at a time instead of dumping the whole list — it's a much better demo of the reveal feature itself.</p>
@@ -222,8 +220,8 @@
     <div class="split__body">
       <p class="eyebrow"><b>06</b> Persistence</p>
       <h2 class="h1">Saving without base64.</h2>
-      <p class="body">A browser file picker can't hand you a real path, so the usual answer is inlining every image as base64 — a 2&nbsp;MB photo becomes 2.7&nbsp;MB of text.</p>
-      <p class="body">Instead the runtime asks for the deck's folder once via the File System Access API, writes new images into <code>images/</code>, and keeps the markup pointing at relative paths.</p>
+      <p class="body">A file picker can't give you a path, so the usual answer is inlining every image as base64: a 2&nbsp;MB photo becomes 2.7&nbsp;MB of text.</p>
+      <p class="body">With <code>serve.py</code>, Save writes new images into <code>images/</code> and keeps the markup on relative paths.</p>
       <span class="chip">fallback: standalone download, images inlined</span>
     </div>
   </section>
@@ -272,7 +270,7 @@
   <!-- 12c · full-screen image ------------------------------------------ -->
   <section class="slide slide--image" data-bare data-title="Full-screen image">
     <figure class="media bleed" data-kenburns><img src="images/mesh-warm.svg" alt=""></figure>
-    <p class="credit">slide--image · no chrome, no text, just the picture</p>
+    <p class="credit">slide--image: no chrome, no text, just the picture</p>
   </section>
 
   <!-- 12d · callout ---------------------------------------------------- -->
