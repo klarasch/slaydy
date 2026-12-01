@@ -910,6 +910,32 @@ body.is-editing .media:not([data-empty]):hover .media-hover { display: grid; }
   border-radius: 0;
 }
 .slide--split .split__body { display: flex; flex-direction: column; gap: 24px; }
+/* a short list in the text column: the same marker tokens as bullets and compare
+   (data-list), a dot by default, no hairlines. The marker is centred on the first line. */
+.slide--split .split__body ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; counter-reset: li; }
+.slide--split .split__body li {
+  position: relative; padding-left: 28px;
+  font-size: var(--t-body, 19px); line-height: 1.6; color: var(--muted); text-wrap: pretty;
+}
+.slide--split .split__body li::before {
+  content: var(--marker, "");
+  counter-increment: li;
+  position: absolute; left: 3px; top: calc((1.6em - var(--marker-h, 8px)) / 2 + .06em);   /* 3px in: the marker's edge meets the glyphs' optical edge, not the box */
+  width: var(--marker-w, 8px); height: var(--marker-h, 8px);
+  background: var(--marker-bg, var(--accent));
+  border-radius: var(--marker-radius, 999px);
+  font: 600 calc(var(--t-label, 13px) + 1px)/1 var(--font-label, var(--font-mono));
+  color: var(--accent); letter-spacing: .04em;
+}
+/* glyph markers (numbers, chevron) have no fixed box: align them to the line instead */
+[data-list="numbers"] .slide--split .split__body li::before,
+[data-list="chevron"] .slide--split .split__body li::before,
+.slide--split[data-list="numbers"] .split__body li::before,
+.slide--split[data-list="chevron"] .split__body li::before { left: 0; top: .3em; line-height: 1.6; font-size: .85em; }
+[data-list="numbers"] .slide--split .split__body li,
+.slide--split[data-list="numbers"] .split__body li { padding-left: 38px; }
+[data-list="chevron"] .slide--split .split__body li::before,
+.slide--split[data-list="chevron"] .split__body li::before { top: 0; font: 600 1em/1.6 var(--font-mono); }
 .slide--split.is-flipped { padding-left: var(--pad); padding-right: 0; }
 .slide--split.is-flipped .split__media { order: 2; }
 /* a graphic instead of a photo: <figure class="split__figure"> holds a drawn diagram

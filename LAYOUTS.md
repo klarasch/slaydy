@@ -74,7 +74,7 @@ type sizes, only what you write. Words unless marked.
 | `timeline` | steps: `.caption`, `.h3`, `.body` | 3–4: 2, 3, 8 | 3–5: 3, 3, 9 | 3–6: 3, 4, 12 |
 | `callout` | pins, note words in all, headline | 5, 40, 5 | 5, 50, 6 | 6, 60, 8 |
 | `callout-full` | pins, note words in all, headline | 4, 28, 4 | 5, 40, 5 | 5, 60, 6 |
-| `split` | `.split__body` paragraphs in all, headline | 26, 7 | 44, 8 | 85, 10 |
+| `split` | `.split__body` paragraphs and list items in all, headline | 26, 7 | 44, 8 | 85, 10 |
 | | `split__figure`: a `.stat__num` and its line | 6 characters, 8 | 6 characters, 8 | 7 characters, 10 |
 | `quote` | quotation, attribution | 26, 10 | 30, 12 | 40, 14 |
 | `full` | headline, `.lead` | 7, 16 | 8, 18 | 10, 26 |
@@ -165,6 +165,11 @@ left. It holds one of:
   optional `<p class="body">` under it saying what it counts, in a few words.
 
 An optional `<figcaption>` under a drawn figure or chart is the source.
+
+**A list in the text column** — two to four short points instead of a paragraph:
+`<ul><li>…</li></ul>` inside `.split__body`, after the headline (and an optional one-line
+`.body`). It reads `data-list` like `bullets` and `compare` (dots unless set); there are no
+hairlines. List items count toward the `split` word budget like paragraphs.
 ```html
 <section class="slide slide--split is-flipped" data-title="Reopen rate">
   <figure class="split__figure"><p class="stat__num accent">61%</p><p class="body">of tickets reopened within a week</p></figure>
