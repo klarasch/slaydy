@@ -21,6 +21,23 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-12-01
 
+### Artifact edits save live, without a reload
+**runtime, docs, feature**
+
+In an artifact, edits no longer publish to save. Each changed slide goes into the artifact's
+database about a second after the user pauses, with images in its assets, so nothing reloads
+and undo survives. Everyone with the deck open sees the edits live, and readers see them too.
+Save still publishes: it makes the edits a new version. Two people on the same slide: the last
+write wins for that slide, and a slide someone is typing in waits until they leave it.
+`standalone.py --artifact` now stamps each build with a version token, and
+`standalone.py --apply-edits page.html edits/` folds the saved edits into a page read back from
+the host, before `--explode` (SKILL.md §5). Only artifact pages built with the token and
+published with `db` take part; a standalone file, a served folder, and an artifact published
+before this save as they did.
+
+**Forks:** check. A fork whose SKILL.fork.md repeats the artifact capabilities or the revise
+steps takes the new ones from SKILL.md §3 hand-off B and §5.
+
 ### Autosave no longer drags you back to the slide you edited
 **runtime, fix**
 

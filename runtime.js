@@ -910,6 +910,9 @@
     if (!editing) { closePopover(); closePicker(); }
     if (editing) {
       toast(`Edit mode — click any text to change it. ${KEY.cmd}V pastes an image onto the slide.`);
+    } else if (liveSyncs()) {
+      flushSync();
+      toast("Edit mode off");
     } else if (dirty && autoSaves()) {
       // leaving edit mode is the one safe moment to publish: a publish reloads the view, and
       // nobody is typing. Never per keystroke (every publish is a version, and the reload eats input).
@@ -1913,6 +1916,7 @@
     dirty = true;
     updateSaveUI();
     scheduleAutosave();
+    scheduleSync();
   }
 
   const SAVE_TIP = "Download the deck as one self-contained .html";
@@ -1923,6 +1927,12 @@
     const b = $("#btn-single");
     if (!b) return;
     b.classList.toggle("has-unsaved", dirty);
+    if (liveSyncs()) {
+      b.classList.toggle("has-unsaved", dirty || syncFailed);
+      b.dataset.tip = syncFailed ? "Couldn't save your last edits. Save makes a version with them."
+        : dirty ? "Saving your edits…" : "Your edits are saved. Save makes them a new version of the artifact.";
+      return;
+    }
     if (savesInPlace()) {
       b.dataset.tip = dirty ? "Unsaved changes — save to keep them" : saveTip();
       const lbl = $("span", b); if (lbl) lbl.textContent = "Save";
@@ -1942,7 +1952,7 @@
   const artifactWrites = () => !!artifactCap && !artifactReadOnly && (artifactRole === "owner" || artifactRole === "editor");
   // Save writes in place — to the artifact, or to deck.html through serve.py — instead of downloading
   const savesInPlace = () => !!window.slaydyServer || (inArtifact() && artifactWrites());
-  const autoSaves = () => inArtifact() && artifactWrites();
+  const autoSaves = () => inArtifact() && artifactWrites() && !liveSyncs();
   const saveTip = () => window.slaydyServer ? "Save to deck.html" : ART_TIP;
   const RESUME_KEY = "slaydy-resume";
   if (shellEl && window.claude?.use) {
@@ -1955,9 +1965,11 @@
       return (await u.canEdit()) ? "editor" : "reader";
     };
     Promise.all([window.claude.use("artifact").catch(() => null), roleOf().catch(() => "reader"),
-                 window.claude.use("downloads").catch(() => null)])
-      .then(([a, role, d]) => {
+                 window.claude.use("downloads").catch(() => null),
+                 window.claude.use("db").catch(() => null), window.claude.use("assets").catch(() => null)])
+      .then(([a, role, d, db, as]) => {
         artifactCap = a; artifactRole = role; downloadsCap = d;
+        startLiveSync(db, as);
         renderToolbar(); updateSaveUI();
         resumeAfterSave();
       })
@@ -1982,6 +1994,7 @@
     const shell = { html: {}, body: {} };
     keep.forEach(a => { if (doc.documentElement.hasAttribute(a)) shell.html[a] = doc.documentElement.getAttribute(a); });
     [...body.attributes].forEach(a => { if (a.name !== "class" || a.value) shell.body[a.name] = a.value; });
+    shell.v = newVersionToken();   // a new version: live edits made against the old one no longer apply
     const json = JSON.stringify(shell).replace(/</g, "\\u003c");
     // the host's own reset, read back from the live page so the skeleton matches byte for byte
     const reset = [...document.head.querySelectorAll("style")].map(n => n.textContent).find(t => /\[hidden\]/.test(t)) ||
@@ -2078,7 +2091,8 @@
   const deferAutosave = () => { if (autoTimer && !publishing) scheduleAutosave(); };
   ["pointerdown", "keydown", "wheel"].forEach(t => addEventListener(t, deferAutosave, { capture: true, passive: true }));
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && dirty && autoSaves()) saveDeck(true);
+    if (document.hidden && liveSyncs()) flushSync();
+    else if (document.hidden && dirty && autoSaves()) saveDeck(true);
   });
 
   // The reload a publish triggers comes back to where the user is when it lands, not where
@@ -2126,6 +2140,240 @@
     show(Math.min(Math.max(0, r.index | 0), slides.length - 1), false, "fwd");
     if (r.editing && !editing) toggleEdit(true);
     if (r.msg) toast(r.msg);
+  }
+
+  /* ---------------------------------------------------------- live sync */
+  // Artifact only, and only on a page built with a version token (shell.v, written by
+  // standalone.py --artifact and by every republish). A publish is a version and reloads every
+  // open view, so it can't be how edits save. Instead each changed slide is a document in the
+  // artifact's db, and one state document lists the slide order against the version it was
+  // made from:
+  //   deck/state   { base: <shell.v>, order: ["b0", "s-k3j2", "b2", ...], attrs, by, at }
+  //   slides/<key> { base, html, by, at }
+  // "bN" is slide N of the published version, unchanged; any other key is a slide whose clean
+  // markup (the save pass's) lives in slides/<key>. Every view applies the state live, so
+  // editors see each other's edits and nothing reloads. Save still publishes: it bakes the
+  // edits into a new version, whose new token leaves the old state behind. Claude reads the
+  // state when it revises (standalone.py --apply-edits). Without db (an artifact published
+  // before this, or a signed-out viewer) nothing here runs and saving works as before.
+  const LIVE_BASE = (() => { try { return JSON.parse(shellEl?.textContent || "{}").v || ""; } catch { return ""; } })();
+  const newVersionToken = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const SYNC_IDLE = 1200, SLIDE_DOC_MAX = 240 * 1024;
+  TRANSIENT.add("data-sk");
+  let liveDb = null, liveAssets = null, syncFailed = false;
+  let baseSlides = null;              // clean markup of the published slides, by index
+  let syncTimer = 0, syncing = null, syncAgain = false;
+  const synced = new Map();           // key -> the markup the db holds for it, as this view last saw or wrote it
+  let lastOrder = "";                 // the order this view last wrote or applied, joined
+  let lastAttrs = "";
+  let remoteState = null;
+  const remoteSlides = new Map();     // key -> doc data
+  const uploaded = new Map();         // data: URI or pending path -> asset url
+  const liveSyncs = () => !!liveDb && !!LIVE_BASE && artifactWrites();
+  const newKey = () => "s-" + Math.random().toString(36).slice(2, 10);
+
+  // the save pass's markup, one string per slide in `slides` order, plus the saved attributes
+  // of <html>, <body> and .deck. serialize() never drops a slide here, so indexes line up.
+  async function cleanDeck() {
+    const doc = new DOMParser().parseFromString(await serialize({ inline: false }), "text/html");
+    const attrs = el => Object.fromEntries([...(el?.attributes || [])].filter(a => a.name !== "class" && a.name !== "style").map(a => [a.name, a.value]));
+    return {
+      slides: [...doc.querySelectorAll(".deck .slide")].map(n => n.outerHTML),
+      attrs: { html: attrs(doc.documentElement), body: attrs(doc.body), deck: attrs(doc.querySelector(".deck")) },
+    };
+  }
+
+  async function startLiveSync(db, as) {
+    if (!db || !LIVE_BASE) return;
+    liveDb = db; liveAssets = as;
+    slides.forEach((s, i) => { if (!s.dataset.sk) s.dataset.sk = "b" + i; });
+    lastOrder = slides.map(s => s.dataset.sk).join(" ");
+    baseSlides = (await cleanDeck()).slides;
+    updateSaveUI();
+    const onErr = e => console.warn("[slaydy] live sync stopped", e?.code, e?.message);
+    db.doc("deck/state").onSnapshot(snap => {
+      remoteState = snap.exists ? snap.data() : null;
+      scheduleApply();
+    }, onErr);
+    db.collection("slides").onSnapshot(snap => {
+      snap.docChanges().forEach(c => {
+        if (c.type === "removed") remoteSlides.delete(c.doc.id);
+        else remoteSlides.set(c.doc.id, c.doc.data());
+      });
+      scheduleApply();
+    }, onErr);
+  }
+
+  /* ---- local -> db */
+  function scheduleSync() {
+    if (!liveSyncs()) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(flushSync, SYNC_IDLE);
+  }
+  async function flushSync() {
+    clearTimeout(syncTimer);
+    if (!liveSyncs() || !baseSlides) return;
+    if (syncing) { syncAgain = true; return syncing; }
+    syncing = (async () => {
+      const version = deckVersion;
+      try {
+        await writeLive();
+        syncFailed = false;
+        if (deckVersion === version) { dirty = false; }
+      } catch (err) {
+        console.warn("[slaydy] live save failed", err);
+        if (err?.tooLarge) {
+          // a slide too big for one db document (an image that couldn't go to assets):
+          // the edits go out as a version instead
+          toast("This slide is too large to save as you go, so your edits were saved as a new version.");
+          syncing = null;
+          return saveDeck(true);
+        }
+        syncFailed = true;
+        if (err?.code === "quota_exceeded") toast("The artifact's storage is full. Save to make a version with your edits.", { duration: 9000 });
+      } finally {
+        syncing = null;
+        updateSaveUI();
+      }
+      if (syncAgain) { syncAgain = false; flushSync(); }
+    })();
+    return syncing;
+  }
+  async function writeLive() {
+    let deckNow = await cleanDeck();
+    const keyOf = () => {
+      const seen = new Set();
+      return slides.map((s, i) => {
+        let k = s.dataset.sk;
+        const base = /^b\d+$/.test(k || "") ? baseSlides[+k.slice(1)] : null;
+        // a published slide that changed, a duplicate, or a new slide gets a key of its own
+        if (!k || seen.has(k) || (base != null && base !== deckNow.slides[i]) || (k[0] === "b" && base == null)) {
+          k = newKey(); s.dataset.sk = k;
+        }
+        seen.add(k);
+        return k;
+      });
+    };
+    let keys = keyOf();
+    // images on changed slides go to the artifact's assets, so a slide document stays small
+    let moved = false;
+    for (let i = 0; i < slides.length; i++) {
+      if (keys[i][0] === "b" || synced.get(keys[i]) === deckNow.slides[i]) continue;
+      if (await uploadImages(slides[i])) moved = true;
+    }
+    if (moved) { deckNow = await cleanDeck(); keys = keyOf(); }
+    const now = Date.now();
+    for (let i = 0; i < slides.length; i++) {
+      const k = keys[i], html = deckNow.slides[i];
+      if (k[0] === "b" || synced.get(k) === html) continue;
+      if (new Blob([html]).size > SLIDE_DOC_MAX) throw Object.assign(new Error("slide too large"), { tooLarge: true });
+      await liveDb.doc("slides/" + k).set({ base: LIVE_BASE, html, by: deckSession, at: now });
+      synced.set(k, html);
+    }
+    const order = keys.join(" "), attrs = JSON.stringify(deckNow.attrs);
+    if (order !== lastOrder || attrs !== lastAttrs || remoteState?.base !== LIVE_BASE) {
+      await liveDb.doc("deck/state").set({ base: LIVE_BASE, order: keys, attrs: deckNow.attrs, by: deckSession, at: now });
+      lastOrder = order; lastAttrs = attrs;
+    }
+    // slide documents nothing points to any more. Only ones older than a minute: another
+    // editor may have written a slide and not yet the state that lists it.
+    const live = new Set(keys);
+    for (const [k, d] of remoteSlides) {
+      if (live.has(k) || now - (d.at || 0) < 60000) continue;
+      if (d.base === LIVE_BASE && (remoteState?.order || []).includes(k)) continue;
+      liveDb.doc("slides/" + k).delete().catch(() => {});
+    }
+  }
+  async function uploadImages(slide) {
+    let moved = false;
+    for (const img of $$("img", slide)) {
+      const ref = img.dataset.src || img.getAttribute("src") || "";
+      const blob = pending.get(ref) || (/^data:/i.test(ref) ? ref : null);
+      if (!blob) continue;
+      let url = uploaded.get(ref);
+      if (!url && liveAssets) {
+        try {
+          const data = typeof blob === "string" ? await (await fetch(blob)).blob() : blob;
+          url = (await liveAssets.upload(data)).url;
+          uploaded.set(ref, url);
+        } catch (err) { console.warn("[slaydy] image upload failed", err); }
+      }
+      if (!url) continue;                  // left inline: the size check decides
+      img.src = url; img.removeAttribute("data-src");
+      moved = true;
+    }
+    return moved;
+  }
+
+  /* ---- db -> this view */
+  let applyTimer = 0;
+  function scheduleApply() { clearTimeout(applyTimer); applyTimer = setTimeout(applyRemote, 60); }
+  let applying = false, applyDeferred = false;
+  addEventListener("focusout", () => { if (applyDeferred) scheduleApply(); });
+  async function applyRemote() {
+    if (!baseSlides || applying) return;
+    const st = remoteState;
+    if (!st || st.base !== LIVE_BASE || !Array.isArray(st.order)) return;   // nothing yet, or made from an older version
+    const want = st.order.map(k => ({ k, html: k[0] === "b" ? baseSlides[+k.slice(1)] : remoteSlides.get(k)?.html }));
+    if (want.some(w => w.html == null)) return;                             // a slide document hasn't arrived yet
+    applying = true;
+    try {
+      if (syncing) await syncing;
+      const deckNow = await cleanDeck();
+      const liveByKey = new Map(slides.map((s, i) => [s.dataset.sk, { el: s, html: deckNow.slides[i] }]));
+      // edited here and not yet written: this view's version stands, and its next write wins
+      const localOnly = k => { const l = liveByKey.get(k); return l && (k[0] === "b" ? l.html !== baseSlides[+k.slice(1)] : l.html !== synced.get(k)); };
+      const focusIn = document.activeElement?.closest?.(".slide");
+      const ownOrder = slides.map(s => s.dataset.sk).join(" ");
+      const takeOrder = st.by !== deckSession && ownOrder === lastOrder;   // no move, add or delete waiting here
+      const wantByKey = new Map(want.map(w => [w.k, w.html]));
+      const deferred = new Set();
+      let changed = false;
+      const next = [];
+      for (const k of takeOrder ? st.order : slides.map(s => s.dataset.sk)) {
+        const l = liveByKey.get(k), html = wantByKey.get(k);
+        if (l && (html == null || l.html === html || localOnly(k))) { next.push(l.el); continue; }
+        if (l && l.el === focusIn) { next.push(l.el); deferred.add(k); continue; }   // being typed in: once it loses focus
+        if (html == null) continue;
+        const tpl = document.createElement("template");
+        tpl.innerHTML = html.trim();
+        const el = tpl.content.firstElementChild;
+        el.dataset.sk = k;
+        next.push(el); changed = true;
+      }
+      for (const w of want) if (w.k[0] !== "b" && !deferred.has(w.k)) synced.set(w.k, w.html);
+      applyDeferred = deferred.size > 0;
+      if (takeOrder) lastOrder = st.order.join(" ");
+      if (takeOrder && next.map(e => e.dataset.sk).join(" ") !== ownOrder) changed = true;
+      if (st.by !== deckSession && st.attrs) changed = applyAttrs(st.attrs) || changed;
+      lastAttrs = JSON.stringify(st.attrs || {});
+      if (!changed) return;
+      const cur = slides[index];
+      const keep = next.indexOf(cur);
+      closePopover();
+      slides.forEach(s => { if (!next.includes(s)) s.remove(); });
+      next.forEach(el => deck.append(el));          // append moves existing nodes into the new order
+      decorate();
+      slides = $$(".slide", deck);
+      show(keep >= 0 ? keep : Math.min(index, slides.length - 1), false, null, keep < 0);
+      if (editing) enableEditing();
+      if (overviewOpen) buildOverview();
+      fit();
+      deckVersion++;                                // the presenter window refetches
+    } finally {
+      applying = false;
+    }
+  }
+  function applyAttrs(a) {
+    let changed = false;
+    const put = (el, map) => {
+      if (!el || !map) return;
+      for (const [k, v] of Object.entries(map)) {
+        if (el.getAttribute(k) !== v) { el.setAttribute(k, v); changed = true; }
+      }
+    };
+    put(document.documentElement, a.html); put(document.body, a.body); put(deck, a.deck);
+    return changed;
   }
 
   /* ------------------------------------------------------------ undo / redo */
