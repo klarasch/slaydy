@@ -776,36 +776,38 @@ deck's title.
 
 | tier | what runs after the lint is clean |
 |---|---|
-| `template` | the audit alone (the `--dump-dom` run below, no screenshot): overflow is the one fault the lint can't see |
+| `template` | the audit alone (step 3 below, no screenshot): overflow is the one fault the lint can't see |
 | `polished` | the audit and the critique pass below |
 | `bespoke` | the audit, the critique pass, and stepping through every scene's beats (`formats/keynote.md` §6) |
 
 Run the critique at any tier when the user asks for a check.
 
-**Render a contact sheet and the audit.** One headless Chrome run screenshots the runtime's own
-overview grid (every slide complete, reveals shown, no toolbar); a second reads
-`slaydy.audit()`. Both load a throwaway `_sheet.html` beside the deck:
+**Render a contact sheet and the audit.** Two things come out of the deck: a screenshot of the
+runtime's own overview grid (every slide complete, reveals shown, no toolbar), and the JSON from
+`slaydy.audit()`. Get them with whatever you can drive a real browser with: a headless
+Chromium-family browser on the machine, Playwright or Puppeteer, or the built-in browser. Don't
+install anything for it, and don't assume a path: use what you find (`SLAYDY_BROWSER` names one
+if the user set it). The runtime does the work in the page, so the steps are the same anywhere:
 
-```bash
-cd <deck folder>
-PORT=$((8700 + RANDOM % 200)); OUT=/tmp/<deck slug>-sheet.png   # a port and file of this run's own
-python3 -m http.server $PORT >/dev/null 2>&1 & SRV=$!; sleep 1
-N=$(grep -c '<section class="slide' deck.html); H=$(( 160 + (N + 3) / 4 * 250 ))
-cat > _sheet.html <<'EOF'
+1. Serve the deck folder (`python3 -m http.server <a free port>`, or open the file).
+2. Load `deck.html` at 1600px wide, wait about a second for fonts and the first slide to settle.
+3. Read `slaydy.audit({ log: false })` and keep the JSON.
+4. Click `#btn-ov` (the overview) and screenshot the full page. It is four slides to a row, so
+   about `160 + ceil(N/4) * 250` px tall for N slides.
+
+With a headless Chrome binary there is a shortcut: a throwaway `_sheet.html` that frames the deck
+and prints the audit, shot with `--screenshot` and read with `--dump-dom` (give it its own
+`--user-data-dir`, so a browser that is already open can't hang it). Delete `_sheet.html` after.
+
+```html
 <!doctype html><body style="margin:0"><iframe id="f" src="deck.html" style="border:0;width:1600px;height:100vh"></iframe><pre id="audit"></pre>
 <script>f.onload = () => setTimeout(() => {
   audit.textContent = JSON.stringify(f.contentWindow.slaydy.audit({ log: false }));
   f.contentDocument.getElementById("btn-ov").click();
 }, 800)</script>
-EOF
-CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"   # Linux: google-chrome or chromium
-PROFILE=$(mktemp -d)   # its own profile, so a Chrome that is already open can't hang it
-"$CHROME" --user-data-dir="$PROFILE" --headless --hide-scrollbars --window-size=1600,$H --virtual-time-budget=6000 \
-  --screenshot=$OUT http://localhost:$PORT/_sheet.html 2>/dev/null
-"$CHROME" --user-data-dir="$PROFILE" --headless --virtual-time-budget=6000 --dump-dom http://localhost:$PORT/_sheet.html 2>/dev/null \
-  | grep -o '<pre id="audit">.*</pre>'
-rm _sheet.html; kill $SRV
 ```
+
+For the `template` tier the audit alone is enough: no screenshot, just step 3 and the `overflow` column.
 
 Look at the screenshot (four slides to a row, numbered), and read the audit: one row per slide
 with the smallest text, words on screen, `overflow`, and the lowest text contrast. Any
