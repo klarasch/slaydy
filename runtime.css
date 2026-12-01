@@ -1939,6 +1939,11 @@ body.is-editing [contenteditable]:focus {
   background: color-mix(in oklab, var(--edit-ring, var(--accent)) 8%, transparent);
 }
 
+/* outside edit mode a click on the slide advances it (runtime.js, click-through navigation), so
+   text doesn't select: quick clicks would highlight words instead. A custom widget keeps its own. */
+body:not(.is-editing) .deck, body:not(.is-editing) .deck .sticker--text { -webkit-user-select: none; user-select: none; }
+body:not(.is-editing) .deck [data-custom] { -webkit-user-select: text; user-select: text; }
+
 /* pasted / dropped images, freely positioned, with corner resize handles */
 .sticker {
   position: absolute;

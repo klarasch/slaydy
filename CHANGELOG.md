@@ -21,6 +21,15 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-12-01
 
+### Clicking through a deck no longer selects text
+**runtime, fix**
+
+Outside edit mode a click on a slide moves to the next one, but the slide's text stayed
+selectable, so quick clicks highlighted words. Slide text no longer selects outside edit mode.
+Custom content (`[data-custom]`) keeps its own selection.
+
+**Forks:** nothing.
+
 ### Artifact edits save live, without a reload
 **runtime, docs, feature**
 
