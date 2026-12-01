@@ -517,14 +517,15 @@ read the result, with no download and re-upload.
 1. Build the artifact page: `python3 standalone.py --artifact deck.html "<Title> (artifact).html"`.
    It is the standalone reshaped for the host (no `<html>/<head>/<body>`; those ride in the
    file). Never write or edit that shape by hand.
-2. Publish that exact file, never the plain standalone, with the `Artifact` tool:
-   `capabilities: {"artifact": {}, "downloads": true}` (without them Save and Download do
-   nothing), a short `title`, and `icon: "slides"`. Load the `artifact-capabilities` skill first
+2. Publish that exact file, never the plain standalone, with the `Artifact` tool and exactly
+   these capabilities (without them Save, Download and live saving do nothing):
+   `{"artifact": {}, "downloads": true, "db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "assets": {}}`,
+   a short `title`, and `icon: "slides"`. Load the `artifact-capabilities` skill first
    if you have it.
-3. Every later change, yours or theirs, is a republish to the same `url`, which is what makes
-   versions. Revising: §5. Edits save by themselves: 20 seconds after they stop editing, when they leave edit mode (Done),
-   when the page is hidden (they left the chat), and on Save. Never per keystroke, and at most
-   once a minute, because each publish reloads the page and is its own version. The artifact's
+3. Every later change of yours is a republish to the same `url`, which is what makes versions.
+   Revising: §5. The user's edits save as they go, about a second after they pause, into the
+   artifact's database: no reload, and everyone with the deck open sees them live. Save turns
+   them into a new version (a publish, which reloads every open view). The artifact's
    history is the host's, not the user's file: anything they must keep (a deck that goes out, a
    milestone) they download (Export, Download copy), so say that when they mention
    sending or presenting it.
@@ -538,7 +539,7 @@ read the result, with no download and re-upload.
 ```
 Deck: <artifact link> — 18 slides. Open it and press E to edit any text.
 To change something, tell me here (name the slide by number or title), or leave it with Request change, press Save, and tell me you left notes.
-Your edits save by themselves when you pause or leave, and each save is a version. To keep a version of your own, Export, then Download copy.
+Your edits save as you go, and anyone you share it with as Editor sees them live. Save makes a version. To keep a copy of your own, Export, then Download copy.
 Sharing: invite people as Editor to let them edit with you; Viewers and the public link get a view-only deck.
 Presenter view and PDF also need a downloaded copy.
 ```
@@ -718,14 +719,20 @@ holds their latest slides and `data-note` requests. Run
 under their original names), and the slide markup lands in a small `deck-work.html`. Port that
 markup into `deck.html`, then revise as usual.
 
-**Revising a deck that lives as an artifact.** The artifact's latest version is the source of
-truth, because the user saves edits into it. Read it with the `Artifact` tool (`action: "read"`
-with `path`, which saves the page to a local file; a plain read returns only part of it),
-run `python3 standalone.py --explode <that file>` ("Standalone files", below) to get `deck-work.html` and its assets,
+**Revising a deck that lives as an artifact.** The artifact's latest version plus the edits
+saved live since it are the source of truth. Read the page with the `Artifact` tool (`action: "read"`
+with `path`, which saves the page to a local file; a plain read returns only part of it).
+Then read the live edits with the `ArtifactData` tool: `action: "list"` with `out_dir: edits/`,
+once for `collection: "deck"` and once for `collection: "slides"` (`query.limit: 1000`), and run
+`python3 standalone.py --apply-edits <page file> edits/`. It folds them into the page, or says
+there are none for this version. If it lists asset ids, read each with the `Artifact` tool
+(`action: "read"`, `path: <id>`, `out_dir: edits/assets`) and run it again.
+Then run `python3 standalone.py --explode <that file>` ("Standalone files", below) to get `deck-work.html` and its assets,
 apply the steps below, rebuild with `--artifact`, and republish with the artifact's `url` so it
 becomes the next version. Always read the live version first: the user may have saved since.
 If the publish is refused as a conflict, read again and redo the edits on the newer one.
-`capabilities` carry forward on a republish, so omit them.
+Pass the four capabilities from hand-off B on every republish: an artifact published before
+live saving lacks `db` and `assets`, and restating the set changes nothing on one that has them.
 
 1. Copy this skill's `runtime.js`, `runtime.css` and (if present) `runtime.min.js` /
    `runtime.min.css` over the deck folder's copies, byte for byte. A deck carries the runtime it

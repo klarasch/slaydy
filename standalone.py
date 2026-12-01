@@ -16,6 +16,7 @@ Usage:  python3 standalone.py path/to/deck.html [out.html]
         python3 standalone.py --no-lint path/to/deck.html [out.html]
         python3 standalone.py --explode path/to/standalone.html [out.html]
         python3 standalone.py --artifact path/to/deck.html [out.html]
+        python3 standalone.py --apply-edits page.html edits/ [out.html]
 
 Build writes one file next to the deck, named after the deck's <title> (or
 to out.html): slide markup stays at the top of the file, hand-editable; the
@@ -36,7 +37,16 @@ artifact (SKILL.md §3, hand-off B): the host wraps a page in its own <html>/<he
 the deck's head items move into <body> between <!--slaydy-head--> markers and its
 <html>/<body> attributes ride in <script id="slaydy-shell">, which the runtime
 applies at boot. The runtime's Save button republishes the page in this same
-shape; --explode reads it back (the shell is undone first).
+shape; --explode reads it back (the shell is undone first). The shell also carries a version
+token ("v"), new on every build and every save: edits saved live into the artifact's db are
+made against one version, and apply to that one only.
+
+--apply-edits folds those live edits into an artifact page read back from the host, before
+--explode. edits/ is where the db's documents were saved (`deck/state.json`, `slides/*.json`,
+one file per document, as the ArtifactData tool's out_dir writes them). Edits made against
+another version are ignored, and the page is written unchanged. Images on edited slides are
+the artifact's assets (src="/_blob/<id>"): the files go in edits/assets/ as <id>.<ext>, and a
+missing one is listed so it can be fetched and the command run again.
 
 Explode is the inverse, for revising a deck when only the standalone file
 exists: inlined images come out as files in images/ (byte-identical files
@@ -45,7 +55,7 @@ bundled stylesheet and runtime come out as bundle.css / bundle.js, and the
 result (deck-work.html by default) is a small, grep-able markup file that
 build accepts straight back. Base64 never passes through a revision.
 """
-import base64, hashlib, html as html_lib, importlib.util, json, math, mimetypes, re, sys
+import base64, hashlib, html as html_lib, importlib.util, json, math, mimetypes, re, sys, time
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote_to_bytes
@@ -882,7 +892,8 @@ def to_artifact(html: str) -> str:
     head = re.sub(r'<meta\s+charset=[^>]*>\s*', "", head)
     head = re.sub(r'<meta\s+name="viewport"[^>]*>\s*', "", head)
     keep = {k: v for k, v in _attrs(hattrs).items() if k in ("lang", "data-standalone", "data-view-only")}
-    shell = json.dumps({"html": keep, "body": _attrs(battrs)}, ensure_ascii=False).replace("<", "\\u003c")
+    v = hashlib.sha1(f"{body}{time.time()}".encode()).hexdigest()[:12]   # this version's token
+    shell = json.dumps({"html": keep, "body": _attrs(battrs), "v": v}, ensure_ascii=False).replace("<", "\\u003c")
     return (f"<title>{title.group(1) if title else 'Deck'}</title>\n"
             f'<script type="application/json" id="slaydy-shell">{shell}</script>\n'
             f"{ANCHOR}\n{HEAD_OPEN}\n{head.strip()}\n{HEAD_CLOSE}\n{body.strip()}\n")
@@ -911,6 +922,107 @@ def from_artifact(html: str) -> str:
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"{title}\n{head}\n</head>\n<body{fmt({k: v for k, v in shell.get('body', {}).items() if k != 'class' or v})}>\n"
             f"{content.strip()}\n</body>\n</html>\n")
+
+
+def _doc(path: Path) -> dict:
+    """One saved db document: its fields, whether or not the file wraps them."""
+    d = json.loads(path.read_text(encoding="utf-8"))
+    for key in ("data", "fields", "value"):
+        if isinstance(d, dict) and isinstance(d.get(key), dict) and not ({"order", "html"} & d.keys()):
+            d = d[key]
+    return d
+
+
+def _deck_end(html: str, start: int) -> int:
+    """Where the .deck <div> opened just before `start` closes."""
+    depth = 1
+    for m in re.finditer(r"<(/?)div\b[^>]*>", html[start:]):
+        depth += -1 if m.group(1) else 1
+        if depth == 0:
+            return start + m.start()
+    sys.exit("the .deck <div> never closes")
+
+
+def _top_slides(html: str, start: int):
+    """(start, end) of each top-level <section class="slide ..."> in the .deck opened before `start`."""
+    spans, depth, open_at = [], 0, None
+    for m in re.finditer(r"<(/?)section\b[^>]*>", html[start:_deck_end(html, start)]):
+        i = start + m.start()
+        if not m.group(1):
+            if depth == 0:
+                open_at = i if re.search(r'class="[^"]*\bslide\b', m.group(0)) else None
+            depth += 1
+        else:
+            depth -= 1
+            if depth == 0 and open_at is not None:
+                spans.append((open_at, start + m.end()))
+            if depth < 0:
+                break
+    return spans
+
+
+def apply_edits(page: Path, edits: Path, out: Path) -> None:
+    html = page.read_text(encoding="utf-8")
+    sm = SHELL_RE.search(html)
+    if not sm:
+        sys.exit("no slaydy-shell found — is this an artifact page built with --artifact?")
+    shell = json.loads(sm.group(1))
+    state_file = edits / "deck" / "state.json"
+    if not state_file.is_file():
+        print("no live edits saved (no deck/state.json): the page is up to date")
+        return out.write_text(html, encoding="utf-8") if out != page else None
+    state = _doc(state_file)
+    if not shell.get("v") or state.get("base") != shell.get("v"):
+        print("the live edits were made against another version of the page: nothing to apply")
+        return out.write_text(html, encoding="utf-8") if out != page else None
+    dm = re.search(r'<div\b[^>]*class="[^"]*\bdeck\b[^"]*"[^>]*>', html)
+    if not dm:
+        sys.exit("no .deck in the page")
+    spans = _top_slides(html, dm.end())
+    base = [html[a:b] for a, b in spans]
+    parts, missing = [], []
+    for k in state.get("order", []):
+        if re.fullmatch(r"b\d+", k):
+            if int(k[1:]) >= len(base):
+                sys.exit(f"state names slide {k}, but the page has {len(base)} slides")
+            parts.append(base[int(k[1:])])
+            continue
+        f = edits / "slides" / f"{k}.json"
+        if not f.is_file():
+            sys.exit(f"missing slides/{k}.json — read the whole slides collection into {edits}")
+        parts.append(_doc(f)["html"])
+    assets = edits / "assets"
+
+    def blob(m):
+        aid = m.group(2)
+        hits = sorted(assets.glob(aid + ".*")) if assets.is_dir() else []
+        if not hits:
+            missing.append(aid)
+            return m.group(0)
+        mime = mimetypes.guess_type(hits[0].name)[0] or "application/octet-stream"
+        return f'{m.group(1)}"data:{mime};base64,{base64.b64encode(hits[0].read_bytes()).decode()}"'
+
+    slides_html = re.sub(r'(src=)"/_blob/([A-Za-z0-9_-]+)"', blob, "\n".join(parts))
+    if missing:
+        print("fetch these assets into " + str(assets) + " (Artifact read, path = the id), then run again:")
+        print("\n".join("  " + a for a in dict.fromkeys(missing)))
+        sys.exit(2)
+    a0, z0 = (spans[0][0], spans[-1][1]) if spans else (dm.end(), dm.end())
+    html = html[:a0] + slides_html + html[z0:]
+    attrs = state.get("attrs") or {}
+    keep = ("lang", "data-standalone", "data-view-only")
+    shell["html"] = {**shell.get("html", {}), **{k: v for k, v in (attrs.get("html") or {}).items() if k in keep}}
+    shell["body"] = {**shell.get("body", {}), **(attrs.get("body") or {})}
+    html = SHELL_RE.sub(lambda _: f'<script type="application/json" id="slaydy-shell">'
+                        f'{json.dumps(shell, ensure_ascii=False).replace("<", chr(92) + "u003c")}</script>\n', html, count=1)
+    if attrs.get("deck"):
+        dm = re.search(r'<div\b[^>]*class="[^"]*\bdeck\b[^"]*"[^>]*>', html)
+        cls = re.search(r'class="([^"]*)"', dm.group(0)).group(1)
+        tag = f'<div class="{cls}"' + "".join(f' {k}="{html_lib.escape(v)}"' for k, v in attrs["deck"].items()) + ">"
+        html = html[:dm.start()] + tag + html[dm.end():]
+    out.write_text(html, encoding="utf-8")
+    edited = sum(1 for k in state.get("order", []) if not k.startswith("b"))
+    print(f"{out}  ← {len(parts)} slides, {edited} edited live")
 
 
 def explode(src: Path, html: str, out: Path) -> None:
@@ -963,9 +1075,14 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     no_lint = "--no-lint" in args
     args = [a for a in args if a != "--no-lint"]
-    mode = args[0][2:] if args and args[0] in ("--explode", "--lint", "--artifact") else "build"
+    mode = args[0][2:] if args and args[0] in ("--explode", "--lint", "--artifact", "--apply-edits") else "build"
     if mode != "build":
         args = args[1:]
+    if mode == "apply-edits":
+        if len(args) not in (2, 3) or not Path(args[0]).is_file() or not Path(args[1]).is_dir():
+            sys.exit(__doc__.strip())
+        apply_edits(Path(args[0]), Path(args[1]), Path(args[2] if len(args) > 2 else args[0]))
+        sys.exit(0)
     if not args or len(args) > 2 or any(a.startswith("-") for a in args):
         sys.exit(__doc__.strip())
     src = Path(args[0])
@@ -987,7 +1104,7 @@ if __name__ == "__main__":
         build(src, out)
         if art:
             out.write_text(to_artifact(out.read_text(encoding="utf-8")), encoding="utf-8")
-            print(f"{out}  → artifact page: publish it with capabilities {{artifact: {{}}, downloads: true}}")
+            print(f"{out}  → artifact page: publish it with the capabilities in SKILL.md §3, hand-off B")
         try:                                   # advice only: a lint bug must never fail a build
             no_lint or run_lint(html, src)
         except Exception as e:
