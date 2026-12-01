@@ -21,6 +21,18 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-12-01
 
+### Autosave no longer drags you back to the slide you edited
+**runtime, fix**
+
+In an artifact, a save reloads the view, and the runtime noted your slide before the upload
+started. Move on while it uploaded and the reload put you back. It now restores where you are
+when the reload lands, edit mode included. Autosave also waits for 30 seconds without any input
+(typing, clicking, scrolling, changing slides) instead of 20 seconds since the last edit, so it
+no longer fires while you read the next slide. Leaving edit mode and leaving the page still save
+at once.
+
+**Forks:** nothing.
+
 ### A list in the split text column
 **runtime, docs, feature**
 - `slide--split` takes a `<ul>` in `.split__body`: two to four short points beside a figure,

@@ -556,6 +556,8 @@
     const dir = mode || (!booted ? "fwd" : (to >= from ? "fwd" : "back"));
     document.body.dataset.dir = dir;
     index = to;
+    if (publishing) stashPlace();
+    deferAutosave();
     const cur = slides[index];
     if (selectedSticker && selectedSticker.closest(".slide") !== cur) selectSticker(null);
 
@@ -896,6 +898,7 @@
   function toggleEdit(force) {
     if ((isViewOnly() || artifactPending()) && (force ?? !editing)) return;
     editing = force ?? !editing;
+    if (publishing) stashPlace();
     document.body.classList.toggle("is-editing", editing);
     if (overviewOpen) buildOverview();   // thumbnails' drag wiring and hint depend on editing
     if (!editing) { selectSticker(null); selectPin(null); }   // nothing stays selected (or floating its bar) in view mode
@@ -2058,20 +2061,33 @@
     } catch { /* server stopped: leave the page as it is */ }
   }, 1500);
 
-  // Autosave, artifact only: after the user pauses (a publish reloads the view, so never while
-  // they are mid-edit), at most once a minute (each publish is a version), and straight away when
-  // the page is hidden, which is when someone leaves the chat. Server saves stay explicit.
-  const AUTOSAVE_IDLE = 20000, AUTOSAVE_GAP = 60000;
+  // Autosave, artifact only. A publish reloads the view, so it waits until the user has stopped
+  // touching the page at all (typing, clicking, scrolling, changing slides), not merely stopped
+  // editing: an idle timer counted from the last edit fires while they read the next slide. At
+  // most once a minute (each publish is a version), and straight away when the page is hidden,
+  // which is when someone leaves the chat. Leaving edit mode saves too. Server saves stay explicit.
+  const AUTOSAVE_IDLE = 30000, AUTOSAVE_GAP = 60000;
   let autoTimer = 0, lastSaveAt = 0;
   function scheduleAutosave() {
     if (!shellEl || !window.claude?.use) return;
     clearTimeout(autoTimer);
     const wait = Math.max(AUTOSAVE_IDLE, lastSaveAt + AUTOSAVE_GAP - Date.now());
-    autoTimer = setTimeout(() => { if (dirty && autoSaves()) saveDeck(true); }, wait);
+    autoTimer = setTimeout(() => { autoTimer = 0; if (dirty && autoSaves()) saveDeck(true); }, wait);
   }
+  // any input while an autosave is pending pushes it back
+  const deferAutosave = () => { if (autoTimer && !publishing) scheduleAutosave(); };
+  ["pointerdown", "keydown", "wheel"].forEach(t => addEventListener(t, deferAutosave, { capture: true, passive: true }));
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && dirty && autoSaves()) saveDeck(true);
   });
+
+  // The reload a publish triggers comes back to where the user is when it lands, not where
+  // they were when it started: show() and toggleEdit() restash while a publish is in flight.
+  let publishing = false, publishMsg = "";
+  function stashPlace() {
+    try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({ index, editing, msg: publishMsg })); } catch {}
+  }
+  addEventListener("pagehide", () => { if (publishing) stashPlace(); });
 
   async function saveDeck(auto) {
     if (window.slaydyServer) return saveToServer();
@@ -2079,12 +2095,16 @@
     if (!savesInPlace()) return downloadStandalone();
     try {
       const html = await serializeArtifact();
-      try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({ index, editing, msg: auto ? "Autosaved." : "Saved. This is the new version." })); } catch {}
+      clearTimeout(autoTimer); autoTimer = 0;
+      publishing = true; publishMsg = auto ? "Autosaved." : "Saved. This is the new version.";
+      stashPlace();
       lastSaveAt = Date.now();
       if (!auto) toast("Saving…");
       await artifactCap.publish(html);                // success reloads this view to the new version
+      publishing = false;
       dirty = false; updateSaveUI();
     } catch (err) {
+      publishing = false;
       try { sessionStorage.removeItem(RESUME_KEY); } catch {}
       const code = err?.code;
       console.warn("[slaydy] artifact save failed", err);
