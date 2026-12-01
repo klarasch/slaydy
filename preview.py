@@ -36,7 +36,7 @@ local Chrome for the pictures. Publish the folder as an artifact with capabiliti
 {db: {}, user: {}}, or open index.html and use its "Copy all feedback" button.
 """
 from __future__ import annotations
-import contextlib, html as html_lib, io, re, shutil, subprocess, sys, tempfile
+import contextlib, html as html_lib, io, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -45,8 +45,8 @@ import standalone  # noqa: E402  (the same builder as every deck's single file)
 
 SECTION = r'<section class="slide[\s\S]*?</section>'
 FONT_LINK = re.compile(r'<link[^>]+href="https://fonts\.googleapis\.com/css2[^"]*"[^>]*>\n?')
-CHROME = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-          "google-chrome", "chromium", "chromium-browser"]
+BROWSER_NAMES = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome",
+                 "chrome-headless-shell", "microsoft-edge", "brave-browser"]
 # the mini-deck opens on its overview: the runtime's own contact sheet of its slides
 OPEN_OVERVIEW = ('<style data-deck>.overview__head { display: none; } '
                  '.thumb.is-current .thumb__frame { border-color: transparent; box-shadow: none; }</style>\n'
@@ -205,17 +205,42 @@ def build(deck: Path, styles: list[str], wanted: list[int] | None, out: Path | N
     return out, 80 + len(styles) * (tall + 120)
 
 
+def find_browser() -> str | None:
+    """A Chromium-family browser, found rather than assumed: $SLAYDY_BROWSER, then PATH, then (macOS)
+    wherever Spotlight says Chrome is installed. None means the caller renders the page some other way."""
+    env = os.environ.get("SLAYDY_BROWSER")
+    if env and (shutil.which(env) or Path(env).is_file()):
+        return shutil.which(env) or env
+    for name in BROWSER_NAMES:
+        if shutil.which(name):
+            return shutil.which(name)
+    if sys.platform == "darwin" and shutil.which("mdfind"):
+        found = subprocess.run(["mdfind", "kMDItemCFBundleIdentifier == 'com.google.Chrome'"],
+                               capture_output=True, text=True).stdout.split("\n")[0]
+        exe = Path(found) / "Contents" / "MacOS" / "Google Chrome" if found else None
+        if exe and exe.is_file():
+            return str(exe)
+    return None
+
+
+def shoot(url: str, png: Path, width: int, height: int, budget: int, timeout: int) -> bool:
+    """One headless screenshot of url. False, with a note of what to capture instead, if no browser is found."""
+    browser = find_browser()
+    if not browser:
+        print(f"no Chromium-family browser found (set SLAYDY_BROWSER to one). Capture {url} "
+              f"at {width}x{height} with any browser or screenshot tool, and save it as {png}")
+        return False
+    with tempfile.TemporaryDirectory() as profile:   # its own profile, so an open browser can't hang it
+        subprocess.run([browser, f"--user-data-dir={profile}", "--headless", "--hide-scrollbars",
+                        f"--window-size={width},{height}", f"--virtual-time-budget={budget}",
+                        f"--screenshot={png}", url],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout)
+    return True
+
+
 def screenshot(page: Path, png: Path, height: int) -> None:
-    chrome = next((c for c in CHROME if shutil.which(c) or Path(c).is_file()), None)
-    if not chrome:
-        print("no Chrome found: open _preview.html and screenshot it, or publish it")
-        return
-    with tempfile.TemporaryDirectory() as profile:   # its own profile, so an open Chrome can't hang it
-        subprocess.run([chrome, f"--user-data-dir={profile}", "--headless", "--hide-scrollbars",
-                        f"--window-size=1680,{height}", "--virtual-time-budget=9000",
-                        f"--screenshot={png}", page.resolve().as_uri()],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
-    print(png)
+    if shoot(page.resolve().as_uri(), png, 1680, height, 9000, 120):
+        print(png)
 
 
 # what the board asks about each layout; anything else is asked about by its data-title
@@ -241,9 +266,8 @@ CAPTURE = ("<style>html:root{--deck-pad:1}*,*::before,*::after{animation:none!im
 
 def board(folder: Path, styles: list[str], deck: Path) -> None:
     import json
-    chrome = next((c for c in CHROME if shutil.which(c) or Path(c).is_file()), None)
-    if not chrome:
-        sys.exit("--board needs a local Chrome to take the pictures")
+    if not find_browser():
+        sys.exit("--board needs a Chromium-family browser to take the pictures: put one on PATH or set SLAYDY_BROWSER")
     deck_html = deck.read_text(encoding="utf-8")
     if branded():
         deck_html = in_skeleton(deck_html)
@@ -278,11 +302,8 @@ def board(folder: Path, styles: list[str], deck: Path) -> None:
             out = t / "out.html"
             out.write_text(out.read_text(encoding="utf-8").replace("</head>", CAPTURE + "</head>", 1), encoding="utf-8")
             for n, _, _ in layouts:
-                with tempfile.TemporaryDirectory() as profile:
-                    subprocess.run([chrome, f"--user-data-dir={profile}", "--headless", "--hide-scrollbars",
-                                    "--window-size=1280,720", "--virtual-time-budget=4000",
-                                    f"--screenshot={folder / 'img' / f'{style}-{n}.png'}", f"{out.as_uri()}#{int(n)}"],
-                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+                if not shoot(f"{out.as_uri()}#{int(n)}", folder / "img" / f"{style}-{n}.png", 1280, 720, 4000, 60):
+                    break
         md = (src / "style.md").read_text(encoding="utf-8")
         name, about, _ = style_info(style)
         sig = re.search(r"\*\*Signature:\*\*\s*([\s\S]+?)\n\n", md)

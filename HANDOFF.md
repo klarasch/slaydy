@@ -171,7 +171,7 @@ runtime and document it in `LAYOUTS.md`; never let a deck carry its own `<style>
   `file://` works too, but the server is what the preview pane needs.
 - The server sends no cache headers — after editing runtime files, force-reload with
   `fetch(url, {cache: "reload"})` then `location.reload()`, or you'll test stale code.
-- Headless check: `Chrome --headless=new --dump-dom http://127.0.0.1:8765/deck.html | grep data-overflow`.
+- Headless check: any headless Chromium-family browser, e.g. `<browser> --headless=new --dump-dom http://127.0.0.1:8765/deck.html | grep data-overflow`. Find the browser, don't hardcode its path.
 - Model choice: runtime/layout/theme code → Sonnet, high effort; `SKILL.md` and layout-system
   taste calls → Opus; visual fix rounds → Sonnet, medium.
 - Remote: https://github.com/klarasch/slaydy (public), branch `master`. Renamed from

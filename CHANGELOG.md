@@ -19,6 +19,22 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-12-01
+
+### Checks no longer assume a Chrome path
+**docs, fix**
+- `SKILL.md` §6 describes the contact sheet and audit by what to produce (the overview
+  screenshot and the `slaydy.audit()` JSON) and lets the agent use any browser it can drive:
+  headless Chromium-family, Playwright, Puppeteer or the built-in browser. The Chrome command
+  stays as an optional shortcut, with no macOS path in it.
+- `preview.py` finds a browser (`SLAYDY_BROWSER`, then `PATH`, then Spotlight on macOS) instead
+  of a fixed list of paths. With none, it prints the page, size and file to capture by other
+  means instead of failing; `--board` still needs one.
+- PDF export is unaffected: it is the browser's own print, and the runtime never named a binary.
+
+**Forks:** check. Only a fork whose own docs or scripts copy the §6 Chrome command or the
+`CHROME` path list has anything to do: replace it with the same discovery.
+
 ## 2026-11-30
 
 ### Split with a graphic instead of a photo
