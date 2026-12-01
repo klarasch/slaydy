@@ -316,6 +316,9 @@ Rough targets, checked on the outline and again in the critique (§6):
 
 - **Bullets are the exception:** at most one content slide in six is `bullets`, and a list
   that is really a sequence, a comparison or a set of parallel things becomes that layout.
+  The cap is for the `bullets` layout. Two or three short points under a headline beside a
+  figure or a number are a `<ul>` in the `split` text column and do not count against it; a
+  list there is still a few lines, never a wall.
 - **No two neighbouring slides share a composition.** The same layout on the same ground at the
   same scale and anchor is the same composition; change one of them, or the layout. A
   `data-continue` chain is one composition on purpose and counts once.

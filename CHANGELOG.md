@@ -19,6 +19,18 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-12-01
+
+### A list in the split text column
+**runtime, docs, feature**
+- `slide--split` takes a `<ul>` in `.split__body`: two to four short points beside a figure,
+  stat or photo. It reads the same `data-list` markers as `bullets` and `compare` (a dot by
+  default, no hairlines). `examples/split-lists.html` shows it.
+- `SKILL.md` §3: the one-in-six cap is for the `bullets` layout; a short list in `split` does
+  not count against it.
+**Forks:** check. A fork whose theme restyles `.split__body` should check that a list in it
+still looks right; nothing to port otherwise.
+
 ## 2026-11-30
 
 ### Split with a graphic instead of a photo
