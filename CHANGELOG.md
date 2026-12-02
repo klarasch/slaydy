@@ -19,6 +19,76 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-12-02
+
+### SKILL.md is a router: generate runs as seven steps, each naming the file it reads
+**docs, feature**
+
+`SKILL.md` §2 is now the generate pipeline as a numbered list, and each step names the file to
+read at that step: the install's guide, `guides/brief.md` (the brief and its round, from §2),
+`guides/build.md` (the folder, the copy list, the skeleton and the share-file build, from §3),
+`LAYOUTS.md` then `guides/compose.md` (deck structure, "Compose, don't list", density decisions,
+motion, notes and images, from §3), then verify (§6) and hand off (§3, now only the hand-off).
+Every route depends on a fact an agent can check (a file, a tool, the mode), which keeps smaller
+models on the path. A revision no longer reads the brief or the composing rules unless a note adds
+or rewrites a slide. `SKILL.md` is about 300 lines. Lint messages and the contract docs cite the
+guides instead of §2 and §3.
+
+`build.sh` now prunes: a passage between `<!-- needs: <path> -->` and `<!-- /needs -->` ships only
+when `<path>` shipped. A fork that lists `/guides/look.md`, `/styles/` and `/stylekit/` in
+`.skillignore` gets a `SKILL.md` with no route to a look question (`CUSTOMIZING.md`, "Leave out
+what your install doesn't offer"). Numbered lists in a pruned file are renumbered, so a dropped
+item leaves no gap.
+
+The lint now fixes a `<body data-themes>` entry whose `themes/<name>.css` is missing from the
+deck folder: `T` flipped to an unstyled deck, and the share file dropped that theme without a
+word. `guides/verify.md` names the Chrome flag the `file://` shortcut needs
+(`--allow-file-access-from-files`).
+
+Smaller models tested on this (Haiku, five scenarios) followed the router as well as the earlier
+layout on the brief, the deck and the hand-off. The first version lost the verify step and the
+install guide's place in the order; both steps now name their file and check their own
+condition.
+
+`build.sh` also checks what it shipped: every `guides/`, `formats/` and `LAYOUTS.md` reference in
+`SKILL.md`, the guides and the formats must resolve inside `dist/<name>/`, or the build fails and
+names the reference. `take-update.sh` warns when it took `SKILL.md` but not a fork-edited
+`build.sh`, because a build that copies a fixed file list would ship the router without its guides.
+
+**Forks:** check. Nothing in a fork's own files stops working, but take it in this order:
+1. Run `take-update.sh` as usual. It brings in `guides/brief.md`, `guides/build.md` and
+   `guides/compose.md`. If it reports `build.sh` as NOT taken, move your edit out (the skill name
+   goes in `SKILL.fork.md`) and take upstream's `build.sh` before building. This is the only
+   change that can ship a broken skill.
+2. Run `./build.sh`. It must print `refs: every … reference … resolves`. If it fails, a
+   `.skillignore` line is dropping a guide the steps need.
+3. Search your own files (`SKILL.fork.md`, `themes/*.md`, `styles/*.md`, your tools) for
+   `SKILL.md` §2, §3 and §4 "Using a style". These now live in `guides/brief.md`,
+   `guides/build.md` or `guides/compose.md`, and `guides/look.md`. A stale reference doesn't
+   break a build: the agent finds the right place a step later. Repoint it anyway.
+4. Run the lint on a deck or two. A new `data-themes … has no themes/<name>.css` fix is a real
+   bug the lint used to miss, not a regression: copy the theme in, or drop the name from
+   `data-themes`. A fork that still carries upstream's demo `deck.html` sees it for
+   `midnight paper mint`. `take-update.sh --prune` removes that deck.
+5. Optional, for a brand fork without styles: add the four `.skillignore` lines above. Rebuild and
+   check that `dist/<name>/SKILL.md` has no look question.
+
+### SKILL.md split into guides read on the path that needs them
+**docs, feature**
+
+`SKILL.md` went from 963 lines to about 630. What only one path uses moved, word for word, into
+`guides/`: the three hand-offs (`handoff-folder.md`, `handoff-artifact.md`, `handoff-file.md`),
+revising (`revise.md`), the look and styles (`look.md`), brand selection (`brand.md`), rendering
+and the critique (`verify.md`), working on the content first (`content-first.md`) and output
+modules (`outputs.md`). `SKILL.md` keeps every rule a deck always needs and says, at the point a
+path is chosen, which guide to read before going on. The density table in `SKILL.md` is gone; the
+one in `LAYOUTS.md`, which had every row and more, is the only one. Section numbers are unchanged.
+`standalone.py --artifact` now prints the capabilities to publish with.
+
+**Forks:** check. `take-update.sh` brings `guides/` in. A `SKILL.fork.md` or brand file that
+cites `SKILL.md` §4 "Using a style", "After the deck" or "Brand selection", or §3 "hand-off A/B/C",
+points at `guides/look.md`, `guides/brand.md` or the `guides/handoff-*.md` files now.
+
 ## 2026-12-01
 
 ### Clicking through a deck no longer selects text

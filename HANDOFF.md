@@ -36,7 +36,7 @@ filter box past 8 rows, Reset all), shows each `hint` as a visible description, 
 more than three values as a dropdown.
 Single-file export: the standalone file (named after the deck's `<title>`) is the sole user-facing
 deliverable on every surface; `standalone.py --explode` reverses it for base64-free revisions. Two producers, kept in sync by hand: `standalone.py` (run by the skill at generation,
-SKILL.md §3) and the runtime's "Download copy" toolbar button / `inlineAssets()` (post-edit).
+guides/build.md) and the runtime's "Download copy" toolbar button / `inlineAssets()` (post-edit).
 Both emit the same shape: slide markup at the top (hand-editable), compacted stylesheet +
 runtime appended at the end of `<body>`, a `#standalone-guard` style in `<head>` against
 unstyled flash, images/logo as data: URIs, `data-themes` stripped, `<html data-standalone>`.
@@ -81,7 +81,7 @@ First real skill-install test (2026-08-24, `~/Code/slidecraft-testbed`) caught a
 with the demo deck excluded from the build, nothing documented the deck.html shell, and the
 generating model omitted `.stage > .deck` (fatal black screen), put the theme link before
 runtime.css, and skipped the font links. Fixed three ways: LAYOUTS.md now opens Deck-level
-docs with a copy-exactly skeleton; SKILL.md §3 requires it (and §2/§4 now require the one
+docs with a copy-exactly skeleton; guides/build.md requires it (and §2/§4 now require the one
 brief message + never picking a theme silently); runtime.js boot self-repairs missing
 wrappers and theme-link order (repairs persist through save). Lesson: anything only the demo
 deck demonstrated is invisible to the shipped skill — the contract docs must be self-sufficient.
@@ -137,7 +137,7 @@ runtime and document it in `LAYOUTS.md`; never let a deck carry its own `<style>
 ## 4. How the cycle works
 
 1. **Generate** — the skill gathers a five-field brief (occasion, audience, minutes, tone,
-   tier), copies the runtime + theme into a new folder, writes `deck.html`. See `SKILL.md` §2–3.
+   tier), copies the runtime + theme into a new folder, writes `deck.html`. See `SKILL.md` §2 and the guides it names.
 2. **Edit in the browser** — `E`: text in place, image slots, pasted stickers, add/duplicate/
    delete slides, speaker notes, **Request change** on a slide (→ `data-note`), save to folder.
 3. **Hand back** — "Apply the requests in `deck.html`." The model greps `data-note`, edits

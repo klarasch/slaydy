@@ -18,7 +18,7 @@ write two sentences, use a `<b>` tag for a division, or let the whitespace do th
 ---
 
 **Headings and eyebrows are optional on every layout.** Leave them out when the content speaks for
-itself, and keep `data-title` on the section (`SKILL.md` §3).
+itself, and keep `data-title` on the section (`guides/compose.md`).
 
 ## Text primitives (usable inside any layout)
 
@@ -47,7 +47,7 @@ Sizes in px on the 1280 canvas, by the deck's `data-use`: presented / both / rea
 ## Density budgets — hard limits
 
 Type is sized by arithmetic for a 1280×720 canvas, and the scale is set by `<body data-use>`
-(`SKILL.md` §2). Over these numbers a slide overflows, and in a deck with `data-use` nothing
+(`guides/brief.md`). Over these numbers a slide overflows, and in a deck with `data-use` nothing
 shrinks to rescue it. These are ceilings, not targets: aim under them. Cut words, split the
 slide, or mark one slide `data-density="dense"` (it takes the read column) — you cannot change
 type sizes, only what you write. Words unless marked.
@@ -125,14 +125,14 @@ On `title`, `section`, `statement`, `quote`, `number`, `end` and `full`, two att
   `right`, `bottom-left`, `bottom`, `bottom-right`. Centre and the middle row centre the text.
 
 Vary them so the big slides are not all one size in one place: across a talk, and in a `deck`
-from `polished` up (`SKILL.md` §3, "Compose, don't list"). A `template` deck leaves them off.
+from `polished` up (`guides/compose.md`, "Compose, don't list"). A `template` deck leaves them off.
 Both are in the Options panel.
 
 ### `slide--quote`
 `<blockquote class="serif">` + `<figcaption>` with optional `<img class="avatar">` and `.caption`.
 
 ### `slide--bullets` — auto-numbered, hairline-separated. Max 5 items.
-The exception, not the default: at most one content slide in six (`SKILL.md` §3). A list that is
+The exception, not the default: at most one content slide in six (`guides/compose.md`). A list that is
 really a sequence is a `timeline`, two sides are `compare`, three parallel things are `cards`.
 ```html
 <div class="stack stack--sm"><p class="eyebrow">…</p><h2 class="h1">…</h2></div>
@@ -678,12 +678,12 @@ falls back to system fonts.
 After writing the file, confirm: it contains `<div class="deck">`, the theme `<link>` comes
 **after** `runtime.css`, and the last thing in `<body>` is the `runtime.js` script.
 
-A deck in a catalogue style (`SKILL.md` §4, "Using a style") changes three things in this
+A deck in a catalogue style (`guides/look.md`, "Using a style") changes three things in this
 shell: the Google Fonts `<link>` becomes the style's own, `<link rel="stylesheet"
 href="styles/<style>.css">` goes directly after the theme `<link>`, and `<body>` gains
 `data-look="<style>"` and `data-themes="<style>-light <style>-dark"`.
 
-If the install ships an extension layer (`SKILL.md` §3): `custom.css` and then every
+If the install ships an extension layer (`guides/build.md`): `custom.css` and then every
 `custom/*.css` in name order go right after the theme `<link>` (and the style's); `custom.js` and then every
 `custom/*.js` in name order go right after the `runtime.js` `<script>`, still inside `<body>`.
 
@@ -697,7 +697,7 @@ If the install ships an extension layer (`SKILL.md` §3): `custom.css` and then 
       data-logo="images/logo.svg">
 ```
 
-- `data-use` — `presented`, `both` or `read`, the brief's use (`SKILL.md` §2). It picks the
+- `data-use` — `presented`, `both` or `read`, the brief's use (`guides/brief.md`). It picks the
   type scale and the budgets. `data-density="dense"` on one `<section>` gives that slide the
   read scale.
 - `data-footer` — `none`, `number`, `label` or `full`: what the footer shows on every slide.

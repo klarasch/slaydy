@@ -6,7 +6,7 @@
 A person explaining something to a room. Talks differ too much to share a structure: a
 postmortem, a live walk-through, an argument, a story of how a team changed, a teardown, a
 lecture. **This file gives you no template on purpose.** It replaces the "Deck structure" list
-in `SKILL.md` §3, and nothing takes its place.
+in `guides/compose.md`, and nothing takes its place.
 
 A talk is `use=presented` unless people will come back to the slides afterwards: a lecture, a
 workshop or a training is `use=both`. Set it in the brief and on `<body data-use>`.
@@ -17,7 +17,7 @@ Before any markup, work out what the speaker wants the room to think or do after
 that decide the shape. Write the talk as one line per slide, in the words the speaker might say,
 and read it as a story. If the lines don't pull you forward, fix them before building anything.
 
-That is the outline of the brief round (`SKILL.md` §2): show it before the questions when the
+That is the outline of the brief round (`guides/brief.md`): show it before the questions when the
 talk is still open, with each line's treatment. It costs a few lines, and it is the cheapest
 place to get the talk wrong.
 

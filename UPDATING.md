@@ -142,7 +142,7 @@ picks up every runtime feature added since it was written. Slaydy also re-copies
 whenever it revises a deck, so a deck you keep working on stays current on its own.
 
 **Single-file exports are frozen.** A standalone has the runtime baked inside it; it can never
-update in place. Rebuild it from the folder deck (`standalone.py`, `SKILL.md` §3) and re-send.
+update in place. Rebuild it from the folder deck (`standalone.py`, `guides/build.md`) and re-send.
 
 ## 5. Check it landed
 

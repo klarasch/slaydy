@@ -10,7 +10,7 @@ The one case where the brief takes a second exchange, because the user
 asked to see before choosing.
 
 1. Write `deck.html` with only the cover and the first content slide of the outline, in the
-   skeleton, set up in the first look you offered (below), and copy the install as §3 says.
+   skeleton, set up in the first look you offered (below), and copy the install as `guides/build.md` says.
 2. Pick five looks: the ones you offered and the next best samples for the room. A drafted style
    counts as one: put its folder at `styles/<name>/` in a scratch copy of this skill's folder and
    run the copy's `preview.py`. Run `python3 <skill folder>/preview.py <deck folder>/deck.html
