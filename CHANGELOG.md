@@ -21,6 +21,40 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ## 2026-12-02
 
+### SKILL.md is a router: generate runs as seven steps, each naming the file it reads
+**docs, feature**
+
+`SKILL.md` §2 is now the generate pipeline as a numbered list, and each step names the file to
+read at that step: the install's guide, `guides/brief.md` (the brief and its round, from §2),
+`guides/build.md` (the folder, the copy list, the skeleton and the share-file build, from §3),
+`LAYOUTS.md` then `guides/compose.md` (deck structure, "Compose, don't list", density decisions,
+motion, notes and images, from §3), then verify (§6) and hand off (§3, now only the hand-off).
+Every route depends on a fact an agent can check (a file, a tool, the mode), which keeps smaller
+models on the path. A revision no longer reads the brief or the composing rules unless a note adds
+or rewrites a slide. `SKILL.md` is about 300 lines. Lint messages and the contract docs cite the
+guides instead of §2 and §3.
+
+`build.sh` now prunes: a passage between `<!-- needs: <path> -->` and `<!-- /needs -->` ships only
+when `<path>` shipped. A fork that lists `/guides/look.md`, `/styles/` and `/stylekit/` in
+`.skillignore` gets a `SKILL.md` with no route to a look question (`CUSTOMIZING.md`, "Leave out
+what your install doesn't offer"). Numbered lists in a pruned file are renumbered, so a dropped
+item leaves no gap.
+
+The lint now fixes a `<body data-themes>` entry whose `themes/<name>.css` is missing from the
+deck folder: `T` flipped to an unstyled deck, and the share file dropped that theme without a
+word. `guides/verify.md` names the Chrome flag the `file://` shortcut needs
+(`--allow-file-access-from-files`).
+
+Smaller models tested on this (Haiku, five scenarios) followed the router as well as the earlier
+layout on the brief, the deck and the hand-off. The first version lost the verify step and the
+install guide's place in the order; both steps now name their file and check their own
+condition.
+
+**Forks:** check. `take-update.sh` brings the three new guides in. A `SKILL.fork.md` or brand file
+that cites `SKILL.md` §2 or §3 for the brief, the copy list or "Compose, don't list" points at
+`guides/brief.md`, `guides/build.md` or `guides/compose.md` now. A brand fork without styles may
+add the four `.skillignore` lines above.
+
 ### SKILL.md split into guides read on the path that needs them
 **docs, feature**
 

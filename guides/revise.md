@@ -33,12 +33,12 @@ them into a local file, and the steps below apply to it.
 7. Never touch `src` attributes on `<img>`, and never remove `.sticker` elements — those are the
    user's pasted images and text boxes (`sticker--text`, LAYOUTS.md).
 8. Re-check the density budget on any slide you rewrote.
-9. Rebuild the share file (`standalone.py`, `SKILL.md` §3) — a stale share file is worse than none. Clear
+9. Rebuild the share file (`standalone.py`, `guides/build.md`) — a stale share file is worse than none. Clear
    its `fix` lines on slides you wrote or rewrote; slides the user wrote are theirs, leave them.
    Delete any old export left under a previous title.
 
 "Less templaty", "more visual", "too many bullets" is a request about every slide it names, or
-the whole deck when it names none: re-treat those slides by `SKILL.md` §3, "Compose, don't list", at the
+the whole deck when it names none: re-treat those slides by `guides/compose.md`, "Compose, don't list", at the
 deck's tier (or the tier the user now asks for, updating the brief), keep their words where the
 new treatment holds them, and run the critique pass (`SKILL.md` §6).
 
@@ -47,7 +47,7 @@ than writing per-deck CSS.
 
 **Standalone files.** A deck marked `<html data-standalone>` is a single-file export: runtime,
 theme, and images are inlined. **Never read or edit one directly** — the inlined images and
-runtime would flood your context. When the folder deck exists, revise that and re-export (`SKILL.md` §3).
+runtime would flood your context. When the folder deck exists, revise that and re-export (`guides/build.md`).
 When only the standalone exists (chat, a file the user sent back), run
 
 ```

@@ -44,10 +44,10 @@ A deck in style `<s>`:
   font link for the style's **Fonts** line; sets `<body data-look="<s>" data-themes="<s>-light
   <s>-dark">`. When the skeleton already links a style (a brand wires in its default), swap that
   link and `data-look` for the chosen one and keep the rest of the skeleton as it is.
-- follows the style's **Rules** like a brand's (they beat `SKILL.md` §3's defaults; `TASTE.md` beats them),
+- follows the style's **Rules** like a brand's (they beat `guides/compose.md`'s defaults; `TASTE.md` beats them),
   uses its **variants** where the content suits them, and leaves the cover's ground to the style.
 - gets its **signature** from ordinary markup (a `<strong>` in a headline, a section index): add
-  nothing. A signature on dividers needs a deck long enough to have them (`SKILL.md` §3).
+  nothing. A signature on dividers needs a deck long enough to have them (`guides/compose.md`).
 - with no `light.css`/`dark.css` in the style's folder, takes the brand's theme instead
   (`BRANDING.md` §6b).
 

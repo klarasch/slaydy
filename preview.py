@@ -25,7 +25,7 @@ is the default (a brand's sample in its own copy).
 In an install with a skeleton.html (a brand fork, BRANDING.md §6b), --catalogue and --board
 dress the sample in the brand: its slides go into the skeleton, so every theme, font, logo and
 custom.* link is the brand's, and the install's own files (themes/, fonts/, images/, custom/,
-anything else a deck copies, SKILL.md §3) go beside it. A style without light.css and dark.css
+anything else a deck copies, guides/build.md) go beside it. A style without light.css and dark.css
 keeps the skeleton's surfaces: its two rows are the first two names in the skeleton's
 data-themes (the one theme twice when it has none).
 
@@ -90,12 +90,12 @@ def in_skeleton(sample_html: str) -> str:
     return re.sub(r'(<meta name="slaydy-brief" content=")[^"]*', rf"\1format=deck; use={use}", skel, count=1)
 
 
-# what SKILL.md §3 leaves out of a deck folder, plus what only a repo has
+# what guides/build.md leaves out of a deck folder, plus what only a repo has
 NOT_DECK = {"formats", "stylekit", "styles", "icons", "dist", "examples", "site", "tools", "node_modules"}
 
 
 def copy_install(t: Path) -> None:
-    """The install's own files a deck copies (SKILL.md §3), into the throwaway deck folder."""
+    """The install's own files a deck copies (guides/build.md), into the throwaway deck folder."""
     ignore = set()
     si = HERE / ".skillignore"
     if si.is_file():

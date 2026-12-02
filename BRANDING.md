@@ -612,7 +612,7 @@ one message, then wait for the reply. Resolve the tokens like this:
   `data-deck-label`, `data-logo`, `data-themes` only if the install deliberately offers
   several surfaces, and, once the brand has styles, its default style's link and `data-look`
   (§6b). Never write the skeleton from memory: a deck without the exact wrappers
-  renders black. Generation copies it exactly (`SKILL.md` §3), so nothing about the wiring is
+  renders black. Generation copies it exactly (`guides/build.md`), so nothing about the wiring is
   ever re-derived.
 
 **A personal look** (`guides/look.md`, "After the deck"). The user liked a deck's look and wants it

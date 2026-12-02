@@ -38,4 +38,4 @@ feel (every divider, every demo), and only when the brand's own file doesn't for
 An install may settle all of this in advance. A brand section at the top of this file — right
 under the title, before "Decks are HTML" — is that install's standing orders: which theme files
 to copy, which to link, whether `data-themes` is set, what never to ask. Where it speaks, it
-wins over this section and over the copy list in `SKILL.md` §3.
+wins over this section and over the copy list in `guides/build.md`.

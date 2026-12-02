@@ -59,8 +59,9 @@ say() { printf '%s\n' "$*"; }
 CORE=(runtime.js runtime.css runtime.min.js runtime.min.css
       SKILL.md LAYOUTS.md BRANDING.md CUSTOMIZING.md UPDATING.md
       formats/talk.md formats/keynote.md
-      guides/brand.md guides/content-first.md guides/handoff-artifact.md guides/handoff-file.md
-      guides/handoff-folder.md guides/look.md guides/outputs.md guides/revise.md guides/verify.md
+      guides/brand.md guides/brief.md guides/build.md guides/compose.md guides/content-first.md
+      guides/handoff-artifact.md guides/handoff-file.md guides/handoff-folder.md guides/look.md
+      guides/outputs.md guides/revise.md guides/verify.md
       standalone.py serve.py preview.py build.sh
       stylekit/GUIDE.md stylekit/board.html stylekit/sample.html)
 

@@ -1,6 +1,6 @@
 # Output modules
 
-Read when this install has an `outputs/` folder (`SKILL.md` §2), before the brief round.
+Read when this install has an `outputs/` folder (`SKILL.md` §2, step 1), before the brief round.
 
 **Output** is the file the user gets. Upstream makes one: the HTML deck. A fork may add others
 as output modules, `outputs/<name>.md` (a Google Slides or a pptx writer, say; `CUSTOMIZING.md`,

@@ -219,6 +219,69 @@ print("shipping: " + "  ".join(f"{k}/ ({n})" if n > 1 or (root / k).is_dir() els
                                for k, n in sorted(tops.items())))
 SHIP
 
+# ---- prune: passages that point at something this build left out ----------
+# A doc marks a passage that only makes sense with a file or folder present:
+#     <!-- needs: guides/look.md -->  …  <!-- /needs -->
+# (a trailing '/' names a folder). When the build shipped it, the markers go
+# and the passage stays; when .skillignore left it out, the passage goes too.
+# So a fork that offers no look choice ignores guides/look.md, styles/ and
+# stylekit/, and its agents never read a route to them.
+python3 - "$OUT" <<'PRUNE'
+import re, sys
+from pathlib import Path
+
+out = Path(sys.argv[1])
+OPEN = re.compile(r"^\s*<!-- needs: (\S+) -->\s*$")
+CLOSE = re.compile(r"^\s*<!-- /needs -->\s*$")
+dropped = {}
+ITEM = re.compile(r"^(\s*)(\d+)\. ")
+
+def renumber(lines):
+    """A pruned numbered item must not leave a gap ("1." then "4."): number each
+    ordered list on from its first item. A non-blank line indented no deeper
+    than a list's items ends that list."""
+    counters, outl = {}, []                 # indent -> last number used
+    for ln in lines:
+        m = ITEM.match(ln)
+        if ln.strip():
+            ind = len(ln) - len(ln.lstrip())
+            for k in [k for k in counters if k > ind or (k == ind and not m)]:
+                del counters[k]
+        if m:
+            ind = len(m.group(1))
+            n = counters[ind] + 1 if ind in counters else int(m.group(2))
+            counters[ind] = n
+            ln = f"{m.group(1)}{n}. " + ln[m.end():]
+        outl.append(ln)
+    return outl
+
+for md in sorted(out.rglob("*.md")):
+    lines = md.read_text().split("\n")
+    kept, stack = [], []          # stack: one bool per open block, True = keep
+    for i, ln in enumerate(lines, 1):
+        m = OPEN.match(ln)
+        if m:
+            need = m.group(1)
+            have = (out / need.rstrip("/")).exists()
+            stack.append(have)
+            if not have:
+                dropped.setdefault(need, set()).add(md.relative_to(out).as_posix())
+            continue
+        if CLOSE.match(ln):
+            if not stack:
+                sys.exit(f"build.sh: {md.relative_to(out)}:{i}: <!-- /needs --> without an opening marker")
+            stack.pop(); continue
+        if all(stack):
+            kept.append(ln)
+    if stack:
+        sys.exit(f"build.sh: {md.relative_to(out)}: a <!-- needs: --> block never closes")
+    if any(md.relative_to(out).as_posix() in fs for fs in dropped.values()):
+        kept = renumber(kept)
+    md.write_text("\n".join(kept))
+for need, files in sorted(dropped.items()):
+    print(f"pruned: passages needing {need} from {', '.join(sorted(files))}")
+PRUNE
+
 (cd dist && rm -f "$NAME-skill.zip" && zip -qr "$NAME-skill.zip" "$NAME")
 
 echo "$OUT/:"

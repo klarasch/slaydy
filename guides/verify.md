@@ -1,6 +1,7 @@
 # Rendering the contact sheet and the audit
 
-Read when `SKILL.md` §6 says to verify. The critique questions stay in `SKILL.md` §6.
+Read at `SKILL.md` §2, step 6, at every tier: the audit always, the critique (below) from
+`polished` up. `SKILL.md` §6 has the tier table.
 
 **Render a contact sheet and the audit.** Two things come out of the deck: a screenshot of the
 runtime's own overview grid (every slide complete, reveals shown, no toolbar), and the JSON from
@@ -17,7 +18,9 @@ if the user set it). The runtime does the work in the page, so the steps are the
 
 With a headless Chrome binary there is a shortcut: a throwaway `_sheet.html` that frames the deck
 and prints the audit, shot with `--screenshot` and read with `--dump-dom` (give it its own
-`--user-data-dir`, so a browser that is already open can't hang it). Delete `_sheet.html` after.
+`--user-data-dir`, so a browser that is already open can't hang it, and
+`--allow-file-access-from-files`, or under `file://` the frame is cross-origin and the audit
+throws a SecurityError). Delete `_sheet.html` after.
 
 ```html
 <!doctype html><body style="margin:0"><iframe id="f" src="deck.html" style="border:0;width:1600px;height:100vh"></iframe><pre id="audit"></pre>
@@ -46,7 +49,7 @@ building the share file.
 2. **A clear hierarchy.** Headline, then support, then detail, in visibly different sizes.
    A slide of equal-weight text is a list, whatever its layout. In a `both` deck, supporting
    text over two lines is a paragraph: cut it or move it to the notes.
-3. **Neighbours differ.** No two slides side by side in the sheet share a composition (`SKILL.md` §3,
+3. **Neighbours differ.** No two slides side by side in the sheet share a composition (`guides/compose.md`,
    "Compose, don't list"). A run of white slides with a headline at top left is the template
    look, even when the layouts differ.
 4. **The headline says the point.** A label ("Revenue") fails in a `both` or `read` deck; a

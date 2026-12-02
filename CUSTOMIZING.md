@@ -99,6 +99,24 @@ line). So a brand layer ships whatever it is called — `custom/`, `brand/`, `as
 export wrapper in Python — and the build prints what it shipped so you can see a stray file
 before it leaves. Name anything non-standard in the standing orders so the model copies it.
 
+**Leave out what your install doesn't offer.** A brand fork with no styles of its own has no look
+to choose, so it can list in `.skillignore`:
+
+```
+/guides/look.md
+/styles/
+/stylekit/
+/preview.py
+```
+
+The docs mark each passage that only makes sense with one of those present
+(`<!-- needs: guides/look.md -->` … `<!-- /needs -->`), and the build drops the passage when
+the file did not ship, printing what it pruned. The shipped `SKILL.md` then never routes an agent
+to the look question, the taste board or a style, which matters most for smaller models. What
+makes a deck composed rather than templated (`guides/compose.md`, the critique in
+`guides/verify.md`) is never pruned. A fork whose brand has styles (`BRANDING.md` §6b) keeps
+`guides/look.md` and `styles/`, and may still drop `stylekit/` if it trains no taste.
+
 Upstream's own build is the degenerate case: no `SKILL.fork.md`, so the repo's `SKILL.md`
 ships as is. Install from `dist/<name>/`, never from the repo folder — the folder's `SKILL.md`
 is upstream's generic one and registers as "slaydy".
@@ -231,7 +249,7 @@ the mechanism and the fixes. Two rules keep it update-safe:
 For things that aren't a "theme" — a hand-drawn arrow sprite, a physics animation on the title
 slide, confetti on the end card. Ship `custom.css` and/or `custom.js` in the skill folder;
 generation copies them into each deck and links them after the theme and after `runtime.js`
-(SKILL.md §3).
+(`guides/build.md`).
 
 **A brand layer is usually a folder, not two files.** Past the confetti stage the layer splits
 into concerns — surfaces, gradient, icons, media, layouts — with different reasons to change,
@@ -481,7 +499,7 @@ and applies no budgets to it.
 
 Upstream makes HTML decks and nothing else. A fork that also wants Google Slides, a .pptx or
 any other output adds a module: one markdown file in `outputs/`, plus whatever tools it needs
-beside it. The brief offers it (`SKILL.md` §2) and the user picks; one skill still covers both.
+beside it. The brief offers it (`guides/brief.md`) and the user picks; one skill still covers both.
 
 A module opens with four lines of frontmatter, the only part slaydy reads before it is chosen:
 

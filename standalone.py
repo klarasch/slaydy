@@ -159,8 +159,8 @@ def check_deck_blocks(html: str) -> None:
 
 
 # ---- lint -------------------------------------------------------------------
-# The numbers are LAYOUTS.md "Density budgets" and the deck rules of SKILL.md
-# §3 and §10 — keep the three in sync. "fix" lines break a rule that can be
+# The numbers are LAYOUTS.md "Density budgets" and the deck rules of guides/compose.md
+# and SKILL.md §10 — keep the three in sync. "fix" lines break a rule that can be
 # counted; "check" lines are matters of judgment: pacing (dividers, agenda)
 # and what a tier asks for by default, which a slide may have a reason to skip. Content the runtime leaves alone ([data-custom]), the user's own
 # stickers, speaker notes and icons are never counted.
@@ -403,7 +403,7 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
             f'set <body data-use="{brief_use}">')
     elif use is None and brief:
         check('no data-use on <body> — the deck renders in the older, smaller type; set data-use '
-              '(presented, both or read, SKILL.md §2)')
+              '(presented, both or read, guides/brief.md)')
     dense = sum(1 for n in deck.kids if isinstance(n, Node) and n.attrs.get("data-density") == "dense")
 
     if not brief:
@@ -636,7 +636,7 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
     real = [k for k in kinds if k not in ("placeholder", "blank")]
     if is_deck and real and real[0] != "title":
         fix(f"the deck opens with a {real[0]} slide — open with slide--title")
-    # slides after the end card are the appendix (SKILL.md §3): reference, not the talk
+    # slides after the end card are the appendix (guides/compose.md): reference, not the talk
     if is_deck and real and "end" not in real:
         fix(f"the deck closes with a {real[-1]} slide — close with slide--end")
     appendix_from = len(kinds) - kinds[::-1].index("end") if "end" in kinds else len(kinds)
@@ -647,6 +647,10 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
         fix(f"{n} slides — cap is {cap_n}" + ("" if minutes > 60 else " (more for a session over an hour: set minutes= in the brief)"))
     body = next((x for x in every if x.tag == "body"), None)
     offered = (body.attrs.get("data-themes") or "").split() if body else []
+    for name in offered:
+        if not (folder / "themes" / f"{name}.css").is_file():
+            fix(f'<body data-themes> lists "{name}", but the deck folder has no themes/{name}.css — '
+                f"copy it from the skill's themes/ (T would flip to an unstyled deck)")
     for i, s in enumerate(slides, 1):
         pinned = s.attrs.get("data-theme")
         if pinned and pinned not in offered:
@@ -685,7 +689,7 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
                 and (s.attrs.get("data-ground") or (s.attrs.get("data-theme") and s.attrs.get("data-theme") != first))]
     if len(grounded) > max(2, math.ceil(appendix_from / 4)):
         taste(f"{len(grounded)} slides on a ground of their own in {appendix_from} (slides {', '.join(map(str, grounded))}) — "
-              "about a quarter at most, in a pattern or on one moment (SKILL.md §3)")
+              "about a quarter at most, in a pattern or on one moment (guides/compose.md)")
     return out
 
 

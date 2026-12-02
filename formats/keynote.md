@@ -7,7 +7,7 @@ A rehearsed talk on a stage. Few words, a story, and scenes designed for this ta
 speaker carries the content; the slides carry the feeling and the one thing to remember.
 
 This file replaces the "Deck structure" list and the bespoke row of "Tier → motion" in
-`SKILL.md` §3. The brief is always `format=keynote; use=presented; tier=bespoke`, and the body
+`guides/compose.md`. The brief is always `format=keynote; use=presented; tier=bespoke`, and the body
 carries `data-use="presented"`.
 
 ## 1. Work in three gates
@@ -16,7 +16,7 @@ Scenes are the expensive part of slaydy. Do not build one until the idea behind 
 
 1. **Story.** The talk in words: the opening tension, the turn, the ending, and one line per
    beat with its scene. Name the **motif**, one visual idea that recurs and changes as the story
-   moves. This is the outline of the brief round (`SKILL.md` §2), and its decisions go through
+   moves. This is the outline of the brief round (`guides/brief.md`), and its decisions go through
    the host's question tool with it. Stop and get a reply.
 2. **Hero scene.** Build the single most important scene for real, with motion. Stop and get a
    reply. This is where the scenes' visual language gets decided, inside the deck's look, while

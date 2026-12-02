@@ -1,6 +1,6 @@
 # Working on the content first
 
-Read when the user picks "Work on the content first" in the brief round (`SKILL.md` §2).
+Read when the user picks "Work on the content first" in the brief round (`guides/brief.md`).
 
 **Working on the content first.** When the user picks it, the next message coaches the
 content. Still no markup, and never a built deck to iterate on. Five lines at most, after the
