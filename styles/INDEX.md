@@ -55,7 +55,7 @@ Yours to edit, add to and empty.
 - **Add a style:** copy the closest folder, rename it, and change it. Write the `style.md`
   sections in the same order; the skill reads them.
 - **Save a deck's look as a style:** when a user tweaks a style for a deck and wants it again,
-  the tweaked copy becomes a new folder here (`SKILL.md` §4, "After the deck").
+  the tweaked copy becomes a new folder here (`guides/look.md`, "After the deck").
 
 ## Reviewing it
 

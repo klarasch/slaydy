@@ -678,7 +678,7 @@ falls back to system fonts.
 After writing the file, confirm: it contains `<div class="deck">`, the theme `<link>` comes
 **after** `runtime.css`, and the last thing in `<body>` is the `runtime.js` script.
 
-A deck in a catalogue style (`SKILL.md` §4, "Using a style") changes three things in this
+A deck in a catalogue style (`guides/look.md`, "Using a style") changes three things in this
 shell: the Google Fonts `<link>` becomes the style's own, `<link rel="stylesheet"
 href="styles/<style>.css">` goes directly after the theme `<link>`, and `<body>` gains
 `data-look="<style>"` and `data-themes="<style>-light <style>-dark"`.

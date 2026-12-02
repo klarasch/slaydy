@@ -19,6 +19,24 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-12-02
+
+### SKILL.md split into guides read on the path that needs them
+**docs, feature**
+
+`SKILL.md` went from 963 lines to about 630. What only one path uses moved, word for word, into
+`guides/`: the three hand-offs (`handoff-folder.md`, `handoff-artifact.md`, `handoff-file.md`),
+revising (`revise.md`), the look and styles (`look.md`), brand selection (`brand.md`), rendering
+and the critique (`verify.md`), working on the content first (`content-first.md`) and output
+modules (`outputs.md`). `SKILL.md` keeps every rule a deck always needs and says, at the point a
+path is chosen, which guide to read before going on. The density table in `SKILL.md` is gone; the
+one in `LAYOUTS.md`, which had every row and more, is the only one. Section numbers are unchanged.
+`standalone.py --artifact` now prints the capabilities to publish with.
+
+**Forks:** check. `take-update.sh` brings `guides/` in. A `SKILL.fork.md` or brand file that
+cites `SKILL.md` §4 "Using a style", "After the deck" or "Brand selection", or §3 "hand-off A/B/C",
+points at `guides/look.md`, `guides/brand.md` or the `guides/handoff-*.md` files now.
+
 ## 2026-12-01
 
 ### Clicking through a deck no longer selects text

@@ -469,7 +469,7 @@ What a brand's styles may do, beyond a sample:
 - **Wire the default style into the skeleton.** `skeleton.html` links the brand's default
   style after the theme and before `custom.css` (`<link rel="stylesheet"
   href="styles/talk.css">`) and sets `data-look="talk"` on `<body>`. A deck in another of the
-  brand's styles swaps both (`SKILL.md` §4, "Using a style").
+  brand's styles swaps both (`guides/look.md`, "Using a style").
 - **Composition lives in the styles, not in `custom.css`.** A style links before `custom.css`,
   so an unscoped brand rule there (`.slide--cards .card { … }`) beats every style. Keep in the
   brand layer only what every deck of the brand shares, whatever its style (the brand's
@@ -615,7 +615,7 @@ one message, then wait for the reply. Resolve the tokens like this:
   renders black. Generation copies it exactly (`SKILL.md` §3), so nothing about the wiring is
   ever re-derived.
 
-**A personal look** (`SKILL.md` §4, "After the deck"). The user liked a deck's look and wants it
+**A personal look** (`guides/look.md`, "After the deck"). The user liked a deck's look and wants it
 for every deck. It is this runbook with the smallest input and output:
 
 - The input is the deck's style and its pair. Skip extraction; show the tokens that differ

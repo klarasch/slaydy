@@ -33,7 +33,7 @@ fixing. --no-lint builds without it. A fork tells the lint about its own
 markup in a lint.json beside this script (see lint_config below).
 
 --artifact builds the deck as above, then reshapes it for publishing as a Claude
-artifact (SKILL.md §3, hand-off B): the host wraps a page in its own <html>/<head>/<body>, so
+artifact (guides/handoff-artifact.md): the host wraps a page in its own <html>/<head>/<body>, so
 the deck's head items move into <body> between <!--slaydy-head--> markers and its
 <html>/<body> attributes ride in <script id="slaydy-shell">, which the runtime
 applies at boot. The runtime's Save button republishes the page in this same
@@ -652,7 +652,7 @@ def lint(html: str, folder: Path) -> list[tuple[str, str]]:
         if pinned and pinned not in offered:
             fix(f'slide {i}: data-theme="{pinned}" is not in <body data-themes> — list it there, '
                 f"or the single file won't carry it")
-    # a catalogue style is the attribute and its stylesheet together (SKILL.md §4, "Using a style")
+    # a catalogue style is the attribute and its stylesheet together (guides/look.md, "Using a style")
     look = body.attrs.get("data-look") if body else None
     style_sheets = [h for h in local if re.match(r"styles/[\w-]+\.css$", h)]
     if look and f"styles/{look}.css" not in style_sheets:
@@ -1104,7 +1104,9 @@ if __name__ == "__main__":
         build(src, out)
         if art:
             out.write_text(to_artifact(out.read_text(encoding="utf-8")), encoding="utf-8")
-            print(f"{out}  → artifact page: publish it with the capabilities in SKILL.md §3, hand-off B")
+            print(f"{out}  → artifact page: publish this file (never the plain standalone) with icon \"slides\" and capabilities\n"
+                  '    {"artifact": {}, "downloads": true, "db": {"rules": [{"path": "", "read": "view", "write": "admin"}]}, "assets": {}}\n'
+                  "    then hand off as guides/handoff-artifact.md says")
         try:                                   # advice only: a lint bug must never fail a build
             no_lint or run_lint(html, src)
         except Exception as e:
