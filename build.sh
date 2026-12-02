@@ -282,6 +282,26 @@ for need, files in sorted(dropped.items()):
     print(f"pruned: passages needing {need} from {', '.join(sorted(files))}")
 PRUNE
 
+# ---- every file the instructions send the agent to must have shipped -------
+# SKILL.md is a router: generate reads guides/ and formats/ at named steps. A
+# .skillignore line, a pruning slip or a missing file would ship a skill whose
+# steps point at nothing, and the agent would improvise. Fail the build instead.
+python3 - "$OUT" <<'REFS'
+import re, sys
+from pathlib import Path
+out = Path(sys.argv[1])
+REF = re.compile(r"`((?:guides|formats)/[\w.-]+\.md|LAYOUTS\.md)`")
+docs = [out / "SKILL.md", *sorted((out / "guides").glob("*.md")), *sorted((out / "formats").glob("*.md"))]
+missing = sorted({(d.relative_to(out).as_posix(), m.group(1))
+                  for d in docs if d.is_file()
+                  for m in REF.finditer(d.read_text()) if not (out / m.group(1)).is_file()})
+if missing:
+    for doc, ref in missing:
+        print(f"build.sh: {doc} sends the agent to {ref}, which this build did not ship", file=sys.stderr)
+    sys.exit("build.sh: ship those files (check .skillignore), or wrap the passage in <!-- needs: … -->")
+print(f"refs: every guides/, formats/ and LAYOUTS.md reference in {len(docs)} instruction files resolves")
+REFS
+
 (cd dist && rm -f "$NAME-skill.zip" && zip -qr "$NAME-skill.zip" "$NAME")
 
 echo "$OUT/:"

@@ -50,10 +50,28 @@ layout on the brief, the deck and the hand-off. The first version lost the verif
 install guide's place in the order; both steps now name their file and check their own
 condition.
 
-**Forks:** check. `take-update.sh` brings the three new guides in. A `SKILL.fork.md` or brand file
-that cites `SKILL.md` §2 or §3 for the brief, the copy list or "Compose, don't list" points at
-`guides/brief.md`, `guides/build.md` or `guides/compose.md` now. A brand fork without styles may
-add the four `.skillignore` lines above.
+`build.sh` also checks what it shipped: every `guides/`, `formats/` and `LAYOUTS.md` reference in
+`SKILL.md`, the guides and the formats must resolve inside `dist/<name>/`, or the build fails and
+names the reference. `take-update.sh` warns when it took `SKILL.md` but not a fork-edited
+`build.sh`, because a build that copies a fixed file list would ship the router without its guides.
+
+**Forks:** check. Nothing in a fork's own files stops working, but take it in this order:
+1. Run `take-update.sh` as usual. It brings in `guides/brief.md`, `guides/build.md` and
+   `guides/compose.md`. If it reports `build.sh` as NOT taken, move your edit out (the skill name
+   goes in `SKILL.fork.md`) and take upstream's `build.sh` before building. This is the only
+   change that can ship a broken skill.
+2. Run `./build.sh`. It must print `refs: every … reference … resolves`. If it fails, a
+   `.skillignore` line is dropping a guide the steps need.
+3. Search your own files (`SKILL.fork.md`, `themes/*.md`, `styles/*.md`, your tools) for
+   `SKILL.md` §2, §3 and §4 "Using a style". These now live in `guides/brief.md`,
+   `guides/build.md` or `guides/compose.md`, and `guides/look.md`. A stale reference doesn't
+   break a build: the agent finds the right place a step later. Repoint it anyway.
+4. Run the lint on a deck or two. A new `data-themes … has no themes/<name>.css` fix is a real
+   bug the lint used to miss, not a regression: copy the theme in, or drop the name from
+   `data-themes`. A fork that still carries upstream's demo `deck.html` sees it for
+   `midnight paper mint`. `take-update.sh --prune` removes that deck.
+5. Optional, for a brand fork without styles: add the four `.skillignore` lines above. Rebuild and
+   check that `dist/<name>/SKILL.md` has no look question.
 
 ### SKILL.md split into guides read on the path that needs them
 **docs, feature**

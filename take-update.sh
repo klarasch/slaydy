@@ -296,6 +296,13 @@ if [ ${#skipped[@]} -gt 0 ]; then
   printf '    %s\n' "${skipped[@]}"
   say "Move the edit out, then \`cp $UP/<file> .\` (or re-run with --force) to catch up."
   where_it_goes
+  if is_edited build.sh && ! is_edited SKILL.md; then
+    say ""
+    say "WARNING: SKILL.md was taken but your build.sh was not. Since 2026-12-02 SKILL.md sends"
+    say "the agent to guides/ and formats/ at every step; a build that copies a fixed file list"
+    say "ships a skill whose steps point at nothing. Take upstream's build.sh before you build,"
+    say "or check that dist/<name>/guides/ holds every file SKILL.md names."
+  fi
 fi
 
 # ---- upstream's development files -----------------------------------------
