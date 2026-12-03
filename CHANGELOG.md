@@ -19,6 +19,21 @@ the named thing has something to do or to delete), **port** (every fork has to a
 
 ---
 
+## 2026-12-03
+
+### UPDATING.md covers the router, the build check and `--dry-run`
+**docs, fix**
+
+`UPDATING.md` now lists `guides/` among the files a release replaces, and says that `SKILL.md`
+and its guides arrive and ship together. It explains the build's `refs: … resolves` line and
+what to do when the build fails, and it documents `--dry-run` and the warning about a held-back
+`build.sh`. The runbook settles a skipped `build.sh` before rebuilding. A new note asks a fork's
+own files to cite a file and heading rather than a `SKILL.md` § number, since sections move
+between releases.
+
+**Forks:** nothing. It's documentation. If your own files cite `SKILL.md` §2, §3 or §4, the
+2026-12-02 entry below says where those sections went.
+
 ## 2026-12-02
 
 ### SKILL.md is a router: generate runs as seven steps, each naming the file it reads

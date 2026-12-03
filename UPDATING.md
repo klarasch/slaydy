@@ -17,6 +17,7 @@ touches. What follows is the mechanics, and the three places a copy hides.
 runtime.js  runtime.css  runtime.min.js  runtime.min.css     replaced
 SKILL.md  LAYOUTS.md  BRANDING.md  CUSTOMIZING.md            replaced
 formats/talk.md  formats/keynote.md                          replaced
+guides/*.md                                                  replaced
 UPDATING.md  standalone.py  serve.py  preview.py  build.sh  replaced
 stylekit/{GUIDE.md,board.html,sample.html}                  replaced
 icons/                                                       added to, never pruned
@@ -48,6 +49,14 @@ in `SKILL.fork.md`, which no update touches. `./build.sh` puts the two together:
 upstream's body (`CUSTOMIZING.md`, Layer 0). An install that instead edits `SKILL.md`, or
 patches its frontmatter from `build.sh`, ships as "slaydy" the first time upstream rewords a
 line — which is how this arrangement came to be.
+
+**`SKILL.md` and `guides/` arrive together, and ship together.** `SKILL.md` is a router: each
+generate step sends the agent to a file in `guides/` or `formats/`. A `SKILL.md` without its
+guides gives instructions that point at nothing. Upstream's `build.sh` ships them and fails
+the build if any reference doesn't resolve (§3). A fork that builds some other way must ship
+them too. Upstream moves text between `SKILL.md` and the guides from release to release, so
+your own files should cite a file and heading (`guides/look.md`, "Using a style"), not a
+`SKILL.md` § number.
 
 If you have edited anything on a **replaced** line, that edit is the thing that will hurt. Move
 it into the extension layer (`CUSTOMIZING.md`) before updating, not after. §2 stops and tells
@@ -88,6 +97,11 @@ date with the files it is copying. It copies; it never merges. What it adds over
   This is the signal `git merge` gave you as a conflict, without the merge. Skipped files are
   named at the end with where the edit belongs instead, and the exit code is 1. One local
   patch no longer freezes the whole fork; `--force` overwrites it if you meant to drop it.
+- **`--dry-run` shows the whole update and copies nothing**: the log, the checklist, what
+  would be taken and what would be skipped. Run it first on a fork you are unsure of.
+- **It warns when `SKILL.md` would go out without its guides.** That happens when it takes
+  `SKILL.md` but skips your edited `build.sh`, because an old build copies a fixed file list.
+  Take upstream's `build.sh` before you build (§6, step 6).
 - **`--check` reports drift and nothing else** — exit 1 if any upstream-owned file is edited.
   Cheap enough for a pre-commit hook or a fork's `CLAUDE.md`: drift found the day it happens is
   a five-minute move, drift found at update time is an archaeology session.
@@ -120,6 +134,13 @@ and `dist/<name>-skill.zip` come out branded with no arguments. Pass a name to b
 different one (`./build.sh acme-decks-beta` for a trial install beside the real one); the
 folder, the zip and the `name:` frontmatter always agree. Never install the repo folder itself
 as the skill: its `SKILL.md` is upstream's generic one, and it registers as "slaydy".
+
+The build checks what it shipped. If it prints `refs: every guides/, formats/ and LAYOUTS.md
+reference … resolves`, every file the instructions send the agent to is in `dist/<name>/`.
+If it fails, it names each reference that doesn't resolve. Usually a `.skillignore` line is
+dropping a guide a step needs: remove the line, or ask upstream to wrap that passage in a
+`<!-- needs: … -->` marker (`CUSTOMIZING.md`, "Leave out what your install doesn't offer").
+Don't install a build that failed.
 
 > **Coming from a pre-rename install:** the skill used to be called `slidecraft`. Copying in
 > `slaydy/` leaves the old folder in place, and two skills with near-identical descriptions
@@ -177,8 +198,9 @@ shell and git; the mechanics are §2–§4 above.
    `--prune` (it changes nothing else on a second run).
 6. **Skipped files** (exit code 1) are fork edits to upstream-owned files. For each, say where
    the edit belongs instead — the script prints the map — and offer to move it. Don't move it
-   unasked.
-7. **Rebuild and check:** `./build.sh`, then a three-slide check deck from `dist/<name>/` as in
+   unasked. A skipped `build.sh` with `SKILL.md` taken (the script prints a WARNING) has to be
+   settled before step 7: until upstream's `build.sh` is in, the build ships no guides.
+7. **Rebuild and check:** `./build.sh`, which must end with the `refs: … resolves` line (§3), then a three-slide check deck from `dist/<name>/` as in
    `BRANDING.md` §8.
 8. **Commit** the update with `.slaydy-upstream` ("Take slaydy <short sha>"), ask before
    reinstalling (`rm -rf ~/.claude/skills/<name> && cp -R dist/<name> ~/.claude/skills/<name>`),
